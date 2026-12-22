@@ -23,8 +23,7 @@ function defined<T extends object>(value: T) {
   return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
 }
 
-export const decksQuery = (now = studyClockNow()) =>
-  queryOptions({ ...heavy(api.decks.list, { now }), select: (decks) => decks ?? [] });
+export const decksQuery = () => queryOptions(live(api.decks.navigation, {}));
 
 export const deckNamesQuery = () =>
   queryOptions({ ...live(api.decks.listNames, {}), select: (decks) => decks ?? [] });
@@ -158,6 +157,7 @@ function prefetchBrowse(queryClient: QueryClient, filters: BrowseQueryFilters) {
 export function prefetchDecksPage(queryClient: QueryClient) {
   if (!inBrowser()) return;
   void queryClient.prefetchQuery(decksQuery());
+  void queryClient.prefetchQuery(reviewStatusQuery());
   void queryClient.prefetchQuery(statsHeatmapQuery());
 }
 

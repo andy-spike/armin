@@ -223,11 +223,11 @@ export const navigation = query({
     const decks = await ctx.db
       .query("decks")
       .withIndex("by_library", (q) => q.eq("libraryId", library._id))
-      .take(200);
+      .collect();
     const counters = await ctx.db
       .query("deckCounters")
       .withIndex("by_library", (q) => q.eq("libraryId", library._id))
-      .take(200);
+      .collect();
     const byDeck = new Map(counters.map((row) => [row.deckId, row]));
     return decks
       .filter((deck) => !deck.staging)

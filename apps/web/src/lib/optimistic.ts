@@ -12,9 +12,6 @@ type DeckRow = DeckWithStats;
 type DeckRowEdit = (decks: DeckRow[]) => DeckRow[];
 
 function editDeckRows(store: OptimisticLocalStore, edit: DeckRowEdit) {
-  for (const { args, value } of store.getAllQueries(api.decks.list)) {
-    if (value) store.setQuery(api.decks.list, args, edit(value));
-  }
   for (const { args, value } of store.getAllQueries(api.decks.navigation)) {
     if (value) store.setQuery(api.decks.navigation, args, edit(value));
   }
