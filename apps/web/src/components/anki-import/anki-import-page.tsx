@@ -18,7 +18,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import { convexClient, errorMessage } from "@/lib/armin-client";
-import { getOpenedAnkiFile, setOpenedAnkiFile, type OpenedAnkiFile } from "@/lib/anki/opened-file";
+import type { OpenedAnkiFile } from "@/lib/anki/opened-file";
+import { getOpenedAnkiFile, setOpenedAnkiFile } from "@/lib/anki/opened-file-store";
 import {
   ImportCancelledError,
   importErrorMessage,
