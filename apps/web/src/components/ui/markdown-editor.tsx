@@ -1,5 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Crepe } from "@milkdown/crepe";
+import { languages } from "@codemirror/language-data";
+import { oneDark } from "@codemirror/theme-one-dark";
+import { CrepeBuilder } from "@milkdown/crepe/builder";
+import { codeMirror } from "@milkdown/crepe/feature/code-mirror";
+import { cursor } from "@milkdown/crepe/feature/cursor";
+import { imageBlock } from "@milkdown/crepe/feature/image-block";
+import { latex } from "@milkdown/crepe/feature/latex";
+import { linkTooltip } from "@milkdown/crepe/feature/link-tooltip";
+import { listItem } from "@milkdown/crepe/feature/list-item";
+import { placeholder as placeholderFeature } from "@milkdown/crepe/feature/placeholder";
+import { table } from "@milkdown/crepe/feature/table";
 import {
   editorViewCtx,
   editorViewOptionsCtx,
@@ -155,7 +165,7 @@ export function MarkdownEditor({
   const sourceRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const audioFileRef = useRef<HTMLInputElement>(null);
-  const crepeRef = useRef<Crepe | null>(null);
+  const crepeRef = useRef<CrepeBuilder | null>(null);
   const latest = useRef({ value, onChange });
   const emitted = useRef<string | null>(null);
   const replacing = useRef(false);
@@ -243,21 +253,19 @@ export function MarkdownEditor({
     let loading = true;
     const root = document.createElement("div");
     hostRef.current.append(root);
-    const crepe = new Crepe({
+    const crepe = new CrepeBuilder({
       root,
       defaultValue: editorMarkdown(latest.current.value),
-      features: {
-        [Crepe.Feature.BlockEdit]: false,
-        [Crepe.Feature.Toolbar]: false,
-        [Crepe.Feature.AI]: false,
-        ...(textOnly ? { [Crepe.Feature.ImageBlock]: false } : {}),
-      },
-      featureConfigs: {
-        [Crepe.Feature.Placeholder]: { text: placeholder ?? "", mode: "doc" },
-        [Crepe.Feature.Cursor]: { virtual: false },
-        [Crepe.Feature.ImageBlock]: { onUpload: (file) => uploadRef.current(file) },
-      },
-    });
+    })
+      .addFeature(cursor, { virtual: false })
+      .addFeature(listItem)
+      .addFeature(linkTooltip);
+    if (!textOnly) crepe.addFeature(imageBlock, { onUpload: (file) => uploadRef.current(file) });
+    crepe
+      .addFeature(placeholderFeature, { text: placeholder ?? "", mode: "doc" })
+      .addFeature(codeMirror, { theme: oneDark, languages: [...languages] })
+      .addFeature(table)
+      .addFeature(latex);
     if (cloze) crepe.editor.use(clozePlugins);
     crepe.editor.config((ctx) => {
       if (!textOnly) configureCardImages(ctx, setPreview);
