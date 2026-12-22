@@ -22,7 +22,11 @@ export default defineConfig(({ mode }) => {
       tanstackStart({
         pages: ["/pricing", "/privacy", "/terms"].map((path) => ({
           path,
-          prerender: { enabled: !node, autoSubfolderIndex: false, crawlLinks: false },
+          prerender: {
+            enabled: mode === "cloudflare",
+            autoSubfolderIndex: false,
+            crawlLinks: false,
+          },
         })),
       }),
       react(),
