@@ -4,6 +4,7 @@
   "private": true,
   "description": "Portable study types, FSRS scheduling, prerequisite rules, and media references shared by Armin clients and backend.",
   "license": "MIT",
+  "sideEffects": false,
   "exports": {
     "./flashcard-types": "./src/flashcard-types.ts",
     "./flashcard-rules": "./src/flashcard-rules.ts",
