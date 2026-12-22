@@ -176,7 +176,7 @@ export function AppSidebar({
           <ThemeItem onThemeSettings={() => onNavigate("/settings")} />
         </SidebarMenu>
         <SidebarMenu className="border-t border-sidebar-border p-2">
-          <AccountItem onSettings={() => onNavigate("/settings")} />
+          <AccountItem ready={ready} onSettings={() => onNavigate("/settings")} />
         </SidebarMenu>
       </SidebarFooter>
       <SidebarRail />
@@ -285,7 +285,7 @@ function AiSetupItem({
   linkProps: LinkProps;
 }) {
   const connections = useQuery({ ...convexQuery(api.agents.connections, {}), enabled: ready });
-  const connected = (connections.data?.connections ?? []).filter(
+  const connected = ((ready && connections.data?.connections) || []).filter(
     (connection) => connection.revokedAt === undefined,
   ).length;
   const status = connected > 0 ? `${plural(connected, "assistant")} connected` : undefined;
@@ -339,8 +339,9 @@ function ReviewItem({
   linkProps: LinkProps;
 }) {
   const statusQuery = useQuery({ ...reviewStatusQuery(useStudyClock()), enabled: ready });
-  const dueCount = statusQuery.data?.due ?? 0;
-  const statusLabel = !statusQuery.isSuccess
+  const known = ready && statusQuery.isSuccess;
+  const dueCount = known ? (statusQuery.data?.due ?? 0) : 0;
+  const statusLabel = !known
     ? undefined
     : dueCount === 0
       ? "all caught up"
@@ -367,7 +368,7 @@ function ReviewItem({
       >
         <GraduationCap strokeWidth={1.5} />
         <span className={fade}>Review</span>
-        {statusQuery.isSuccess && (
+        {known && (
           <span
             aria-hidden
             className={cn(
@@ -598,13 +599,13 @@ function ThemeItem({ onThemeSettings: beforeNavigate }: { onThemeSettings: () =>
   );
 }
 
-function AccountItem({ onSettings }: { onSettings: () => void }) {
+function AccountItem({ ready, onSettings }: { ready: boolean; onSettings: () => void }) {
   const viewer = useViewer();
   const navigate = useNavigate();
   const { isMobile, state, setOpenMobile } = useSidebar();
   const beside = state === "collapsed" && !isMobile;
-  const email = viewer.data?.email ?? "";
-  const name = viewer.data?.name || email;
+  const email = (ready && viewer.data?.email) || "";
+  const name = (ready && viewer.data?.name) || email;
   const initial = (name || "?").charAt(0).toUpperCase();
 
   return (

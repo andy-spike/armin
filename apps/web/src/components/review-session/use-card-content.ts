@@ -1,12 +1,8 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { convexQuery } from "@convex-dev/react-query";
-import { api } from "@armin/backend/api";
-import type { Id } from "@armin/backend/types";
 import type { SessionCard } from "@armin/core/review-session";
+import { REVIEW_CONTENT_WINDOW, reviewItemsQuery } from "@/lib/queries";
 import { toUiReviewUnit, type UiReviewUnit } from "@/types/view-models";
-
-const CONTENT_WINDOW = 8;
 
 export function useCardContent({
   cards,
@@ -20,14 +16,13 @@ export function useCardContent({
   practiceSeed?: number;
 }) {
   const descriptor = cards[index];
-  const contentWindow = cards.slice(index, index + CONTENT_WINDOW);
+  const contentWindow = cards.slice(index, index + REVIEW_CONTENT_WINDOW);
   const contents = useQuery({
-    ...convexQuery(api.review.items, {
-      ids: contentWindow.map((item) => item.id as Id<"reviewUnits">),
-      ...(practiceSeed === undefined ? {} : { practiceSeed }),
-    }),
+    ...reviewItemsQuery(
+      contentWindow.map((item) => item.id),
+      practiceSeed,
+    ),
     enabled: Boolean(descriptor && descriptor.hydrated === false),
-    gcTime: 30_000,
   });
   const [contentCache, setContentCache] = useState(() => ({
     resetKey,

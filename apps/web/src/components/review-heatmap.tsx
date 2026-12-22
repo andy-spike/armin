@@ -199,10 +199,12 @@ export function ReviewHeatmap({
               ))}
             </div>
             <div className="relative">
+              {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
               <svg
                 viewBox={`0 0 ${chartWidth} ${chartHeight}`}
                 role="img"
                 aria-label={label}
+                // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
                 tabIndex={0}
                 className="block w-full overflow-visible"
                 onPointerMove={onPointerMove}

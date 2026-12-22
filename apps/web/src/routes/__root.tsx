@@ -8,38 +8,25 @@ import {
   useMatches,
   useRouteContext,
 } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
-import { ConvexBetterAuthProvider } from "@convex-dev/better-auth/react";
 import type { ConvexQueryClient } from "@convex-dev/react-query";
+import themeInit from "@/theme/theme-init.js?raw";
 import appCss from "@/styles/app.css?url";
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import sourceSerifLatin from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url";
-import { authClient } from "@/lib/auth-client";
-import { getToken } from "@/lib/auth-server";
+import type { AuthSession } from "@/lib/auth-session";
 import { ThemeProvider } from "@/theme/theme-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { KeybindingsProvider } from "@/keybindings/keybindings-provider";
 import { RouteNotFound } from "@/components/route-status";
 import { ConsentBanner } from "@/components/consent-banner";
 
-const getAuth = createServerFn({ method: "GET" }).handler(async () => {
-  return (await getToken()) ?? null;
-});
-
-type AuthContext = { isAuthenticated: boolean; token: string | null };
-
-let browserAuth: Promise<AuthContext> | null = null;
-
-async function loadAuth(convexQueryClient: ConvexQueryClient): Promise<AuthContext> {
-  const token = await getAuth();
-  if (token) convexQueryClient.serverHttpClient?.setAuth(token);
-  return { isAuthenticated: Boolean(token), token };
-}
+const STATIC_ROUTES = ["/privacy", "/terms", "/docs/mcp", "/pricing"];
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
   convexQueryClient: ConvexQueryClient;
+  authSession: AuthSession;
 }>()({
   head: () => ({
     meta: [
@@ -67,30 +54,15 @@ export const Route = createRootRouteWithContext<{
       { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
-    scripts: [{ src: "/theme-init.js" }],
+    scripts: [{ children: themeInit }],
   }),
-  beforeLoad: (ctx) => {
+  beforeLoad: async ({ context: { authSession }, matches }) => {
     if (typeof window === "undefined") {
-      if (
-        ctx.matches.some((match) =>
-          ["/privacy", "/terms", "/docs/mcp", "/pricing"].includes(match.routeId),
-        )
-      ) {
-        return { isAuthenticated: false, token: null };
-      }
-      return loadAuth(ctx.context.convexQueryClient);
+      const visiting = (routeId: string) => matches.some((match) => match.routeId === routeId);
+      if (STATIC_ROUTES.some(visiting)) return { isAuthenticated: false };
+      if (visiting("/_app")) return { isAuthenticated: authSession.assumeSignedIn() };
     }
-    browserAuth ??= loadAuth(ctx.context.convexQueryClient).then(
-      (auth) => {
-        if (!auth.isAuthenticated) browserAuth = null;
-        return auth;
-      },
-      (error: unknown) => {
-        browserAuth = null;
-        throw error;
-      },
-    );
-    return browserAuth;
+    return { isAuthenticated: await authSession.confirmSignedIn() };
   },
   ssr: true,
   headers: () => ({
@@ -113,27 +85,17 @@ export const Route = createRootRouteWithContext<{
 
 function RootComponent() {
   const context = useRouteContext({ from: Route.id });
-  if (typeof window !== "undefined" && !browserAuth && context.isAuthenticated) {
-    // oxlint-disable-next-line react/globals
-    browserAuth = Promise.resolve({ isAuthenticated: true, token: context.token });
-  }
   return (
-    <ConvexBetterAuthProvider
-      client={context.convexQueryClient.convexClient}
-      authClient={authClient as never}
-      initialToken={context.token}
-    >
-      <QueryClientProvider client={context.queryClient}>
-        <ThemeProvider>
-          <ToastProvider>
-            <KeybindingsProvider>
-              <Outlet />
-              <ConsentBanner />
-            </KeybindingsProvider>
-          </ToastProvider>
-        </ThemeProvider>
-      </QueryClientProvider>
-    </ConvexBetterAuthProvider>
+    <QueryClientProvider client={context.queryClient}>
+      <ThemeProvider>
+        <ToastProvider>
+          <KeybindingsProvider>
+            <Outlet />
+            <ConsentBanner />
+          </KeybindingsProvider>
+        </ToastProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }
 

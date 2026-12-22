@@ -1,10 +1,14 @@
 import { createFileRoute, Outlet, redirect, notFound } from "@tanstack/react-router";
-import { deckQuery } from "@/lib/queries";
+import { RouteNotFound } from "@/components/route-status";
+import { resolveDeck } from "@/lib/queries";
 
 export const Route = createFileRoute("/_app/deck/$deckId")({
   beforeLoad: async ({ context, params, location }) => {
-    const deck = await context.queryClient.ensureQueryData(deckQuery(params.deckId));
-    if (!deck) throw notFound();
+    const deck = await resolveDeck(context.queryClient, params.deckId);
+    if (!deck) {
+      if (await context.authSession.isSignedIn()) throw notFound();
+      throw redirect({ to: "/sign-in", search: { redirect: location.href } });
+    }
     if (params.deckId !== deck.slug) {
       throw redirect({
         href: location.href.replace(
@@ -17,4 +21,5 @@ export const Route = createFileRoute("/_app/deck/$deckId")({
     return { resolvedDeckId: deck.id, deckSlug: deck.slug };
   },
   component: Outlet,
+  notFoundComponent: RouteNotFound,
 });

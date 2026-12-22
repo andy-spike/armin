@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from "react";
 import { onlineManager, useQuery } from "@tanstack/react-query";
 import { useConvexConnectionState } from "convex/react";
-import { convexQuery } from "@convex-dev/react-query";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "@armin/backend/api";
+import { viewerQuery } from "@/lib/queries";
 
 export function useViewer() {
-  return useQuery({ ...convexQuery(api.account.viewer, {}), retry: false });
+  return useQuery({ ...viewerQuery(), retry: false });
 }
 
 export function useLibraryReady() {

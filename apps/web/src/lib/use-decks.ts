@@ -6,15 +6,16 @@ import { useStudyClock } from "@/lib/study-clock";
 export function useDecks({ enabled = true }: { enabled?: boolean } = {}) {
   const rows = useQuery({ ...decksQuery(), enabled });
   const status = useQuery({ ...reviewStatusQuery(useStudyClock()), enabled });
-  const perDeck = status.data?.perDeck;
+  const listedDecks = enabled ? rows.data : undefined;
+  const perDeck = enabled ? status.data?.perDeck : undefined;
   const decks = useMemo(
-    () => (rows.data ?? []).map((deck) => ({ ...deck, due: perDeck?.[deck.id] ?? 0 })),
-    [rows.data, perDeck],
+    () => (listedDecks ?? []).map((deck) => ({ ...deck, due: perDeck?.[deck.id] ?? 0 })),
+    [listedDecks, perDeck],
   );
 
   return {
     decks,
-    listed: rows.isSuccess,
+    listed: enabled && rows.isSuccess,
     isLoading: rows.isLoading || status.isLoading,
     isError: rows.isError || status.isError,
     refetch: () => {

@@ -17,8 +17,12 @@ const auth = convexBetterAuthReactStart({
 
 export const { handler } = auth;
 
+export function hasSessionCookie() {
+  return Boolean(getSessionCookie(getRequestHeaders()));
+}
+
 export async function getToken() {
-  if (!getSessionCookie(getRequestHeaders())) return undefined;
+  if (!hasSessionCookie()) return undefined;
   return auth.getToken();
 }
 

@@ -10,8 +10,6 @@ import {
   type ReactNode,
 } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { convexQuery } from "@convex-dev/react-query";
-import { api } from "@armin/backend/api";
 import {
   DEFAULT_APPEARANCE,
   resolveSlot,
@@ -19,6 +17,7 @@ import {
   type ResolvedTheme,
 } from "@armin/core/themes";
 import { armin } from "@/lib/armin-client";
+import { appearanceQuery } from "@/lib/queries";
 import { useLibraryReady } from "@/lib/session";
 import {
   applyTheme,
@@ -47,7 +46,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => applyTheme(resolved), [resolved]);
 
   const ready = useLibraryReady();
-  const remote = useQuery({ ...convexQuery(api.appearance.get, {}), enabled: ready });
+  const remote = useQuery({ ...appearanceQuery(), enabled: ready });
   const appearanceRef = useRef(appearance);
   useLayoutEffect(() => {
     appearanceRef.current = appearance;

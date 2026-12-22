@@ -1,6 +1,9 @@
 import { useSyncExternalStore } from "react";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 
 let now = Date.now();
+const requestClocks = new WeakMap<Request, number>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 let pendingAt: number | null = null;
 const listeners = new Set<() => void>();
@@ -12,8 +15,19 @@ function advance() {
   for (const listener of listeners) listener();
 }
 
-export function studyClockNow() {
-  return now;
+export const studyClockNow = createIsomorphicFn()
+  .server(() => {
+    const request = getRequest();
+    const known = requestClocks.get(request);
+    if (known !== undefined) return known;
+    const started = Date.now();
+    requestClocks.set(request, started);
+    return started;
+  })
+  .client(() => now);
+
+export function startStudyClock(at: number) {
+  now = at;
 }
 
 export function scheduleStudyClock(refreshAt: number) {

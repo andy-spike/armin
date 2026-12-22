@@ -5,6 +5,7 @@ import {
   Outlet,
   redirect,
   useNavigate,
+  useHydrated,
   useRouter,
   useMatches,
   useRouterState,
@@ -12,6 +13,7 @@ import {
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
 import { flushSync } from "react-dom";
+import { useIsFetching } from "@tanstack/react-query";
 import { CloudOff } from "lucide-react";
 import { useKeybindings, useScope } from "@/keybindings/keybindings-provider";
 import { isStepsPrefix, parseBinding } from "@/lib/keybindings/keys";
@@ -23,17 +25,13 @@ import { StudyClockSync } from "@/components/study-clock-sync";
 import { LandingPage } from "@/components/landing/landing-page";
 import { selfHosted } from "@/lib/self-host";
 import { identifyAnalytics, useAnalyticsConsent } from "@/lib/analytics";
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-  clampSidebarWidth,
-  useSidebar,
-} from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
+import { clampSidebarWidth } from "@/lib/sidebar-width";
 import { convexClient, errorMessage } from "@/lib/armin-client";
-import { signOutToSignIn, useSigningOut } from "@/lib/auth-client";
+import { signOutToSignIn, useSigningOut } from "@/lib/sign-out";
 import { useConnection, useViewer } from "@/lib/session";
+import { prefetchShell } from "@/lib/queries";
 import { installNoSpellcheck } from "@/lib/disable-spellcheck";
 import { api } from "@armin/backend/api";
 
@@ -63,6 +61,7 @@ export const Route = createFileRoute("/_app")({
     }
     return { landing: false, sidebarOpen: readSidebarOpen(), sidebarWidth: readSidebarWidth() };
   },
+  loader: ({ context }) => (context.landing ? undefined : prefetchShell(context.queryClient)),
   head: ({ match }) => (match.context.landing ? { meta: LANDING_META } : {}),
   component: AppRoute,
 });
@@ -90,6 +89,7 @@ function detectTimeZone() {
 }
 
 function AppLayout() {
+  const hydrated = useHydrated();
   const viewer = useViewer();
   const signingOut = useSigningOut();
   const [provisionError, setProvisionError] = useState<string | null>(null);
@@ -118,7 +118,7 @@ function AppLayout() {
   }, [data]);
 
   if (signingOut) return <FullPageMessage title="Signing out" />;
-  if (viewer.isLoading) return <Shell loading="Loading your library" />;
+  if (!hydrated || viewer.isLoading) return <Shell loading="Loading your library" />;
   if (viewer.isError || data === null) {
     return (
       <FullPageMessage
@@ -257,7 +257,7 @@ function Shell({ loading, reviewerResetHours }: { loading?: string; reviewerRese
             <ArminWordmark />
           </Link>
         </header>
-        <ConnectionBanner />
+        {!loading && <ConnectionBanner />}
         {reviewerResetHours && (
           <div
             role="note"
@@ -297,19 +297,27 @@ const IDLE_PRELOAD_PATHS = ["/", "/review", "/browse", "/stats"] as const;
 
 function IdlePreload() {
   const router = useRouter();
+  const settled = useIsFetching() === 0;
+  const started = useRef(false);
   useEffect(() => {
-    const preload = () => {
+    if (!settled || started.current) return;
+    const preload = async () => {
+      started.current = true;
+      const pages = Object.values(router.routesById).filter((route) =>
+        route.id.startsWith("/_app/"),
+      );
+      await Promise.allSettled(pages.map(async (route) => router.loadRouteChunk(route)));
       for (const to of IDLE_PRELOAD_PATHS) {
         void router.preloadRoute({ to }).catch(() => undefined);
       }
     };
     if ("requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(preload, { timeout: 3000 });
+      const id = window.requestIdleCallback(() => void preload(), { timeout: 3000 });
       return () => window.cancelIdleCallback(id);
     }
-    const id = setTimeout(preload, 1500);
+    const id = setTimeout(() => void preload(), 500);
     return () => clearTimeout(id);
-  }, [router]);
+  }, [router, settled]);
   return null;
 }
 

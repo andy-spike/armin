@@ -7,7 +7,7 @@ The Armin web app: TanStack Start, React, and Base UI, backed by the Convex depl
 - `POST /media/upload`: forwards authenticated image bytes to Convex for validation and storage.
 - `/api/export/<id>`: downloads a finished library export.
 
-Study screens render on the client (`src/start.ts` disables SSR by default). The root and signed-in frame opt back in, so the server sends the sidebar and loading skeleton.
+Study screens render on the client, but the server starts their Convex queries and streams the results with the page (`src/start.ts` sets `data-only`). The root and signed-in frame render on the server too, so the first bytes already show the sidebar and loading skeleton. The pricing and legal pages are prerendered at build time.
 
 ## Develop
 
