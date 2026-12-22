@@ -19,7 +19,12 @@ export default defineConfig(({ mode }) => {
     plugins: lazyPlugins(() => [
       tailwindcss(),
       ...(node ? [] : [cloudflare({ viteEnvironment: { name: "ssr" } })]),
-      tanstackStart(),
+      tanstackStart({
+        pages: ["/pricing", "/privacy", "/terms"].map((path) => ({
+          path,
+          prerender: { enabled: !node, autoSubfolderIndex: false, crawlLinks: false },
+        })),
+      }),
       react(),
     ]),
   };

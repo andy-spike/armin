@@ -53,7 +53,7 @@ export function getRouter() {
     defaultNotFoundComponent: RouteNotFound,
     dehydrate: () => ({ auth: authSession.dehydrate(), studyNow: studyClockNow() }),
     hydrate: ({ auth, studyNow }) => {
-      startStudyClock(studyNow);
+      if (auth.checked) startStudyClock(studyNow);
       authSession.hydrate(auth);
     },
     Wrap: ({ children }) => (

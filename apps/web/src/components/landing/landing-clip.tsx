@@ -44,20 +44,27 @@ export function LandingClip({ name, label }: { name: keyof typeof clips; label: 
       style={{ maxWidth: `calc((100dvh - 9rem) * ${(width / height).toFixed(4)})` }}
     >
       {SCHEMES.map(({ scheme, className }) => (
-        <video
-          key={scheme}
-          className={cn("h-auto w-full bg-bg", className)}
-          width={width}
-          height={height}
-          poster={`/landing/${name}-${scheme}.jpg`}
-          aria-label={label}
-          muted
-          loop
-          playsInline
-          preload="none"
-        >
-          <source src={`/landing/${name}-${scheme}.mp4`} type="video/mp4" />
-        </video>
+        <div key={scheme} className={cn("relative bg-bg", className)}>
+          <img
+            className="absolute inset-0 size-full"
+            src={`/landing/${name}-${scheme}.jpg`}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+          <video
+            className="relative h-auto w-full"
+            width={width}
+            height={height}
+            aria-label={label}
+            muted
+            loop
+            playsInline
+            preload="none"
+          >
+            <source src={`/landing/${name}-${scheme}.mp4`} type="video/mp4" />
+          </video>
+        </div>
       ))}
     </div>
   );
