@@ -18,7 +18,7 @@
     "@better-auth/expo": "1.6.34",
     "@convex-dev/better-auth": "0.12.7",
     "better-auth": "1.6.34",
-    "convex": "1.49.0",
+    "convex": "1.52.0",
     "expo": "~57.0.32",
     "expo-constants": "~57.0.23",
     "expo-crypto": "~57.0.4",
