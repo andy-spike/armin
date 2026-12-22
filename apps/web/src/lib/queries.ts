@@ -101,7 +101,7 @@ export const reviewQueueQuery = (deckId?: string, now = studyClockNow()) =>
       previousQuery?.queryKey[2].deckId === deckId ? previous : undefined,
   });
 
-export const REVIEW_CONTENT_WINDOW = 8;
+export const REVIEW_CONTENT_BLOCK = 8;
 
 export const reviewItemsQuery = (ids: string[], practiceSeed?: number) =>
   queryOptions({
@@ -111,7 +111,7 @@ export const reviewItemsQuery = (ids: string[], practiceSeed?: number) =>
           defined({ ids: ids as FunctionArgs<typeof api.review.items>["ids"], practiceSeed }),
         )
       : convexQuery(api.review.items, "skip")),
-    gcTime: LIVE_GC_MS,
+    gcTime: HEAVY_GC_MS,
   });
 
 const OPENING_CARDS = "review-opening-cards";
@@ -122,7 +122,7 @@ const openingCardsQuery = (deckId: string | undefined, now: number) =>
     queryFn: async ({ client }) => {
       const queue = await client.ensureQueryData(reviewQueueQuery(deckId, now));
       const ids = (queue?.items ?? [])
-        .slice(0, REVIEW_CONTENT_WINDOW)
+        .slice(0, REVIEW_CONTENT_BLOCK)
         .map((item) => item.reviewUnitId);
       return {
         ids,
