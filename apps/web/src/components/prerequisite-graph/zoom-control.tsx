@@ -81,7 +81,7 @@ export function ZoomControl() {
       <Tooltip content="Fit view" className="px-2.5 py-1.5">
         <button
           type="button"
-          onClick={() => void fitView({ padding: 0.2, duration: 300 })}
+          onClick={() => void fitView({ padding: "8.3%", duration: 300 })}
           aria-label="Fit view"
           className={cn(buttonClass, "border-l border-border")}
         >

@@ -67,7 +67,8 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { TruncatedLabel } from "@/components/ui/truncated-label";
 import { reviewStatusQuery } from "@/lib/queries";
 import { useStudyClock } from "@/lib/study-clock";
-import { signOutToSignIn } from "@/lib/auth-client";
+import { useDecks } from "@/lib/use-decks";
+import { signOutToSignIn } from "@/lib/sign-out";
 import { SOURCE_CODE_URL } from "@/lib/source-code";
 import { useViewer } from "@/lib/session";
 import { MODE_OPTIONS } from "@/lib/theme";
@@ -175,7 +176,7 @@ export function AppSidebar({
           <ThemeItem onThemeSettings={() => onNavigate("/settings")} />
         </SidebarMenu>
         <SidebarMenu className="border-t border-sidebar-border p-2">
-          <AccountItem onSettings={() => onNavigate("/settings")} />
+          <AccountItem ready={ready} onSettings={() => onNavigate("/settings")} />
         </SidebarMenu>
       </SidebarFooter>
       <SidebarRail />
@@ -284,7 +285,7 @@ function AiSetupItem({
   linkProps: LinkProps;
 }) {
   const connections = useQuery({ ...convexQuery(api.agents.connections, {}), enabled: ready });
-  const connected = (connections.data?.connections ?? []).filter(
+  const connected = ((ready && connections.data?.connections) || []).filter(
     (connection) => connection.revokedAt === undefined,
   ).length;
   const status = connected > 0 ? `${plural(connected, "assistant")} connected` : undefined;
@@ -338,8 +339,9 @@ function ReviewItem({
   linkProps: LinkProps;
 }) {
   const statusQuery = useQuery({ ...reviewStatusQuery(useStudyClock()), enabled: ready });
-  const dueCount = statusQuery.data?.due ?? 0;
-  const statusLabel = !statusQuery.isSuccess
+  const known = ready && statusQuery.isSuccess;
+  const dueCount = known ? (statusQuery.data?.due ?? 0) : 0;
+  const statusLabel = !known
     ? undefined
     : dueCount === 0
       ? "all caught up"
@@ -366,7 +368,7 @@ function ReviewItem({
       >
         <GraduationCap strokeWidth={1.5} />
         <span className={fade}>Review</span>
-        {statusQuery.isSuccess && (
+        {known && (
           <span
             aria-hidden
             className={cn(
@@ -398,13 +400,8 @@ function DeckList({
   isActive: (path: string, exact?: boolean) => boolean;
   linkProps: (path: string) => LinkProps;
 }) {
-  const decksQuery = useQuery({ ...convexQuery(api.decks.navigation, {}), enabled: ready });
-  const due = useQuery({ ...reviewStatusQuery(useStudyClock()), enabled: ready });
+  const { decks: shownDecks, listed } = useDecks({ enabled: ready });
   const [sort, setSort] = useDeckListSort();
-  const shownDecks = (decksQuery.data ?? []).map((deck) => ({
-    ...deck,
-    due: due.data?.perDeck[deck.id] ?? 0,
-  }));
   const decks = sortDecks(shownDecks, sort);
   const navigate = useNavigate();
   const deckActions = useDeckActions({
@@ -417,7 +414,7 @@ function DeckList({
     .filter((deck) => deck.pinnedAt != null)
     .sort((a, b) => (a.pinnedAt ?? 0) - (b.pinnedAt ?? 0));
 
-  if (decksQuery.isSuccess && decks.length === 0) return null;
+  if (listed && decks.length === 0) return null;
 
   const deckRow = (deck: UiDeck) => {
     const path = `/deck/${deck.slug}`;
@@ -504,7 +501,7 @@ function DeckList({
         </DropdownMenu>
         <SidebarGroupContent className="-mx-1 min-h-0 w-[calc(100%+0.5rem)] flex-1 overflow-y-auto px-1">
           <SidebarMenu className="gap-0.5">
-            {!decksQuery.isSuccess
+            {!listed
               ? Array.from({ length: 3 }, (_, i) => <SidebarMenuSkeleton key={i} />)
               : decks.map(deckRow)}
           </SidebarMenu>
@@ -602,13 +599,13 @@ function ThemeItem({ onThemeSettings: beforeNavigate }: { onThemeSettings: () =>
   );
 }
 
-function AccountItem({ onSettings }: { onSettings: () => void }) {
+function AccountItem({ ready, onSettings }: { ready: boolean; onSettings: () => void }) {
   const viewer = useViewer();
   const navigate = useNavigate();
   const { isMobile, state, setOpenMobile } = useSidebar();
   const beside = state === "collapsed" && !isMobile;
-  const email = viewer.data?.email ?? "";
-  const name = viewer.data?.name || email;
+  const email = (ready && viewer.data?.email) || "";
+  const name = (ready && viewer.data?.name) || email;
   const initial = (name || "?").charAt(0).toUpperCase();
 
   return (

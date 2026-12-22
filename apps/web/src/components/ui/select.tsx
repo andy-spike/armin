@@ -107,9 +107,8 @@ function SelectLabel({ className, ...props }: SelectPrimitive.GroupLabel.Props) 
 }
 
 function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Props) {
-  const { ref, truncated } = useIsTruncated<HTMLSpanElement>();
-
   const tooltipText = typeof children === "string" ? children : undefined;
+  const { ref, truncated } = useIsTruncated<HTMLSpanElement>(tooltipText);
 
   const text = (
     <span ref={ref} className="block min-w-0 truncate">

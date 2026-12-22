@@ -36,12 +36,8 @@ import { useToast } from "@/components/ui/toast";
 import { DECK_SORT_OPTIONS, sortDecks, type DeckSortKey } from "@/lib/sort-decks";
 import type { UiDeck } from "@/types/view-models";
 import { useStudyClock } from "@/lib/study-clock";
-import {
-  decksQuery as decksQueryOptions,
-  prefetchDeckPage,
-  prefetchDecksPage,
-  statsHeatmapQuery,
-} from "@/lib/queries";
+import { useDecks } from "@/lib/use-decks";
+import { prefetchDeckPage, prefetchDecksPage, statsHeatmapQuery } from "@/lib/queries";
 import { isPendingDeck } from "@/lib/optimistic";
 import { STATS_COMPACT_HEATMAP_WEEKS } from "@armin/core/stats";
 import type { StatsHeatmap } from "@armin/backend/types";
@@ -58,18 +54,14 @@ function DecksPage() {
   const createRequestId = useRef(newRequestId());
 
   const now = useStudyClock();
-  const decksQuery = useQuery(decksQueryOptions(now));
+  const { decks, isLoading, isError, refetch } = useDecks();
   const deckActions = useDeckActions();
 
-  const decks = decksQuery.data ?? [];
   const heatmapQuery = useQuery({
     ...statsHeatmapQuery(STATS_COMPACT_HEATMAP_WEEKS, now),
     enabled: decks.length > 0,
   });
-  const sortedDecks = useMemo(
-    () => sortDecks(decksQuery.data ?? [], sort),
-    [decksQuery.data, sort],
-  );
+  const sortedDecks = useMemo(() => sortDecks(decks, sort), [decks, sort]);
 
   const createDeck = useMutation({
     mutationFn: (input: { name: string; description: string | null }) =>
@@ -109,7 +101,7 @@ function DecksPage() {
         <div>
           <h1 className="text-[1.75rem] font-semibold tracking-tight text-balance">Decks</h1>
           <p className="mt-1.5 text-sm text-muted">
-            {!decksQuery.isLoading
+            {!isLoading
               ? `${decks.length} ${decks.length === 1 ? "deck" : "decks"}, building toward what's next.`
               : "Your study decks live here."}
           </p>
@@ -126,13 +118,11 @@ function DecksPage() {
         />
       )}
 
-      {decksQuery.isLoading && <DeckGridSkeleton />}
+      {isLoading && <DeckGridSkeleton />}
 
-      {decksQuery.isError && (
-        <QueryError title="Couldn’t load your decks" onRetry={() => void decksQuery.refetch()} />
-      )}
+      {isError && <QueryError title="Couldn’t load your decks" onRetry={refetch} />}
 
-      {!decksQuery.isLoading && !decksQuery.isError && decks.length === 0 && (
+      {!isLoading && !isError && decks.length === 0 && (
         <EmptyState
           icon={Layers}
           title="No decks yet"
@@ -150,13 +140,13 @@ function DecksPage() {
         />
       )}
 
-      {!decksQuery.isLoading && !decksQuery.isError && decks.length > 0 && (
+      {!isLoading && !isError && decks.length > 0 && (
         <div className="mb-4 flex justify-end">
           <SortControl value={sort} onChange={setSort} options={DECK_SORT_OPTIONS} />
         </div>
       )}
 
-      {!decksQuery.isLoading && !decksQuery.isError && decks.length > 0 && (
+      {!isLoading && !isError && decks.length > 0 && (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {sortedDecks.map((deck) => (
             <li

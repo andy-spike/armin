@@ -17,7 +17,6 @@ import type { FlashcardContent, FlashcardType } from "@armin/core/flashcard-type
 import { MAX_MEDIA_FILE_BYTES } from "@armin/core/media";
 import type { Appearance } from "@armin/core/themes";
 import type { Grade } from "@/types/view-models";
-import { shrinkMedia } from "@/lib/shrink-media";
 import {
   createDeckOptimistically,
   deleteDeckOptimistically,
@@ -328,6 +327,7 @@ export const armin = {
       fileName?: string;
       signal?: AbortSignal;
     }): Promise<ImportedMedia> => {
+      const { shrinkMedia } = await import("@/lib/shrink-media");
       const file = await shrinkMedia(input.file);
       if (file.size > MAX_MEDIA_FILE_BYTES)
         throw new MediaUploadError(

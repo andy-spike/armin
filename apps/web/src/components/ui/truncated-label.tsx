@@ -1,29 +1,37 @@
 import type * as React from "react";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-export function useIsTruncated<T extends HTMLElement>() {
+const resizeCallbacks = new WeakMap<Element, () => void>();
+let sharedObserver: ResizeObserver | undefined;
+
+function observeSize(element: Element, onResize: () => void) {
+  sharedObserver ??= new ResizeObserver((entries) => {
+    for (const entry of entries) resizeCallbacks.get(entry.target)?.();
+  });
+  resizeCallbacks.set(element, onResize);
+  sharedObserver.observe(element);
+  return () => {
+    sharedObserver?.unobserve(element);
+    resizeCallbacks.delete(element);
+  };
+}
+
+export function useIsTruncated<T extends HTMLElement>(label: string | undefined) {
   const ref = useRef<T>(null);
   const [truncated, setTruncated] = useState(false);
 
-  const measure = useCallback(() => {
-    const el = ref.current;
-    if (el) setTruncated(el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight + 1);
-  }, []);
-
-  useLayoutEffect(() => {
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
+  useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  });
+    return observeSize(el, () =>
+      setTruncated(el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight + 1),
+    );
+  }, [label, truncated]);
 
-  return { ref, truncated, measure };
+  return { ref, truncated };
 }
 
 export function TruncatedLabel({
@@ -37,7 +45,7 @@ export function TruncatedLabel({
   side?: "top" | "bottom" | "left" | "right";
   className?: string;
 }) {
-  const { ref, truncated } = useIsTruncated<HTMLSpanElement>();
+  const { ref, truncated } = useIsTruncated<HTMLSpanElement>(label);
 
   const span = (
     <span ref={ref} className={cn("block min-w-0 flex-1 truncate text-left", className)}>
@@ -64,7 +72,7 @@ export function ClampedLabel({
   side?: "top" | "bottom" | "left" | "right";
   className?: string;
 }) {
-  const { ref, truncated } = useIsTruncated<HTMLSpanElement>();
+  const { ref, truncated } = useIsTruncated<HTMLSpanElement>(label);
 
   const span = (
     <span

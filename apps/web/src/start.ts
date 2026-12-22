@@ -5,6 +5,6 @@ const csrfMiddleware = createCsrfMiddleware({
 });
 
 export const startInstance = createStart(() => ({
-  defaultSsr: false,
+  defaultSsr: "data-only",
   requestMiddleware: [csrfMiddleware],
 }));

@@ -368,12 +368,6 @@ async function continuingUnits(
   );
 }
 
-export type SessionReads = {
-  today?: Awaited<ReturnType<typeof introducedToday>>;
-  reviewsDoneToday?: number;
-  settings?: SettingsCache;
-};
-
 export type SessionSelection = {
   reviews: QueueUnit[];
   frontier: QueueUnit[];
@@ -383,36 +377,29 @@ async function dailyBudgets(
   ctx: QueryCtx,
   library: Doc<"libraries">,
   now: number,
-  reads: SessionReads,
+  settings: SettingsCache,
 ) {
-  const settings = reads.settings ?? new SettingsCache(ctx, library._id);
   const global = await settings.globalSettings();
-  const today = reads.today ?? (await introducedToday(ctx, library, now));
+  const today = await introducedToday(ctx, library, now);
   const reviewLimit = global.reviewsPerDay;
   let reviewBudget = Infinity;
   if (reviewLimit != null) {
-    const done =
-      reads.reviewsDoneToday ?? (await reviewsDoneToday(ctx, library, today.since, reviewLimit));
+    const done = await reviewsDoneToday(ctx, library, today.since, reviewLimit);
     reviewBudget = Math.max(0, reviewLimit - done);
   }
   const newAllowance = Math.max(0, global.newReviewUnitsPerDay - today.units.size);
-  return { settings, today, reviewBudget, newAllowance };
+  return { today, reviewBudget, newAllowance };
 }
 
-export async function selectSession(
+async function readSession(
   ctx: QueryCtx,
   library: Doc<"libraries">,
   deckId: Id<"decks"> | null,
   now: number,
-  reads: SessionReads = {},
-): Promise<SessionSelection> {
+  settings: SettingsCache,
+) {
   const decks = await scopeDecks(ctx, library, deckId);
-  const { settings, today, reviewBudget, newAllowance } = await dailyBudgets(
-    ctx,
-    library,
-    now,
-    reads,
-  );
+  const { today, reviewBudget, newAllowance } = await dailyBudgets(ctx, library, now, settings);
   const reviews = await dueReviewUnits(
     ctx,
     library,
@@ -421,6 +408,37 @@ export async function selectSession(
     now,
     Math.min(reviewBudget, MAX_SESSION_REVIEWS),
   );
+  const started = await continuingUnits(ctx, library, decks, today, now);
+  return { settings, decks, reviewBudget, newAllowance, reviews, started };
+}
+
+export async function selectSession(
+  ctx: QueryCtx,
+  library: Doc<"libraries">,
+  deckId: Id<"decks"> | null,
+  now: number,
+): Promise<SessionSelection> {
+  const session = await readSession(ctx, library, deckId, now, new SettingsCache(ctx, library._id));
+  return {
+    reviews: session.reviews,
+    frontier: await sessionFrontier(ctx, library, deckId, now, session),
+  };
+}
+
+async function sessionFrontier(
+  ctx: QueryCtx,
+  library: Doc<"libraries">,
+  deckId: Id<"decks"> | null,
+  now: number,
+  {
+    settings,
+    decks,
+    reviewBudget,
+    newAllowance,
+    reviews,
+    started,
+  }: Awaited<ReturnType<typeof readSession>>,
+) {
   const totalLeft = reviewBudget - reviews.length;
   const keepSiblingsByDeck = new Map<Id<"decks">, boolean>();
   const keepSiblings = async (unit: QueueUnit) => {
@@ -433,7 +451,7 @@ export async function selectSession(
   };
 
   const continuing: QueueUnit[] = [];
-  for (const unit of await continuingUnits(ctx, library, decks, today, now)) {
+  for (const unit of started) {
     if (continuing.length >= totalLeft) break;
     if (await keepSiblings(unit)) continuing.push(unit);
   }
@@ -451,31 +469,20 @@ export async function selectSession(
   const batches = [];
   for (const unit of candidates)
     batches.push({ flashcardId: (await keepSiblings(unit)) ? unit.flashcardId : unit._id, unit });
-  const frontier = [
+  return [
     ...continuing,
     ...selectFrontier(batches, newSlots, true, (items) => items)
       .map(({ unit }) => unit)
       .slice(0, frontierBudget),
   ];
-  return { reviews, frontier };
 }
 
 export async function dueCounts(ctx: QueryCtx, library: Doc<"libraries">, now: number) {
   const settings = new SettingsCache(ctx, library._id);
   await settings.preloadDecks();
-  const reads = await dailyBudgets(ctx, library, now, { settings });
-  const { today, reviewBudget, newAllowance } = reads;
-  const whole = await selectSession(ctx, library, null, now, reads);
-  const decks = await activeDeckIds(ctx, library._id);
-  const shared = await dueReviewUnits(
-    ctx,
-    library,
-    null,
-    decks,
-    now,
-    Math.min(reviewBudget, MAX_SESSION_REVIEWS),
-  );
-  const continuing = await continuingUnits(ctx, library, decks, today, now);
+  const session = await readSession(ctx, library, null, now, settings);
+  const { decks, reviewBudget, newAllowance } = session;
+  const frontier = await sessionFrontier(ctx, library, null, now, session);
   const buried = library.statsReady
     ? await ctx.db
         .query("unitSummaries")
@@ -500,7 +507,7 @@ export async function dueCounts(ctx: QueryCtx, library: Doc<"libraries">, now: n
     for (const unit of units) out.set(unit.deckId, (out.get(unit.deckId) ?? 0) + 1);
     return out;
   };
-  const reviewsByDeck = tally(shared);
+  const reviewsByDeck = tally(session.reviews);
   const buriedByDeck = tally(
     buried.filter(
       (row) =>
@@ -516,7 +523,7 @@ export async function dueCounts(ctx: QueryCtx, library: Doc<"libraries">, now: n
     const keep = (await settings.forDeck(deckId)).keepSiblingReviewUnitsTogether;
     const reviews = Math.min(reviewBudget, reviewsByDeck.get(deckId) ?? 0);
     const totalLeft = reviewBudget - reviews;
-    const started = keep ? continuing.filter((unit) => unit.deckId === deckId).length : 0;
+    const started = keep ? session.started.filter((unit) => unit.deckId === deckId).length : 0;
     const continued = Math.min(totalLeft, started);
     const frontierBudget = totalLeft - continued;
     const counted = candidatesByDeck.get(deckId);
@@ -538,7 +545,7 @@ export async function dueCounts(ctx: QueryCtx, library: Doc<"libraries">, now: n
   }
   return {
     perDeck,
-    due: whole.reviews.length + whole.frontier.length,
+    due: session.reviews.length + frontier.length,
   };
 }
 

@@ -1,10 +1,5 @@
 import { useState } from "react";
-import {
-  keepPreviousData,
-  useQueries,
-  useQuery,
-  type QueryObserverResult,
-} from "@tanstack/react-query";
+import { useQueries, useQuery, type QueryObserverResult } from "@tanstack/react-query";
 import type { BrowseQueryFilters } from "@/lib/armin-query";
 import { browseCountsQuery, browsePageQuery, type BrowsePageSpec } from "@/lib/queries";
 
@@ -39,11 +34,10 @@ export function useBrowse(filters: BrowseQueryFilters) {
   const { flashcards, last, isLoading, isError, refetch } = useQueries({
     queries: pages.map((page) => ({
       ...browsePageQuery(filters, page),
-      placeholderData: keepPreviousData,
     })),
     combine: combinePages,
   });
-  const counts = useQuery({ ...browseCountsQuery(filters), placeholderData: keepPreviousData });
+  const counts = useQuery(browseCountsQuery(filters));
 
   const hasNextPage = Boolean(last?.data && !last.data.isDone);
   const isFetchingNextPage = pages.length > 1 && !last?.data;

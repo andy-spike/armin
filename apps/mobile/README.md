@@ -1,6 +1,6 @@
 # Armin mobile
 
-Expo SDK 57, React Native, and TypeScript. The app runs in Expo Go on Android and iOS, imports study logic from `@armin/core`, and calls the same Convex backend as the web app through `@armin/backend/api`.
+Expo SDK 58, React Native, and TypeScript. The app runs in Expo Go on Android and iOS, imports study logic from `@armin/core`, and calls the same Convex backend as the web app through `@armin/backend/api`.
 
 It is a small smoke path, not the finished product: email/password sign-in, the deck list, one review at a time with rating and undo, and private images. Authoring, browsing, settings, and Google sign-in aren't built yet.
 
@@ -13,7 +13,7 @@ pnpm install --frozen-lockfile
 pnpm --filter ./apps/mobile start
 ```
 
-1. Install [Expo Go](https://expo.dev/go) on your phone. It must support SDK 57.
+1. Install [Expo Go](https://expo.dev/go) on your phone. It must support SDK 58.
 2. Put the phone and computer on the same Wi-Fi network.
 3. Scan the terminal's QR code in Expo Go.
 

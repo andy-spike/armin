@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { AnkiFilePicker } from "@/components/anki-file-picker";
 import { Dialog } from "@/components/ui/dialog";
-import { setOpenedAnkiFile } from "@/lib/anki/opened-file";
+import { setOpenedAnkiFile } from "@/lib/anki/opened-file-store";
 
 export function AnkiImportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();

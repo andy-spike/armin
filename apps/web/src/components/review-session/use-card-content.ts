@@ -1,12 +1,8 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { convexQuery } from "@convex-dev/react-query";
-import { api } from "@armin/backend/api";
-import type { Id } from "@armin/backend/types";
 import type { SessionCard } from "@armin/core/review-session";
+import { REVIEW_CONTENT_BLOCK, reviewItemsQuery } from "@/lib/queries";
 import { toUiReviewUnit, type UiReviewUnit } from "@/types/view-models";
-
-const CONTENT_WINDOW = 8;
 
 export function useCardContent({
   cards,
@@ -20,15 +16,15 @@ export function useCardContent({
   practiceSeed?: number;
 }) {
   const descriptor = cards[index];
-  const contentWindow = cards.slice(index, index + CONTENT_WINDOW);
-  const contents = useQuery({
-    ...convexQuery(api.review.items, {
-      ids: contentWindow.map((item) => item.id as Id<"reviewUnits">),
-      ...(practiceSeed === undefined ? {} : { practiceSeed }),
-    }),
-    enabled: Boolean(descriptor && descriptor.hydrated === false),
-    gcTime: 30_000,
-  });
+  const blockStart = index - (index % REVIEW_CONTENT_BLOCK);
+  const block = (start: number) =>
+    reviewItemsQuery(
+      cards.slice(start, start + REVIEW_CONTENT_BLOCK).map((item) => item.id),
+      practiceSeed,
+    );
+  const enabled = Boolean(descriptor && descriptor.hydrated === false);
+  const contents = useQuery({ ...block(blockStart), enabled });
+  useQuery({ ...block(blockStart + REVIEW_CONTENT_BLOCK), enabled, notifyOnChangeProps: [] });
   const [contentCache, setContentCache] = useState(() => ({
     resetKey,
     source: undefined as typeof contents.data,

@@ -69,7 +69,7 @@ export function ReviewStatePanel({ children }: { children: ReactNode }) {
 }
 
 export function DeckLink({ deckId, name }: { deckId: string; name: string }) {
-  const { ref, truncated } = useIsTruncated<HTMLAnchorElement>();
+  const { ref, truncated } = useIsTruncated<HTMLAnchorElement>(name);
   return (
     <Tooltip content={name} disabled={!truncated} className="px-2.5 py-1.5">
       <Link

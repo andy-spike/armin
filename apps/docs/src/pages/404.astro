@@ -10,11 +10,19 @@ const homeHref = withBase("/", import.meta.env.BASE_URL);
 <BaseLayout title="Page not found" description="The page you're looking for doesn't exist." noindex>
   <div class="flex flex-col min-h-screen">
     <Header />
-    <main id="main-content" tabindex="-1" class="flex-1 mx-auto max-w-2xl w-full px-6 py-24 text-center">
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="flex-1 mx-auto max-w-2xl w-full px-6 py-24 text-center"
+    >
       <p class="text-sm font-medium text-muted-foreground">404</p>
       <h1
         class="mt-2 text-foreground leading-tight"
-        style="font-size: var(--nb-h1-size); font-weight: var(--nb-h1-weight); letter-spacing: var(--nb-h1-tracking);"
+        style="
+          font-size: var(--nb-h1-size);
+          font-weight: var(--nb-h1-weight);
+          letter-spacing: var(--nb-h1-tracking);
+        "
       >
         Page not found
       </h1>

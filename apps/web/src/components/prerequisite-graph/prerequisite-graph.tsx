@@ -49,7 +49,7 @@ import { GraphLinkPicker, linkPickerContent, type LinkPickerRequest } from "./gr
 
 const nodeTypes = { card: FlashcardNode };
 const edgeTypes = { floating: FloatingEdge };
-const fitViewOptions = { padding: 0.2, maxZoom: 1 };
+const fitViewOptions = { padding: "8.3%", maxZoom: 1 } as const;
 const connectionLineStyle = {
   stroke: "var(--color-accent)",
   strokeWidth: 1.5,
@@ -447,7 +447,7 @@ function PrerequisiteGraphCanvas({
         });
         setNodes(laidOut);
         persistLayout(laidOut);
-        requestAnimationFrame(() => fitView({ padding: 0.2, maxZoom: 1, duration: 300 }));
+        requestAnimationFrame(() => fitView({ ...fitViewOptions, duration: 300 }));
       })
       .catch(() => undefined);
   }, [edges, fitView, persistLayout, setNodes]);
@@ -554,6 +554,8 @@ function PrerequisiteGraphCanvas({
         defaultViewport={initialViewport ?? DEFAULT_VIEWPORT}
         fitViewOptions={fitViewOptions}
         onlyRenderVisibleElements
+        forceColorMode="light"
+        elevateEdgesOnSelect={false}
         connectionMode={ConnectionMode.Loose}
         connectionRadius={36}
         minZoom={MIN_ZOOM}

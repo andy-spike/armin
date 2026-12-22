@@ -1,4 +1,4 @@
-import type { Ctx, MilkdownPlugin } from "@milkdown/kit/ctx";
+import type { MilkdownPlugin } from "@milkdown/kit/ctx";
 import { InputRule } from "@milkdown/kit/prose/inputrules";
 import type { Mark, MarkType } from "@milkdown/kit/prose/model";
 import { TextSelection, type EditorState, type Transaction } from "@milkdown/kit/prose/state";
@@ -228,9 +228,8 @@ export function toggleCloze(view: EditorView) {
 }
 
 const clozeInputRule = $inputRule(
-  (ctx: Ctx) =>
+  () =>
     new InputRule(/\{\{(?:(\d+)::)?([^{}:]+?)(?:::([^{}]+?))?\}\}$/, (state, match, start, end) => {
-      void ctx;
       const type = clozeType(state);
       const [, cluster, answer, hint] = match;
       if (!type || !answer.trim()) return null;

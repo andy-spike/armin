@@ -1,30 +1,56 @@
-import { queryOptions, type QueryClient } from "@tanstack/react-query";
+import { queryOptions, type Query, type QueryClient } from "@tanstack/react-query";
 import { convexQuery } from "@convex-dev/react-query";
 import { api } from "@armin/backend/api";
-import type { FunctionArgs, FunctionReference } from "convex/server";
+import type { FunctionArgs, FunctionReference, FunctionReturnType } from "convex/server";
 import { STATS_COMPACT_HEATMAP_WEEKS } from "@armin/core/stats";
 import { BROWSE_PAGE_SIZE } from "@armin/core/study";
 import type { BrowseQueryFilters } from "@/lib/armin-query";
+import { lastSeen } from "@/lib/last-seen";
 import { studyClockNow } from "@/lib/study-clock";
 
 const LIVE_GC_MS = 5 * 60_000;
-
-function live<Query extends FunctionReference<"query">>(query: Query, args: FunctionArgs<Query>) {
-  return { ...convexQuery(query, args), gcTime: LIVE_GC_MS };
-}
-
 const HEAVY_GC_MS = 30_000;
 
+function subscribed<Query extends FunctionReference<"query">>(
+  query: Query,
+  args: FunctionArgs<Query>,
+  gcTime: number,
+) {
+  return {
+    ...convexQuery(query, args),
+    gcTime,
+    placeholderData: () => lastSeen(query, args),
+  };
+}
+
+function live<Query extends FunctionReference<"query">>(query: Query, args: FunctionArgs<Query>) {
+  return subscribed(query, args, LIVE_GC_MS);
+}
+
 function heavy<Query extends FunctionReference<"query">>(query: Query, args: FunctionArgs<Query>) {
-  return { ...convexQuery(query, args), gcTime: HEAVY_GC_MS };
+  return subscribed(query, args, HEAVY_GC_MS);
+}
+
+function keepingPrevious<Query extends FunctionReference<"query">>(
+  query: Query,
+  args: FunctionArgs<Query>,
+) {
+  return {
+    ...heavy(query, args),
+    placeholderData: (previous: FunctionReturnType<Query> | undefined) =>
+      lastSeen(query, args) ?? previous,
+  };
 }
 
 function defined<T extends object>(value: T) {
   return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
 }
 
-export const decksQuery = (now = studyClockNow()) =>
-  queryOptions({ ...heavy(api.decks.list, { now }), select: (decks) => decks ?? [] });
+export const viewerQuery = () => queryOptions(convexQuery(api.account.viewer, {}));
+
+export const appearanceQuery = () => queryOptions(convexQuery(api.appearance.get, {}));
+
+export const decksQuery = () => queryOptions(live(api.decks.navigation, {}));
 
 export const deckNamesQuery = () =>
   queryOptions({ ...live(api.decks.listNames, {}), select: (decks) => decks ?? [] });
@@ -45,7 +71,7 @@ export type BrowsePageSpec = { cursor: string | null; endCursor?: string };
 
 export const browsePageQuery = (filters: BrowseQueryFilters, page: BrowsePageSpec) =>
   queryOptions(
-    heavy(api.flashcards.browsePage, {
+    keepingPrevious(api.flashcards.browsePage, {
       ...defined(filters),
       paginationOpts: defined({
         numItems: BROWSE_PAGE_SIZE,
@@ -56,7 +82,7 @@ export const browsePageQuery = (filters: BrowseQueryFilters, page: BrowsePageSpe
   );
 
 export const browseCountsQuery = ({ sort: _sort, ...filters }: BrowseQueryFilters) =>
-  queryOptions(heavy(api.flashcards.browseCounts, defined(filters)));
+  queryOptions(keepingPrevious(api.flashcards.browseCounts, defined(filters)));
 
 export const reviewStatusQuery = (now = studyClockNow()) =>
   queryOptions(live(api.review.status, { now }));
@@ -68,7 +94,58 @@ export const statsHeatmapQuery = (weeks = STATS_COMPACT_HEATMAP_WEEKS, now = stu
   queryOptions({ ...heavy(api.stats.heatmap, { weeks, now }) });
 
 export const reviewQueueQuery = (deckId?: string, now = studyClockNow()) =>
-  queryOptions(heavy(api.review.queue, defined({ deckId, now, metadataOnly: true })));
+  queryOptions({
+    ...convexQuery(api.review.queue, defined({ deckId, now, metadataOnly: true })),
+    gcTime: LIVE_GC_MS,
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[2].deckId === deckId ? previous : undefined,
+  });
+
+export const REVIEW_CONTENT_BLOCK = 8;
+
+export const reviewItemsQuery = (ids: string[], practiceSeed?: number) =>
+  queryOptions({
+    ...(ids.length > 0
+      ? convexQuery(
+          api.review.items,
+          defined({ ids: ids as FunctionArgs<typeof api.review.items>["ids"], practiceSeed }),
+        )
+      : convexQuery(api.review.items, "skip")),
+    gcTime: HEAVY_GC_MS,
+  });
+
+const OPENING_CARDS = "review-opening-cards";
+
+const openingCardsQuery = (deckId: string | undefined, now: number) =>
+  queryOptions({
+    queryKey: [OPENING_CARDS, deckId ?? null, now],
+    queryFn: async ({ client }) => {
+      const queue = await client.ensureQueryData(reviewQueueQuery(deckId, now));
+      const ids = (queue?.items ?? [])
+        .slice(0, REVIEW_CONTENT_BLOCK)
+        .map((item) => item.reviewUnitId);
+      return {
+        ids,
+        items: ids.length > 0 ? await client.ensureQueryData(reviewItemsQuery(ids)) : [],
+      };
+    },
+    staleTime: Infinity,
+    gcTime: LIVE_GC_MS,
+  });
+
+type OpeningCards = Awaited<
+  ReturnType<NonNullable<ReturnType<typeof openingCardsQuery>["queryFn"]>>
+>;
+
+export function shareOpeningCards(queryClient: QueryClient, query: Query) {
+  if (query.queryKey[0] !== OPENING_CARDS) return;
+  const opening = query.state.data as OpeningCards | undefined;
+  if (!opening || opening.ids.length === 0) return;
+  queryClient.setQueryData(
+    reviewItemsQuery(opening.ids).queryKey,
+    (current) => current ?? opening.items,
+  );
+}
 
 export type CramFilters = {
   states: number[];
@@ -148,58 +225,68 @@ export const settingsQuery = () =>
 export const DECK_PAGE_SORT = "due-soon";
 export const BROWSE_PAGE_SORT = "created-new";
 
-const inBrowser = () => typeof window !== "undefined";
-
 function prefetchBrowse(queryClient: QueryClient, filters: BrowseQueryFilters) {
   void queryClient.prefetchQuery(browsePageQuery(filters, { cursor: null }));
   void queryClient.prefetchQuery(browseCountsQuery(filters));
 }
 
-export function prefetchDecksPage(queryClient: QueryClient) {
-  if (!inBrowser()) return;
+export async function resolveDeck(queryClient: QueryClient, idOrSlug: string) {
+  const listed = queryClient
+    .getQueryData(decksQuery().queryKey)
+    ?.find((deck) => deck.slug === idOrSlug || deck.id === idOrSlug);
+  if (listed) return listed;
+  const deck = await queryClient.ensureQueryData(deckQuery(idOrSlug));
+  if (deck) queryClient.setQueryData(deckQuery(deck.id).queryKey, (current) => current ?? deck);
+  return deck;
+}
+
+export function prefetchShell(queryClient: QueryClient) {
+  void queryClient.prefetchQuery(viewerQuery());
   void queryClient.prefetchQuery(decksQuery());
+  void queryClient.prefetchQuery(reviewStatusQuery());
+  void queryClient.prefetchQuery(settingsQuery());
+  void queryClient.prefetchQuery(appearanceQuery());
+}
+
+export function prefetchDecksPage(queryClient: QueryClient) {
+  void queryClient.prefetchQuery(decksQuery());
+  void queryClient.prefetchQuery(reviewStatusQuery());
   void queryClient.prefetchQuery(statsHeatmapQuery());
 }
 
 export function prefetchStatsPage(queryClient: QueryClient) {
-  if (!inBrowser()) return;
   void queryClient.prefetchQuery(deckNamesQuery());
   void queryClient.prefetchQuery(statsOverviewQuery());
 }
 
 export function prefetchDeckPage(queryClient: QueryClient, deckId: string) {
-  if (!inBrowser()) return;
   void queryClient.prefetchQuery(deckQuery(deckId));
   void queryClient.prefetchQuery(deckTagsQuery(deckId));
   prefetchBrowse(queryClient, { sort: DECK_PAGE_SORT, deckId });
 }
 
 export function prefetchGraphPage(queryClient: QueryClient, deckId: string) {
-  if (!inBrowser()) return;
   void queryClient.prefetchQuery(deckQuery(deckId));
   void queryClient.prefetchQuery(graphQuery(deckId));
 }
 
 export function prefetchBrowsePage(queryClient: QueryClient) {
-  if (!inBrowser()) return;
   void queryClient.prefetchQuery(deckNamesQuery());
   void queryClient.prefetchQuery(tagsQuery());
   prefetchBrowse(queryClient, { sort: BROWSE_PAGE_SORT });
 }
 
 export function prefetchReviewPage(queryClient: QueryClient, deckId?: string) {
-  if (!inBrowser()) return;
   if (deckId) void queryClient.prefetchQuery(deckQuery(deckId));
   else void queryClient.prefetchQuery(deckNamesQuery());
   void queryClient.prefetchQuery(reviewQueueQuery(deckId));
+  void queryClient.prefetchQuery(openingCardsQuery(deckId, studyClockNow()));
 }
 
 export function prefetchCramPage(queryClient: QueryClient, deckId: string) {
-  if (!inBrowser()) return;
   void queryClient.prefetchQuery(deckQuery(deckId));
 }
 
 export function prefetchSettingsPage(queryClient: QueryClient) {
-  if (!inBrowser()) return;
   void queryClient.prefetchQuery(settingsQuery());
 }

@@ -1,7 +1,6 @@
 import { defineConfig, loadEnv, lazyPlugins } from "vite-plus";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import { cloudflare } from "@tanstack/redact/cloudflare";
-import { redact } from "@tanstack/redact/vite";
+import { cloudflare } from "@cloudflare/vite-plugin";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -17,12 +16,20 @@ export default defineConfig(({ mode }) => {
     ssr: {
       noExternal: true,
     },
-    plugins: lazyPlugins(async () => [
+    plugins: lazyPlugins(() => [
       tailwindcss(),
-      ...(node ? [] : [await cloudflare({ viteEnvironment: { name: "ssr" } })]),
-      tanstackStart(),
+      ...(node ? [] : [cloudflare({ viteEnvironment: { name: "ssr" } })]),
+      tanstackStart({
+        pages: ["/pricing", "/privacy", "/terms"].map((path) => ({
+          path,
+          prerender: {
+            enabled: mode === "cloudflare",
+            autoSubfolderIndex: false,
+            crawlLinks: false,
+          },
+        })),
+      }),
       react(),
-      redact(),
     ]),
   };
 });
