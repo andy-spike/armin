@@ -30,8 +30,7 @@ function FloatingEdgeComponent({
     <BaseEdge
       id={id}
       path={path}
-      markerEnd={markerEnd}
-      style={style}
+      style={{ ...style, markerEnd }}
       interactionWidth={interactionWidth ?? 16}
     />
   );
