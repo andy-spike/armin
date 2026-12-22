@@ -115,7 +115,7 @@ function SidebarProvider({
       setResizing(true);
       toggleSidebar();
     });
-    void document.body.offsetWidth;
+    document.body.getBoundingClientRect();
     setResizing(false);
   }, [isMobile, toggleSidebar]);
 

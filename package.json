@@ -36,7 +36,7 @@
     "@resvg/resvg-wasm": "2.6.2",
     "esbuild": "^0.28.2",
     "fflate": "^0.8.4",
-    "typescript": "^5.9.3",
+    "typescript": "~6.0.3",
     "vite-plus": "catalog:"
   },
   "packageManager": "pnpm@12.4.1"
