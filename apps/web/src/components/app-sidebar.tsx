@@ -68,7 +68,7 @@ import { TruncatedLabel } from "@/components/ui/truncated-label";
 import { reviewStatusQuery } from "@/lib/queries";
 import { useStudyClock } from "@/lib/study-clock";
 import { useDecks } from "@/lib/use-decks";
-import { signOutToSignIn } from "@/lib/auth-client";
+import { signOutToSignIn } from "@/lib/sign-out";
 import { SOURCE_CODE_URL } from "@/lib/source-code";
 import { useViewer } from "@/lib/session";
 import { MODE_OPTIONS } from "@/lib/theme";

@@ -1,3 +1,4 @@
+import type { AiSetupPlatform } from "@/lib/ai-setup-platforms";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Check, Copy } from "lucide-react";
@@ -288,15 +289,6 @@ const CODEX: AgentGuide = {
 
 const GUIDES: Guide[] = [CLAUDE, CHATGPT, GEMINI, CLAUDE_CODE, CODEX];
 
-export const AI_SETUP_PLATFORMS = [
-  "claude",
-  "chatgpt",
-  "gemini",
-  "claude-code",
-  "codex",
-  "other",
-] as const;
-
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <a
@@ -401,8 +393,6 @@ function OtherClientPanel() {
     </div>
   );
 }
-
-export type AiSetupPlatform = (typeof AI_SETUP_PLATFORMS)[number];
 
 export function AiSetupGuide({
   platform,

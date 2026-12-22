@@ -1,9 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import {
-  AI_SETUP_PLATFORMS,
-  AiSetupGuide,
-  type AiSetupPlatform,
-} from "@/components/ai-setup-guide";
+import { AiSetupGuide } from "@/components/ai-setup-guide";
+import { AI_SETUP_PLATFORMS, type AiSetupPlatform } from "@/lib/ai-setup-platforms";
 
 type AiSetupSearch = { platform?: AiSetupPlatform };
 

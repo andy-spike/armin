@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
+import { clampSidebarWidth, SIDEBAR_WIDTH_DEFAULT } from "@/lib/sidebar-width";
 import { cn } from "@/lib/utils";
 
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -26,9 +27,6 @@ const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 const SIDEBAR_WIDTH_COOKIE_NAME = "sidebar_width";
 const SIDEBAR_WIDTH_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
-const SIDEBAR_WIDTH_DEFAULT = 256;
-const SIDEBAR_WIDTH_MIN = 208;
-const SIDEBAR_WIDTH_MAX = 400;
 const SIDEBAR_DRAG_THRESHOLD = 3;
 const SIDEBAR_WIDTH_MOBILE = "18rem";
 const SIDEBAR_WIDTH_ICON = "3rem";
@@ -46,11 +44,6 @@ type SidebarContextProps = {
   setWidth: (width: number) => void;
   setResizing: (resizing: boolean) => void;
 };
-
-function clampSidebarWidth(width: number) {
-  if (!Number.isFinite(width)) return SIDEBAR_WIDTH_DEFAULT;
-  return Math.round(Math.min(SIDEBAR_WIDTH_MAX, Math.max(SIDEBAR_WIDTH_MIN, width)));
-}
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null);
 
@@ -750,7 +743,6 @@ function SidebarMenuSubButton({
 }
 
 export {
-  clampSidebarWidth,
   Sidebar,
   SidebarContent,
   SidebarFooter,

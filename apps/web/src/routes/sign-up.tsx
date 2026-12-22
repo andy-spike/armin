@@ -11,7 +11,8 @@ import {
   FormNotice,
   GoogleSignIn,
 } from "@/components/auth/auth-layout";
-import { authClient, safeRedirectPath } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
+import { safeRedirectPath } from "@/lib/safe-redirect";
 import { useAuthFeatures } from "@/lib/session";
 
 type SignUpSearch = { redirect?: string };

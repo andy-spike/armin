@@ -12,7 +12,8 @@ import { StorageUsage } from "@/components/storage-usage";
 import { VariantUsage } from "@/components/variant-usage";
 import { GoogleIcon } from "@/components/auth/auth-layout";
 import { armin, errorMessage } from "@/lib/armin-client";
-import { authClient, signOutToSignIn } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
+import { signOutToSignIn } from "@/lib/sign-out";
 import {
   analyticsEnabled,
   resetAnalytics,
