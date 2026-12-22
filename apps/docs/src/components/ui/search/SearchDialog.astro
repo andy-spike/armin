@@ -21,7 +21,9 @@ const kbd =
     >
       <div class="flex shrink-0 items-center gap-3 border-b border-border ps-4 pe-2">
         <Icon name="ph:magnifying-glass" class="h-5 w-5 shrink-0 text-muted-foreground" />
-        <label for="search-input" class="sr-only">Search the docs</label>
+        <label for="search-input" class="sr-only">
+          Search the docs
+        </label>
         <input
           id="search-input"
           data-search-input
@@ -53,8 +55,12 @@ const kbd =
           aria-label="Close search"
           class="flex h-8 shrink-0 items-center px-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
         >
-          <span class="hidden sm:inline" aria-hidden="true"><span class={kbd}>Esc</span></span>
-          <span class="sm:hidden" aria-hidden="true">Cancel</span>
+          <span class="hidden sm:inline" aria-hidden="true">
+            <span class={kbd}>Esc</span>
+          </span>
+          <span class="sm:hidden" aria-hidden="true">
+            Cancel
+          </span>
         </DialogClose>
       </div>
 
@@ -65,25 +71,31 @@ const kbd =
           role="status"
           aria-live="polite"
           class="px-4 pt-6 pb-2 text-center text-sm text-muted-foreground data-[quiet]:sr-only"
-        >
-        </p>
+        ></p>
 
-        <div data-search-results role="listbox" id="search-listbox" aria-label="Results" class="p-2" hidden></div>
+        <div
+          data-search-results
+          role="listbox"
+          id="search-listbox"
+          aria-label="Results"
+          class="p-2"
+          hidden
+        ></div>
 
         <div data-search-suggestions class="px-4 pt-2 pb-6">
-          <p class="mb-2 text-center text-xs font-medium text-muted-foreground">Try searching for</p>
+          <p class="mb-2 text-center text-xs font-medium text-muted-foreground">
+            Try searching for
+          </p>
           <div class="flex flex-wrap justify-center gap-2">
-            {
-              suggestions.map((term) => (
-                <button
-                  type="button"
-                  data-search-suggestion
-                  class="border border-border bg-card px-2.5 py-1 text-[0.8125rem] text-foreground transition-colors hover:border-border-strong hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
-                >
-                  {term}
-                </button>
-              ))
-            }
+            {suggestions.map((term) => (
+              <button
+                type="button"
+                data-search-suggestion
+                class="border border-border bg-card px-2.5 py-1 text-[0.8125rem] text-foreground transition-colors hover:border-border-strong hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+              >
+                {term}
+              </button>
+            ))}
           </div>
         </div>
       </div>
@@ -92,18 +104,35 @@ const kbd =
         aria-hidden="true"
         class="hidden shrink-0 items-center gap-4 border-t border-border bg-card px-4 py-2 text-xs text-muted-foreground sm:flex [@media(pointer:coarse)]:hidden"
       >
-        <span class="inline-flex items-center gap-1.5"><span class={kbd}>↑</span><span class={kbd}>↓</span>to move</span>
-        <span class="inline-flex items-center gap-1.5"><span class={kbd}>↵</span>to open</span>
-        <span class="inline-flex items-center gap-1.5"><span class={kbd}>Esc</span>to close</span>
-        <span class="ms-auto inline-flex items-center gap-1.5">Open with <span class={kbd}>/</span></span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class={kbd}>↑</span>
+          <span class={kbd}>↓</span>to move
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class={kbd}>↵</span>to open
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class={kbd}>Esc</span>to close
+        </span>
+        <span class="ms-auto inline-flex items-center gap-1.5">
+          Open with <span class={kbd}>/</span>
+        </span>
       </div>
     </div>
   </div>
 
-  <template data-search-icon="page"><Icon name="ph:file-text" class="h-4 w-4" /></template>
-  <template data-search-icon="heading"><Icon name="ph:hash" class="h-3.5 w-3.5" /></template>
-  <template data-search-icon="recent"><Icon name="ph:clock-counter-clockwise" class="h-4 w-4" /></template>
-  <template data-search-icon="enter"><Icon name="ph:arrow-elbow-down-left" class="h-3.5 w-3.5" /></template>
+  <template data-search-icon="page">
+    <Icon name="ph:file-text" class="h-4 w-4" />
+  </template>
+  <template data-search-icon="heading">
+    <Icon name="ph:hash" class="h-3.5 w-3.5" />
+  </template>
+  <template data-search-icon="recent">
+    <Icon name="ph:clock-counter-clockwise" class="h-4 w-4" />
+  </template>
+  <template data-search-icon="enter">
+    <Icon name="ph:arrow-elbow-down-left" class="h-3.5 w-3.5" />
+  </template>
 </Dialog>
 
 <script>

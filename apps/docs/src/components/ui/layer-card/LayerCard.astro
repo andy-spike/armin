@@ -6,7 +6,12 @@ interface Props extends HTMLAttributes<"div"> {
   orientation?: "vertical" | "horizontal";
 }
 
-const { orientation = "vertical", class: className, "data-slot": slot = "layer-card", ...attrs } = Astro.props;
+const {
+  orientation = "vertical",
+  class: className,
+  "data-slot": slot = "layer-card",
+  ...attrs
+} = Astro.props;
 ---
 
 <div
