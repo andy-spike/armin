@@ -1,9 +1,11 @@
 import { convexBetterAuthReactStart } from "@convex-dev/better-auth/react-start";
+import { getRequestHeaders } from "@tanstack/react-start/server";
+import { getSessionCookie } from "better-auth/cookies";
 
 export const convexSiteUrl = (import.meta.env.VITE_CONVEX_SITE_URL ??
   process.env.VITE_CONVEX_SITE_URL) as string;
 
-export const { handler, getToken } = convexBetterAuthReactStart({
+const auth = convexBetterAuthReactStart({
   convexUrl: (import.meta.env.VITE_CONVEX_URL ?? process.env.VITE_CONVEX_URL) as string,
   convexSiteUrl,
   jwtCache: {
@@ -12,6 +14,13 @@ export const { handler, getToken } = convexBetterAuthReactStart({
     isAuthError: (error) => /unauthenticated|unauthorized|jwt|token/i.test(String(error)),
   },
 });
+
+export const { handler } = auth;
+
+export async function getToken() {
+  if (!getSessionCookie(getRequestHeaders())) return undefined;
+  return auth.getToken();
+}
 
 export async function proxyAuthenticated(path: string, cacheControl: string) {
   const token = await getToken();
