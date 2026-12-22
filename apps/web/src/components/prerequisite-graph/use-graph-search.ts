@@ -43,7 +43,7 @@ export function useGraphSearch(nodes: UiDeckGraph["nodes"], interactive: boolean
       lastRevealedQuery.current = query;
       void fitView({
         nodes: matchIds.map((id) => ({ id })),
-        padding: 0.3,
+        padding: "11.5%",
         maxZoom: 1,
         duration: 300,
       });
@@ -60,7 +60,7 @@ export function useGraphSearch(nodes: UiDeckGraph["nodes"], interactive: boolean
     setStep(next);
     void fitView({
       nodes: [{ id: matchIds[next] }],
-      padding: 0.4,
+      padding: "14.3%",
       maxZoom: 1,
       duration: 300,
     });
