@@ -13,7 +13,7 @@ Armin is in beta.
 
 ## Roadmap
 
-- **Mobile app:** release the Expo client in the App Store and Google Play.
+- **Mobile app:** build and release the One client in the App Store and Google Play.
 - **Desktop app:** a native app for macOS, Windows, and Linux.
 - **Plugin support:** list the [Armin plugin](plugins/armin/README.md) in the
   Claude and ChatGPT plugin directories, and support more assistants.
@@ -21,7 +21,7 @@ Armin is in beta.
 ## Repository
 
 - [`apps/web`](apps/web/README.md): TanStack Start web client.
-- [`apps/mobile`](apps/mobile/README.md): Expo mobile client.
+- [`apps/mobile`](apps/mobile/README.md): One mobile client.
 - [`apps/docs`](apps/docs/README.md): the user guide, a [Nimbus](https://nimbus-docs.com) site.
 - [`packages/backend`](packages/backend/README.md): Convex backend and Better Auth.
 - [`packages/core`](packages/core): shared study types and rules.
@@ -50,21 +50,20 @@ sign-in, set the [backend variables](packages/backend/README.md#deployment-envir
 
 Run these from the root, each in its own terminal:
 
-| Command            | Starts                                    |
-| ------------------ | ----------------------------------------- |
-| `pnpm dev:mobile`  | Expo Go with a LAN QR code on port 8081   |
-| `pnpm dev:android` | Expo Go on the Android emulator or device |
-| `pnpm dev:ios`     | Expo Go on the iOS simulator (macOS only) |
-| `pnpm dev:web`     | Web client only, port 3000                |
-| `pnpm dev:backend` | Local Convex backend only                 |
-| `pnpm dev:docs`    | User guide only, port 4321                |
+| Command            | Starts                                         |
+| ------------------ | ---------------------------------------------- |
+| `pnpm dev:mobile`  | One dev server for the mobile app on port 8081 |
+| `pnpm dev:ios`     | One iOS simulator dev target (macOS only)      |
+| `pnpm dev:web`     | Web client only, port 3000                     |
+| `pnpm dev:backend` | Local Convex backend only                      |
+| `pnpm dev:docs`    | User guide only, port 4321                     |
 
 Mobile needs `pnpm dev` running. See [mobile setup](apps/mobile/README.md).
 
 Run `pnpm check` before finishing (format, lint, and type checks for every
-workspace; `pnpm format` fixes formatting). Also run `pnpm --filter @armin/web build`
-and `pnpm --filter @armin/mobile check:bundle`, and for the docs site
-`pnpm --filter @armin/docs typecheck` and `pnpm --filter @armin/docs build`.
+workspace; `pnpm format` fixes formatting). Also run `pnpm --filter @armin/web build`,
+`pnpm --filter @armin/mobile check`, and `pnpm --filter @armin/mobile build`, and
+for the docs site `pnpm --filter @armin/docs typecheck` and `pnpm --filter @armin/docs build`.
 There are no automated test suites.
 
 Work on a task branch and open a PR against `master`; the `Verify` check must

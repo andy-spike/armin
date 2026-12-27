@@ -2,7 +2,7 @@
   "name": "armin-monorepo",
   "version": "0.0.0",
   "private": true,
-  "description": "Armin web and Expo mobile applications, Convex backend, and shared study code.",
+  "description": "Armin web and One mobile applications, Convex backend, and shared study code.",
   "homepage": "https://github.com/andy-spike/armin#readme",
   "bugs": {
     "url": "https://github.com/andy-spike/armin/issues"
@@ -20,7 +20,6 @@
     "dev:backend": "node packages/backend/scripts/start-dev.mjs backend",
     "dev:docs": "pnpm --filter @armin/docs dev",
     "dev:mobile": "node packages/backend/scripts/start-dev.mjs mobile",
-    "dev:android": "node packages/backend/scripts/start-dev.mjs android",
     "dev:ios": "node packages/backend/scripts/start-dev.mjs ios",
     "check": "vp check",
     "typecheck": "vp check --no-fmt --no-lint",

@@ -1,0 +1,10 @@
+{
+  "extends": "one/tsconfig/web",
+  "include": [
+    "lib/env.d.ts",
+    "routes/**/*.web.ts",
+    "routes/**/*.web.tsx",
+    "components/**/*.web.ts",
+    "components/**/*.web.tsx"
+  ]
+}

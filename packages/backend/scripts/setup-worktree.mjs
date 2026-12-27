@@ -109,7 +109,7 @@ try {
   );
   const settings = {
     SITE_URL: state.siteUrl,
-    MOBILE_TRUSTED_ORIGINS: "armin://,exp://,exp://**",
+    MOBILE_TRUSTED_ORIGINS: "armin://",
   };
   if (!names.has("BETTER_AUTH_SECRET"))
     settings.BETTER_AUTH_SECRET = randomBytes(32).toString("base64");
@@ -144,7 +144,7 @@ try {
     });
   }
   console.log(
-    `Local environment ready: ${state.siteUrl}\nConvex: http://127.0.0.1:${state.convexPort}\nRun pnpm dev. Expo: pnpm dev:mobile`,
+    `Local environment ready: ${state.siteUrl}\nConvex: http://127.0.0.1:${state.convexPort}\nRun pnpm dev. Mobile: pnpm dev:mobile`,
   );
 } catch (error) {
   console.error(`Setup failed: ${error.message}`);

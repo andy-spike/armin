@@ -42,8 +42,13 @@ jobs:
       - name: Build web app
         run: pnpm --filter @armin/web build
 
-      - name: Check mobile bundles
-        run: pnpm --filter ./apps/mobile check:bundle
+      - name: Install One CLI
+        run: |
+          curl -fsSL https://onestack.dev/install.sh | ONE_VERSION=3.26.4 ONE_NO_MODIFY_PATH=1 sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Check and build mobile app
+        run: pnpm --filter @armin/mobile check && pnpm --filter @armin/mobile build
 
       - name: Check and build docs site
         run: pnpm --filter @armin/docs typecheck && pnpm --filter @armin/docs build

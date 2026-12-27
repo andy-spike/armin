@@ -2,7 +2,7 @@ packages:
   - apps/*
   - packages/*
 
-# Expo requires a hoisted workspace dependency layout.
+# Hoisted layout keeps workspace-local native dependency resolution consistent.
 nodeLinker: hoisted
 
 # Vite+ (`vp env`) selects Node and pnpm; pnpm shouldn't fight it.
@@ -30,3 +30,5 @@ peerDependencyRules:
     - vite
   allowedVersions:
     vite: "*"
+minimumReleaseAgeExclude:
+  - one@3.26.4

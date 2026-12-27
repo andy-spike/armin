@@ -30,8 +30,8 @@ body:
       label: Client
       options:
         - Web browser
-        - Android / Expo Go
-        - iOS / Expo Go
+        - Android
+        - iOS
     validations:
       required: true
   - type: dropdown
