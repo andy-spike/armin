@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Redirect, style, useRouter } from "one";
+import { Link, Redirect, style, useRouter, useSearchParams } from "one";
 import { useQuery } from "convex/react";
 import { api } from "@armin/backend/api";
 import { ArminMark, ArminWordmark } from "../components/Brand";
@@ -77,6 +77,8 @@ const accentLink = style({
 export default function SignInScreen() {
   const session = authClient.useSession();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const passwordResetDone = searchParams.get("reset") === "1";
   const features = useQuery(api.account.authFeatures, isBackendConfigured ? {} : "skip");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -147,7 +149,9 @@ export default function SignInScreen() {
 
           <h1 {...uiStyles.displayHeading}>Sign in</h1>
           <p {...uiStyles.mutedText} style={{ marginTop: 6, marginBottom: 24 }}>
-            Use the same account as on the web.
+            {passwordResetDone
+              ? "Your password was updated. Sign in with your new password."
+              : "Use the same account as on the web."}
           </p>
 
           {features?.google ? (

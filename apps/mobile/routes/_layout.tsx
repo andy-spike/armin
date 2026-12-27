@@ -13,6 +13,7 @@ export default function Layout() {
           <Stack.Screen name="sign-in" options={{ animation: "fade" }} />
           <Stack.Screen name="sign-up" options={{ animation: "default" }} />
           <Stack.Screen name="forgot-password" options={{ animation: "default" }} />
+          <Stack.Screen name="reset-password" options={{ animation: "default" }} />
           <Stack.Screen name="deck/[id]" options={{ animation: "default" }} />
           <Stack.Screen name="review/[deckId]" options={{ animation: "slide_from_bottom" }} />
           <Stack.Screen name="cram/[deckId]" options={{ animation: "slide_from_bottom" }} />
