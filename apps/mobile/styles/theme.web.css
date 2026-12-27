@@ -1,0 +1,32 @@
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a,
+button:not(:disabled) {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+
+::selection {
+  background-color: var(--accent-tint);
+  color: var(--accent-deep);
+}
+
+.armin-tab-stage {
+  --bottom-inset: calc(57px + env(safe-area-inset-bottom, 0px));
+}
+
+textarea {
+  resize: none;
+}

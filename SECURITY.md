@@ -1,6 +1,6 @@
 # Security policy
 
-Armin has web and Expo mobile clients backed by Convex and Better Auth. Study
+Armin has web and One mobile clients backed by Convex and Better Auth. Study
 data and uploaded images belong to an authenticated account's library.
 
 ## Reporting a vulnerability

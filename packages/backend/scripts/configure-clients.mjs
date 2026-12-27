@@ -20,7 +20,7 @@ try {
   }
   for (const [path, prefix] of [
     ["apps/web/.env.local", "VITE"],
-    ["apps/mobile/.env.local", "EXPO_PUBLIC"],
+    ["apps/mobile/.env.local", "ONE_PUBLIC"],
   ]) {
     const file = join(root, path);
     const host = prefix === "VITE" ? "127.0.0.1" : lanHost();

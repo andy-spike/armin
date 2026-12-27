@@ -1,5 +1,6 @@
-.expo/
-dist/
-android/
-ios/
+/.one/
+/dist/
+/generated/
+/node_modules/
+/routes/routes.d.ts
 .env.local

@@ -35,6 +35,7 @@ Every file here is generated. Change the scripts, not the SVGs.
 | `apps/web/public/favicon.ico` (16, 32, 48 px)          | `armin-icon-16/32/64.svg`        |
 | `apps/web/public/apple-touch-icon.png` (180 px)        | `armin-icon.svg`                 |
 | `apps/web/src/components/brand-paths.ts` → `brand.tsx` | small mark and wordmark geometry |
+| `apps/mobile/components/brand-paths.ts` → `Brand.tsx`  | small mark and wordmark geometry |
 | `apps/mobile/assets/icon.png` (1024 px)                | `armin-icon.svg`                 |
 | `apps/mobile/assets/adaptive-icon.png` (1024 px)       | `armin-adaptive-foreground.svg`  |
 | `plugins/armin/assets/logo.png` (512 px)               | `armin-icon.svg`                 |
@@ -49,7 +50,7 @@ uv run --with fonttools --with brotli --with uharfbuzz design/logo/scripts/wordm
   node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2 \
   design/logo/svg/armin-wordmark.svg 600
 
-# 2. All SVGs and the web app's brand-paths.ts:
+# 2. All SVGs and the web and mobile apps' brand-paths.ts:
 node design/logo/scripts/generate.mjs
 
 # 3. App icon PNG/ICO files (needs rsvg-convert and ImageMagick):

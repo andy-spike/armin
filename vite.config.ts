@@ -4,6 +4,9 @@ const ignored = [
   ".anki-kit-build/**",
   "**/convex/_generated/**",
   "**/routeTree.gen.ts",
+  "apps/mobile/.one/**",
+  "apps/mobile/routes/routes.d.ts",
+  "apps/mobile/components/brand-paths.ts",
   "apps/web/src/components/brand-paths.ts",
   ".agents/**",
   ".claude/**",
@@ -40,6 +43,12 @@ export default defineConfig({
               })),
             },
           ],
+        },
+      },
+      {
+        files: ["apps/mobile/**/*.{ts,tsx}"],
+        rules: {
+          "typescript/no-misused-spread": "off",
         },
       },
     ],

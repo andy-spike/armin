@@ -7,10 +7,10 @@ description: "Set up, run, reset, and clean up an isolated Armin dev environment
 
 Every checkout (main or worktree) runs its own local Convex deployment with its own ports, web origin, and sample library. Development never uses Convex cloud. No Convex login is needed.
 
-| Checkout | Web port | Expo | Convex API / HTTP | Origin                                   |
-| -------- | -------- | ---- | ----------------- | ---------------------------------------- |
-| Main     | 3000     | 8081 | 3210 / 3211       | `http://localhost:3000`                  |
-| Worktree | 4100+    | next | next two          | `http://<branch>.armin.localhost:<port>` |
+| Checkout | Web port | Mobile | Convex API / HTTP | Origin                                   |
+| -------- | -------- | ------ | ----------------- | ---------------------------------------- |
+| Main     | 3000     | 8081   | 3210 / 3211       | `http://localhost:3000`                  |
+| Worktree | 4100+    | next   | next two          | `http://<branch>.armin.localhost:<port>` |
 
 ## Set up
 
@@ -37,7 +37,7 @@ Keep `.armin/`, `.env.local`, and `.convex/` out of commits. Commit regenerated 
 - `packages/backend/.env.local` selects the deployment (`CONVEX_DEPLOYMENT=anonymous:anonymous-agent`, `CONVEX_URL=http://127.0.0.1:<port>`). Never copy another checkout's `.env.local` or `.armin`. Unset shell-level Convex selection variables.
 - **Ports:** blocks of four (4100, 4110, …) are reserved under Git's common directory until the worktree is removed. If a reserved port is taken, stop that process and retry. If setup was killed holding `armin-environments.lock`, confirm no setup runs, then delete that directory from Git's common directory.
 - **Origins:** the hostname is the branch without `t3/`, lowercased, non-alphanumerics as hyphens, cut to 63 characters (a detached checkout uses its directory name); collisions get a short ID. T3 renames branches after setup, so launchers recompute the origin at each start. Restart `pnpm dev` and sign in again after a rename. Non-Chromium browsers need `.localhost` mapped to `127.0.0.1`.
-- **Mobile:** setup writes mobile URLs with this machine's LAN IPv4 address. Override with `ARMIN_DEV_HOST=<address>` and rerun `pnpm --filter @armin/backend dev:clients`, also after the address changes. If the network blocks LAN traffic, set `ARMIN_DEV_HOST=127.0.0.1` and `adb reverse` the Expo and both Convex ports. SecureStore keys use only the hostname, so sign in again after switching checkouts. Each emulator runs one Expo app at a time.
+- **Mobile:** setup writes mobile URLs (`ONE_PUBLIC_CONVEX_URL` and `ONE_PUBLIC_CONVEX_SITE_URL`) with this machine's LAN IPv4 address. Override with `ARMIN_DEV_HOST=<address>` and rerun `pnpm --filter @armin/backend dev:clients`, also after the address changes. If the network blocks LAN traffic, set `ARMIN_DEV_HOST=127.0.0.1` and `adb reverse` the mobile and both Convex ports.
 - **JWKS:** setup copies the Better Auth signing keys into the `JWKS` variable to avoid token-verification stalls. It holds private keys: never commit it or paste it into issues, PRs, or QA artifacts. After rotating keys, remove the variable and rerun setup.
 
 ## Optional services

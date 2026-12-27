@@ -10,9 +10,8 @@ try {
   const commands = {
     web: ["--filter", "@armin/web", "dev"],
     backend: ["--filter", "@armin/backend", "dev"],
-    mobile: ["--filter", "@armin/mobile", "start", "--port", String(state.mobilePort)],
-    android: ["--filter", "@armin/mobile", "android", "--port", String(state.mobilePort)],
-    ios: ["--filter", "@armin/mobile", "ios", "--port", String(state.mobilePort)],
+    mobile: ["--filter", "@armin/mobile", "dev", "--port", String(state.mobilePort)],
+    ios: ["--filter", "@armin/mobile", "dev:ios", "--port", String(state.mobilePort)],
     all: [
       "exec",
       "vp",
