@@ -15,8 +15,7 @@
     "start:node": "node node-server.mjs",
     "build:cloudflare": "node ../../scripts/build-anki-kit.mjs && vp build --mode cloudflare",
     "preview:cloudflare": "pnpm build:cloudflare && vp preview --mode cloudflare",
-    "deploy": "pnpm build:cloudflare && cf deploy --prebuilt",
-    "landing:clips": "node scripts/record-landing-clips.mjs"
+    "deploy": "pnpm build:cloudflare && cf deploy --prebuilt"
   },
   "dependencies": {
     "@armin/backend": "workspace:*",
@@ -29,6 +28,8 @@
     "@dagrejs/dagre": "^3.1.5",
     "@fontsource-variable/inter": "^6.0.0",
     "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@fontsource-variable/sofia-sans": "^6.0.0",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^6.0.0",
     "@fontsource-variable/source-serif-4": "^6.0.0",
     "@milkdown/crepe": "^7.27.0",
     "@milkdown/kit": "^7.27.0",

@@ -21,8 +21,8 @@ import { KeyboardOverlays } from "@/components/keyboard-overlays";
 import { PageSkeleton } from "@/components/page-skeletons";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ArminMark, ArminWordmark } from "@/components/brand";
+import { LandingPage } from "@/components/landing/lazy-landing";
 import { StudyClockSync } from "@/components/study-clock-sync";
-import { LandingPage } from "@/components/landing/landing-page";
 import { selfHosted } from "@/lib/self-host";
 import { identifyAnalytics, useAnalyticsConsent } from "@/lib/analytics";
 import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
@@ -34,6 +34,8 @@ import { useConnection, useViewer } from "@/lib/session";
 import { prefetchShell } from "@/lib/queries";
 import { installNoSpellcheck } from "@/lib/disable-spellcheck";
 import { api } from "@armin/backend/api";
+import sofiaLatin from "@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2?url";
+import condensedLatin from "@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2?url";
 
 const readSidebarOpen = createIsomorphicFn()
   .server(() => getCookie("sidebar_state") !== "false")
@@ -61,8 +63,9 @@ export const Route = createFileRoute("/_app")({
     }
     return { landing: false, sidebarOpen: readSidebarOpen(), sidebarWidth: readSidebarWidth() };
   },
-  loader: ({ context }) => (context.landing ? undefined : prefetchShell(context.queryClient)),
-  head: ({ match }) => (match.context.landing ? { meta: LANDING_META } : {}),
+  loader: ({ context }) =>
+    context.landing ? LandingPage.preload?.() : prefetchShell(context.queryClient),
+  head: ({ match }) => (match.context.landing ? { meta: LANDING_META, links: LANDING_LINKS } : {}),
   component: AppRoute,
 });
 
@@ -74,6 +77,14 @@ const LANDING_META = [
       "Armin is a spaced-repetition flashcard app where cards declare their prerequisites. A card stays locked until its foundations are learned, and FSRS schedules every review.",
   },
 ];
+
+const LANDING_LINKS = [sofiaLatin, condensedLatin].map((href) => ({
+  rel: "preload",
+  href,
+  as: "font",
+  type: "font/woff2",
+  crossOrigin: "anonymous" as const,
+}));
 
 function AppRoute() {
   const { landing } = Route.useRouteContext();

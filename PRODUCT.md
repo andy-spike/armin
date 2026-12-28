@@ -35,31 +35,34 @@ what they know.
 
 ## Brand Personality
 
-Warm and encouraging, but grown-up — a calm study companion, not a cheerleader.
-Three words: **warm, focused, trustworthy**. The tone is steady and
-low-pressure: it celebrates progress quietly and never nags. It carries the DNA
-of calm modern study tools (Mochi) and local-first knowledge tools (Obsidian) —
-content-forward, slightly technical, respectful of a learner's attention.
-Warmth comes from color temperature, copy, and gentle feedback, not from mascots
-or gamification.
+A sharp friend who studies too. Three words: **honest, clear, on your side**.
+Armin explains things the way a good teacher would: a few plain words, a real
+example, and something to try. When there's a joke, it's dry and short, and
+never on the learner. Forgetting is normal here, and the product treats it that
+way.
+
+The volume depends on where you are. The landing page and anything that
+introduces Armin use poster inks and heavy type to explain how it works. The
+study screens are quiet, because someone is trying to think.
 
 ## Anti-references
 
 - **Generic SaaS dashboard.** No cards-everywhere grids, blue gradients, hero
-  metrics, or the default AI-app look. This is a study room, not an analytics
-  product.
+  metrics, or the default AI-app look.
 - **Cluttered like Anki.** No dense option panels, dated chrome, or overwhelming
   configuration surfaced up front. Power lives behind a calm surface.
-- **Flashy marketing site.** No decorative animation, gradient-as-decoration, or
-  attention-grabbing effects that compete with the content being learned.
-- **Gamified / childish.** Warm is not cartoonish — no confetti storms, mascots,
-  or loud badges. Encouragement stays adult and understated.
+- **Paper-and-ink study apps.** No cream backgrounds, literary serifs, or
+  notebook textures in the brand. That look belongs to everyone else.
+- **Fake street.** No graffiti fonts, drips, or spray-can clip art.
+- **Gamified.** No confetti storms, streak guilt, or badges.
+- **Show over substance.** No long animated intros or scroll tricks. If it doesn't
+  explain Armin, it goes.
 
 ## Design Principles
 
 1. **Content is the interface.** The card being learned is the most important
    thing on screen; chrome recedes so the material can be read and recalled.
-2. **Quiet by default, power on demand.** Surface the calm path first; depth
+2. **Quiet where people study, power on demand.** In the app, surface the calm path first; depth
    (prerequisite editing, scheduling internals, AI authoring) is reachable but
    never forced into view.
 3. **Keyboard-first, friction-last.** Review and authoring should be fully
@@ -68,8 +71,8 @@ or gamification.
 4. **Show the structure.** Make hierarchy and prerequisite relationships
    legible and trustworthy — locked/unlocked, due/learned, what-builds-on-what
    should be visible and honest, not hidden behind a black box.
-5. **Encourage without nagging.** Progress feedback is warm and quiet. Celebrate
-   momentum; never guilt-trip a missed day.
+5. **Honest, never harsh.** Say what happened in plain words. Celebrate momentum;
+   never guilt-trip a missed day or a forgotten card.
 
 ## Accessibility & Inclusion
 

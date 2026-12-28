@@ -23,6 +23,8 @@ import { ConsentBanner } from "@/components/consent-banner";
 
 const STATIC_ROUTES = ["/privacy", "/terms", "/docs/mcp", "/pricing"];
 
+const APP_FONTS = [interLatin, sourceSerifLatin];
+
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
   convexQueryClient: ConvexQueryClient;
@@ -36,20 +38,6 @@ export const Route = createRootRouteWithContext<{
       { title: "Armin" },
     ],
     links: [
-      {
-        rel: "preload",
-        href: interLatin,
-        as: "font",
-        type: "font/woff2",
-        crossOrigin: "anonymous",
-      },
-      {
-        rel: "preload",
-        href: sourceSerifLatin,
-        as: "font",
-        type: "font/woff2",
-        crossOrigin: "anonymous",
-      },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
@@ -101,21 +89,31 @@ function RootComponent() {
 
 function RootDocument({ children }: { children: ReactNode }) {
   const documentScroll = useMatches({
+    select: (matches) => matches.some((match) => match.staticData.documentScroll),
+  });
+  const landing = useMatches({
     select: (matches) =>
-      matches.some(
-        (match) =>
-          match.staticData.documentScroll ||
-          (match.context as { landing?: boolean } | undefined)?.landing,
-      ),
+      matches.some((match) => (match.context as { landing?: boolean } | undefined)?.landing),
   });
   return (
     <html
       lang="en"
       data-theme="light"
-      data-scroll={documentScroll ? "document" : undefined}
+      data-scroll={documentScroll || landing ? "document" : undefined}
       suppressHydrationWarning
     >
       <head>
+        {!landing &&
+          APP_FONTS.map((href) => (
+            <link
+              key={href}
+              rel="preload"
+              href={href}
+              as="font"
+              type="font/woff2"
+              crossOrigin="anonymous"
+            />
+          ))}
         <HeadContent />
       </head>
       <body>

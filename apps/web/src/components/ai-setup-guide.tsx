@@ -6,9 +6,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
+import { MCP_ENDPOINT } from "@/lib/mcp-endpoint";
 import { selfHosted } from "@/lib/self-host";
-
-const MCP_ENDPOINT = `${String(import.meta.env.VITE_CONVEX_SITE_URL ?? "").replace(/\/$/, "")}/mcp`;
 
 const MCP_IS_PUBLIC = (() => {
   try {

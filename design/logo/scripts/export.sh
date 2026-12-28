@@ -14,8 +14,6 @@ rsvg-convert -w 48 -h 48 "$svg/armin-icon-64.svg" -o "$tmp/48.png"
 magick "$tmp/16.png" "$tmp/32.png" "$tmp/48.png" "$root/apps/web/public/favicon.ico"
 rsvg-convert -w 180 -h 180 "$svg/armin-icon.svg" -o "$root/apps/web/public/apple-touch-icon.png"
 
-# Docs: the same files, plus the SVG favicon.
-
 # Plugin directory listing icon.
 rsvg-convert -w 512 -h 512 "$svg/armin-icon.svg" -o "$root/plugins/armin/assets/logo.png"
 

@@ -8,6 +8,7 @@ import { setConvexClient } from "@/lib/armin-client";
 import { createAuthSession } from "@/lib/auth-session";
 import { syncLiveResults } from "@/lib/live-queries";
 import { startStudyClock, studyClockNow } from "@/lib/study-clock";
+import { preloadRenderedLanding } from "@/components/landing/lazy-landing";
 import { RouteError, RouteNotFound } from "@/components/route-status";
 
 export function getRouter() {
@@ -52,9 +53,10 @@ export function getRouter() {
     defaultErrorComponent: RouteError,
     defaultNotFoundComponent: RouteNotFound,
     dehydrate: () => ({ auth: authSession.dehydrate(), studyNow: studyClockNow() }),
-    hydrate: ({ auth, studyNow }) => {
+    hydrate: async ({ auth, studyNow }) => {
       if (auth.checked) startStudyClock(studyNow);
       authSession.hydrate(auth);
+      await preloadRenderedLanding();
     },
     Wrap: ({ children }) => (
       <ConvexProvider client={convexQueryClient.convexClient}>{children}</ConvexProvider>

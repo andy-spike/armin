@@ -1,10 +1,13 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/source-serif-4";
 @import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/sofia-sans";
+@import "@fontsource-variable/sofia-sans-extra-condensed";
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./flexoki-palette.css";
 @import "./flexoki-theme.css";
+@import "./landing.css";
 
 @theme inline {
   --color-paper: var(--armin-surface);
@@ -672,21 +675,6 @@ html[data-scroll="document"],
 html[data-scroll="document"] body {
   height: auto;
   overflow: visible;
-}
-
-@keyframes landing-rise {
-  from {
-    opacity: 0;
-    translate: 0 12px;
-  }
-}
-.landing-rise {
-  animation: landing-rise 0.6s var(--ease-out) backwards;
-}
-@media (prefers-reduced-motion: reduce) {
-  .landing-rise {
-    animation: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
