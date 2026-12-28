@@ -36,7 +36,7 @@ After any change, run `pnpm plugin:package`. It checks that the manifests agree 
 The plugin and the MCP server are two linked submissions at [claude.ai/directory/manage](https://claude.ai/directory/manage). Any paid Claude plan can submit.
 
 1. Connect your GitHub account on claude.ai.
-2. **Submit new → MCP connector** with `https://intent-bullfrog-922.convex.site/mcp`. Choose OAuth with dynamic client registration, then add the icon, documentation URL (`https://docs.armincards.app/reference/mcp-server/`), privacy policy, support link (GitHub Issues), and reviewer account. Confirm each synced tool shows its title and read-only or write label.
+2. **Submit new → MCP connector** with `https://intent-bullfrog-922.convex.site/mcp`. Choose OAuth with dynamic client registration, then add the icon, documentation URL (`https://armincards.app/docs/reference/mcp-server`), privacy policy, support link (GitHub Issues), and reviewer account. Confirm each synced tool shows its title and read-only or write label.
 3. **Submit new → Plugin bundle**, repository `andy-spike/armin`, plugin path `plugins/armin`, tracking `master`. Select **Validate**, fix blocking findings, answer the data-handling questions (the plugin sends card content only to Armin's server), and submit. Pair it with the connector listing.
 4. After approval, publish from the portal. Commits to `master` that change `plugins/armin` publish as new versions; raise `version` in both manifests each release.
 

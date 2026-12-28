@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
-import { docsUrl } from "@/lib/docs-site";
+import { Link } from "@tanstack/react-router";
+import { normalizeDocSlug } from "@/lib/docs-site";
 
 export function Band({
   title,
@@ -26,10 +27,18 @@ export function Band({
 }
 
 export function GuideLink({ path, children }: { path: string; children: ReactNode }) {
+  const slug = normalizeDocSlug(path);
+  if (!slug) {
+    return (
+      <Link to="/docs" className="site-link">
+        {children}
+      </Link>
+    );
+  }
   return (
-    <a href={docsUrl(path)} className="site-link">
+    <Link to="/docs/$" params={{ _splat: slug }} className="site-link">
       {children}
-    </a>
+    </Link>
   );
 }
 

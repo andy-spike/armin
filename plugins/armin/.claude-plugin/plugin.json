@@ -12,7 +12,7 @@
   "license": "MIT",
   "keywords": ["flashcards", "spaced-repetition", "study", "learning", "fsrs", "anki"],
   "icon": "./assets/logo.png",
-  "documentationUrl": "https://docs.armincards.app/reference/mcp-server/",
+  "documentationUrl": "https://armincards.app/docs/reference/mcp-server",
   "supportUrl": "https://github.com/andy-spike/armin/issues",
   "privacyPolicyUrl": "https://armincards.app/privacy",
   "termsOfServiceUrl": "https://armincards.app/terms"

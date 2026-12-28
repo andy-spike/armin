@@ -7,7 +7,7 @@ A card stays **locked** until everything it depends on is learned. Once unlocked
 it stays available even if you later forget a prerequisite; FSRS keeps scheduling
 that prerequisite for practice.
 
-Use it at [armincards.app](https://armincards.app). The [user guide](https://docs.armincards.app)
+Use it at [armincards.app](https://armincards.app). The [user guide](https://armincards.app/docs)
 covers reviewing, cards, prerequisites, equations, Anki import, and AI assistants.
 Armin is in beta.
 
@@ -73,13 +73,13 @@ and [production deploys](.agents/skills/deploying-to-cloudflare/SKILL.md).
 ## Self-hosting
 
 You can run a private instance with Docker, as-is with no warranty or support.
-See the [self-hosting guide](https://docs.armincards.app/guides/self-hosting/).
+See the setup scripts in [`selfhost/`](selfhost/).
 
 ## AI assistants
 
 Armin works with ChatGPT, Claude, Gemini, Claude Code, Codex, and other MCP
 clients. See [publishing the plugin](plugins/PUBLISHING.md) and the
-[MCP server reference](https://docs.armincards.app/reference/mcp-server/).
+[MCP server reference](https://armincards.app/docs/reference/mcp-server).
 
 The `writing-study-cards` skill teaches agents how to write good cards, distilled
 from Andy Matuschak's [How to write good prompts](https://andymatuschak.org/prompts/).

@@ -8,6 +8,7 @@
 @import "./site.css";
 @import "./pricing.css";
 @import "./landing.css";
+@import "./docs.css";
 
 @theme inline {
   --color-paper: var(--armin-surface);

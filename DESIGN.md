@@ -252,7 +252,7 @@ Motion shows a change; it never makes anyone wait.
 
 ## 8. Facts
 
-Every number and claim must match the app. Chances and intervals come from the real scheduler with the default settings (`landing/memory.ts`), plan limits and prices from `@armin/core/plans`, and the typed-answer demo uses the app's own check. What an assistant can do and what an Anki import keeps follow the user guide at docs.armincards.app.
+Every number and claim must match the app. Chances and intervals come from the real scheduler with the default settings (`landing/memory.ts`), plan limits and prices from `@armin/core/plans`, and the typed-answer demo uses the app's own check. What an assistant can do and what an Anki import keeps follow the user guide at armincards.app/docs.
 
 Examples lean on memory and machine learning. Check that they're true.
 

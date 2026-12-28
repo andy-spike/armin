@@ -2,7 +2,6 @@ import { Fragment, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArminMark, ArminWordmark } from "@/components/brand";
 import { SelfHostedBadge } from "@/components/self-hosted-badge";
-import { DOCS_URL } from "@/lib/docs-site";
 import { selfHosted } from "@/lib/self-host";
 import { SOURCE_CODE_URL } from "@/lib/source-code";
 import { cn } from "@/lib/utils";
@@ -37,7 +36,9 @@ export function SitePage({
           </Link>
           <SelfHostedBadge />
           <nav aria-label="Main">
-            <a href={DOCS_URL}>Docs</a>
+            <Link to="/docs" activeProps={current} activeOptions={{ exact: false }}>
+              Docs
+            </Link>
             {!selfHosted && (
               <Link to="/pricing" activeProps={current}>
                 Pricing
@@ -55,7 +56,9 @@ export function SitePage({
         <footer className="site-footer">
           <p>Armin, open source under the MIT license</p>
           <nav aria-label="Footer">
-            <a href={DOCS_URL}>Docs</a>
+            <Link to="/docs" activeProps={current} activeOptions={{ exact: false }}>
+              Docs
+            </Link>
             <a href={SOURCE_CODE_URL}>GitHub</a>
             <a href={`${SOURCE_CODE_URL}/issues`}>Report an issue</a>
             <Link to="/privacy" activeProps={current}>

@@ -17,7 +17,7 @@ codex plugin marketplace add andy-spike/armin
 codex plugin add armin@armin
 ```
 
-For connection steps, tools, and troubleshooting, see the [MCP server documentation](https://docs.armincards.app/reference/mcp-server/).
+For connection steps, tools, and troubleshooting, see the [MCP server documentation](https://armincards.app/docs/reference/mcp-server).
 
 ## Use it
 

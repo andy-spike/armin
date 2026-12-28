@@ -21,7 +21,7 @@ import { KeybindingsProvider } from "@/keybindings/keybindings-provider";
 import { SiteNotFound } from "@/components/site/not-found";
 import { ConsentBanner } from "@/components/consent-banner";
 
-const STATIC_ROUTES = ["/privacy", "/terms", "/docs/mcp", "/pricing"];
+const STATIC_ROUTES = ["/privacy", "/terms", "/docs/", "/docs/$", "/docs/mcp", "/pricing"];
 
 const FONTS = [sofiaLatin, condensedLatin];
 

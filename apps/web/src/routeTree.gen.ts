@@ -25,6 +25,10 @@ import { Route as AppImportRouteImport } from './routes/_app/import'
 import { Route as AppReviewRouteImport } from './routes/_app/review'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppStatsRouteImport } from './routes/_app/stats'
+import { Route as DocsIndexRouteImport } from './routes/docs.index'
+import { Route as DocsSplatRouteImport } from './routes/docs.$'
+import { Route as DocsLlmsFullDottxtRouteImport } from './routes/docs.llms-full[.]txt'
+import { Route as DocsLlmsDottxtRouteImport } from './routes/docs.llms[.]txt'
 import { Route as DocsMcpRouteImport } from './routes/docs.mcp'
 import { Route as MediaSplatRouteImport } from './routes/media/$'
 import { Route as AppDeckDeckIdRouteImport } from './routes/_app/deck.$deckId'
@@ -114,6 +118,26 @@ const AppStatsRoute = AppStatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => AppRoute,
 } as any)
+const DocsIndexRoute = DocsIndexRouteImport.update({
+  id: '/docs/',
+  path: '/docs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsSplatRoute = DocsSplatRouteImport.update({
+  id: '/docs/$',
+  path: '/docs/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsLlmsFullDottxtRoute = DocsLlmsFullDottxtRouteImport.update({
+  id: '/docs/llms-full.txt',
+  path: '/docs/llms-full.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsLlmsDottxtRoute = DocsLlmsDottxtRouteImport.update({
+  id: '/docs/llms.txt',
+  path: '/docs/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocsMcpRoute = DocsMcpRouteImport.update({
   id: '/docs/mcp',
   path: '/docs/mcp',
@@ -176,8 +200,12 @@ export interface FileRoutesByFullPath {
   '/review': typeof AppReviewRoute
   '/settings': typeof AppSettingsRoute
   '/stats': typeof AppStatsRoute
+  '/docs/$': typeof DocsSplatRoute
+  '/docs/llms-full.txt': typeof DocsLlmsFullDottxtRoute
+  '/docs/llms.txt': typeof DocsLlmsDottxtRoute
   '/docs/mcp': typeof DocsMcpRoute
   '/media/$': typeof MediaSplatRoute
+  '/docs/': typeof DocsIndexRoute
   '/deck/$deckId': typeof AppDeckDeckIdRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/export/$': typeof ApiExportSplatRoute
@@ -201,9 +229,13 @@ export interface FileRoutesByTo {
   '/review': typeof AppReviewRoute
   '/settings': typeof AppSettingsRoute
   '/stats': typeof AppStatsRoute
+  '/docs/$': typeof DocsSplatRoute
+  '/docs/llms-full.txt': typeof DocsLlmsFullDottxtRoute
+  '/docs/llms.txt': typeof DocsLlmsDottxtRoute
   '/docs/mcp': typeof DocsMcpRoute
   '/media/$': typeof MediaSplatRoute
   '/': typeof AppIndexRoute
+  '/docs': typeof DocsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/export/$': typeof ApiExportSplatRoute
   '/deck/$deckId/cram': typeof AppDeckDeckIdCramRoute
@@ -228,9 +260,13 @@ export interface FileRoutesById {
   '/_app/review': typeof AppReviewRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/stats': typeof AppStatsRoute
+  '/docs/$': typeof DocsSplatRoute
+  '/docs/llms-full.txt': typeof DocsLlmsFullDottxtRoute
+  '/docs/llms.txt': typeof DocsLlmsDottxtRoute
   '/docs/mcp': typeof DocsMcpRoute
   '/media/$': typeof MediaSplatRoute
   '/_app/': typeof AppIndexRoute
+  '/docs/': typeof DocsIndexRoute
   '/_app/deck/$deckId': typeof AppDeckDeckIdRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/export/$': typeof ApiExportSplatRoute
@@ -257,8 +293,12 @@ export interface FileRouteTypes {
     | '/review'
     | '/settings'
     | '/stats'
+    | '/docs/$'
+    | '/docs/llms-full.txt'
+    | '/docs/llms.txt'
     | '/docs/mcp'
     | '/media/$'
+    | '/docs/'
     | '/deck/$deckId'
     | '/api/auth/$'
     | '/api/export/$'
@@ -282,9 +322,13 @@ export interface FileRouteTypes {
     | '/review'
     | '/settings'
     | '/stats'
+    | '/docs/$'
+    | '/docs/llms-full.txt'
+    | '/docs/llms.txt'
     | '/docs/mcp'
     | '/media/$'
     | '/'
+    | '/docs'
     | '/api/auth/$'
     | '/api/export/$'
     | '/deck/$deckId/cram'
@@ -308,9 +352,13 @@ export interface FileRouteTypes {
     | '/_app/review'
     | '/_app/settings'
     | '/_app/stats'
+    | '/docs/$'
+    | '/docs/llms-full.txt'
+    | '/docs/llms.txt'
     | '/docs/mcp'
     | '/media/$'
     | '/_app/'
+    | '/docs/'
     | '/_app/deck/$deckId'
     | '/api/auth/$'
     | '/api/export/$'
@@ -329,8 +377,12 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   TermsRoute: typeof TermsRoute
+  DocsSplatRoute: typeof DocsSplatRoute
+  DocsLlmsFullDottxtRoute: typeof DocsLlmsFullDottxtRoute
+  DocsLlmsDottxtRoute: typeof DocsLlmsDottxtRoute
   DocsMcpRoute: typeof DocsMcpRoute
   MediaSplatRoute: typeof MediaSplatRoute
+  DocsIndexRoute: typeof DocsIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiExportSplatRoute: typeof ApiExportSplatRoute
 }
@@ -448,6 +500,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/stats'
       preLoaderRoute: typeof AppStatsRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/docs/': {
+      id: '/docs/'
+      path: '/docs'
+      fullPath: '/docs/'
+      preLoaderRoute: typeof DocsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs/$': {
+      id: '/docs/$'
+      path: '/docs/$'
+      fullPath: '/docs/$'
+      preLoaderRoute: typeof DocsSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs/llms-full.txt': {
+      id: '/docs/llms-full.txt'
+      path: '/docs/llms-full.txt'
+      fullPath: '/docs/llms-full.txt'
+      preLoaderRoute: typeof DocsLlmsFullDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs/llms.txt': {
+      id: '/docs/llms.txt'
+      path: '/docs/llms.txt'
+      fullPath: '/docs/llms.txt'
+      preLoaderRoute: typeof DocsLlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/docs/mcp': {
       id: '/docs/mcp'
@@ -568,8 +648,12 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   TermsRoute: TermsRoute,
+  DocsSplatRoute: DocsSplatRoute,
+  DocsLlmsFullDottxtRoute: DocsLlmsFullDottxtRoute,
+  DocsLlmsDottxtRoute: DocsLlmsDottxtRoute,
   DocsMcpRoute: DocsMcpRoute,
   MediaSplatRoute: MediaSplatRoute,
+  DocsIndexRoute: DocsIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiExportSplatRoute: ApiExportSplatRoute,
 }

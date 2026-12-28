@@ -1,5 +1,13 @@
-export const DOCS_URL = "https://docs.armincards.app";
+export const DOCS_PATH = "/docs";
 
-export function docsUrl(path = "") {
-  return `${DOCS_URL}/${path}`;
+export function normalizeDocSlug(raw = "") {
+  return raw
+    .trim()
+    .replace(/^\/+|\/+$/g, "")
+    .replace(/\/index$/, "");
+}
+
+export function docsPath(path = "") {
+  const clean = normalizeDocSlug(path);
+  return clean ? `${DOCS_PATH}/${clean}` : DOCS_PATH;
 }
