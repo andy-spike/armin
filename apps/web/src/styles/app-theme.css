@@ -1,0 +1,109 @@
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --armin-bg: #eceeed;
+  --armin-bg-2: #e1e4e2;
+  --armin-surface: #ffffff;
+  --armin-surface-sunken: #e1e4e2;
+  --armin-border: #cfd3d1;
+  --armin-border-strong: #aeb3b0;
+  --armin-ui-3: #7b817e;
+  --armin-ink: #141414;
+  --armin-muted: #4b504d;
+  --armin-faint: #5c615e;
+
+  --armin-accent: #141414;
+  --armin-accent-deep: #c4004f;
+  --armin-accent-tint: #ffdcea;
+  --armin-on-accent: #ffffff;
+  --armin-due: #ff2e88;
+  --armin-due-hover: #ff5ca2;
+  --armin-on-due: #141414;
+
+  --armin-again: #c4004f;
+  --armin-again-deep: #9c003f;
+  --armin-hard: #6f5a00;
+  --armin-hard-deep: #554500;
+  --armin-good: #0050cc;
+  --armin-good-deep: #003e9e;
+  --armin-easy: #4b504d;
+  --armin-easy-deep: #141414;
+
+  --armin-new: #0048b8;
+  --armin-new-mark: #0a6cff;
+  --armin-new-bg: #dbe7ff;
+  --armin-learning: #141414;
+  --armin-learning-mark: #141414;
+  --armin-learning-bg: #c9ccca;
+  --armin-review: #141414;
+  --armin-review-mark: #ffe100;
+  --armin-review-bg: #fff09a;
+  --armin-relearning: #a80044;
+  --armin-relearning-mark: #ff2e88;
+  --armin-relearning-bg: #ffdcea;
+
+  --armin-shadow-overlay: 0 0 0 1px #141414;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --armin-bg: #141414;
+  --armin-bg-2: #1b1d1c;
+  --armin-surface: #222423;
+  --armin-surface-sunken: #2b2e2c;
+  --armin-border: #383c3a;
+  --armin-border-strong: #4a4e4c;
+  --armin-ui-3: #6c726f;
+  --armin-ink: #f2f4f3;
+  --armin-muted: #a7aca9;
+  --armin-faint: #9aa09c;
+
+  --armin-accent: #f2f4f3;
+  --armin-accent-deep: #ff5ca2;
+  --armin-accent-tint: #4a1a30;
+  --armin-on-accent: #141414;
+  --armin-due: #ff2e88;
+  --armin-due-hover: #ff5ca2;
+  --armin-on-due: #141414;
+
+  --armin-again: #ff5ca2;
+  --armin-again-deep: #ff85b9;
+  --armin-hard: #ffe100;
+  --armin-hard-deep: #fff09a;
+  --armin-good: #7ab0ff;
+  --armin-good-deep: #a5caff;
+  --armin-easy: #c9ccca;
+  --armin-easy-deep: #f2f4f3;
+
+  --armin-new: #8ab9ff;
+  --armin-new-mark: #0a6cff;
+  --armin-new-bg: #16294a;
+  --armin-learning: #f2f4f3;
+  --armin-learning-mark: #f2f4f3;
+  --armin-learning-bg: #4a4e4c;
+  --armin-review: #ffe100;
+  --armin-review-mark: #ffe100;
+  --armin-review-bg: #3b3500;
+  --armin-relearning: #ff8fc0;
+  --armin-relearning-mark: #ff2e88;
+  --armin-relearning-bg: #4a1a30;
+
+  --armin-shadow-overlay: 0 0 0 1px #6c726f;
+}
+
+:root {
+  --armin-rate-again: #ff2e88;
+  --armin-rate-again-hover: #ff5ca2;
+  --armin-on-rate-again: #141414;
+  --armin-rate-hard: #ffe100;
+  --armin-rate-hard-hover: #ffec5c;
+  --armin-on-rate-hard: #141414;
+  --armin-rate-good: #0a6cff;
+  --armin-rate-good-hover: #0058dc;
+  --armin-on-rate-good: #ffffff;
+  --armin-rate-easy: #c9ccca;
+  --armin-rate-easy-hover: #dfe2e0;
+  --armin-on-rate-easy: #141414;
+}

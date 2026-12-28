@@ -37,7 +37,7 @@ function useSyncedDraft<T>(value: T, format: (value: T) => string) {
 }
 
 function UnitLabel({ children }: { children: string }) {
-  return <span className="shrink-0 text-[0.8125rem] text-muted">{children}</span>;
+  return <span className="shrink-0 text-[0.875rem] text-muted">{children}</span>;
 }
 
 type SettingInputProps<T> = {

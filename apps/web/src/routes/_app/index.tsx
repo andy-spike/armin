@@ -99,7 +99,7 @@ function DecksPage() {
     <div>
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[1.75rem] font-semibold tracking-tight text-balance">Decks</h1>
+          <h1 className="page-title">Decks</h1>
           <p className="mt-1.5 text-sm text-muted">
             {!isLoading
               ? `${decks.length} ${decks.length === 1 ? "deck" : "decks"}, building toward what's next.`
@@ -228,7 +228,7 @@ function StudyActivity({
         </div>
         <Link
           to="/stats"
-          className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-accent-deep transition-colors hover:text-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+          className="inline-flex shrink-0 items-center gap-1.5 link text-sm focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
         >
           View stats
           <ArrowRight className="size-3.5" aria-hidden />
@@ -275,7 +275,7 @@ function ActivitySummary({ heatmap }: { heatmap: StatsHeatmap }) {
         <div key={item.label} className="min-w-0">
           <dt className="text-xs text-muted">{item.label}</dt>
           <dd className="mt-0.5 flex items-baseline gap-1.5">
-            <span className="font-serif text-xl leading-none font-semibold tabular-nums text-ink">
+            <span className="font-display text-3xl leading-none font-extrabold tabular-nums text-ink">
               {item.value}
             </span>
             <span className="text-xs text-muted">{item.unit}</span>
@@ -318,7 +318,7 @@ function DeckTile({
         />
         <div className="pointer-events-none relative z-20 flex flex-1 flex-col">
           <div className="flex items-start justify-between gap-2">
-            <h2 className="min-w-0 flex-1 font-serif text-lg font-semibold text-ink">
+            <h2 className="min-w-0 flex-1 text-lg leading-snug font-bold text-ink">
               <Link
                 to="/deck/$deckId"
                 params={{ deckId: deck.slug }}
@@ -370,15 +370,14 @@ function DeckTile({
               <Progress
                 value={deck.learned}
                 max={deck.total}
-                tone="good"
                 className="mt-1.5"
                 label={`${deck.name} learned`}
               />
               <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                {deck.due > 0 && <Stat color="bg-accent" label={`${deck.due} due`} emphatic />}
-                {deck.newCount > 0 && <Stat color="bg-new" label={`${deck.newCount} new`} />}
+                {deck.due > 0 && <Stat color="bg-due" label={`${deck.due} due`} emphatic />}
+                {deck.newCount > 0 && <Stat color="bg-new-mark" label={`${deck.newCount} new`} />}
                 {deck.learning > 0 && (
-                  <Stat color="bg-learning" label={`${deck.learning} learning`} />
+                  <Stat color="bg-learning-mark" label={`${deck.learning} learning`} />
                 )}
                 {deck.due === 0 && deck.newCount === 0 && (
                   <span className="text-muted">All caught up</span>

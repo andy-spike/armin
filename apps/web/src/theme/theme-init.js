@@ -7,8 +7,8 @@
     var tokens = theme.tokens || {};
     for (var name in tokens) root.style.setProperty("--armin-" + name, tokens[name]);
   }
-  var light = { id: "flexoki-light", scheme: "light" };
-  var dark = { id: "flexoki-dark", scheme: "dark" };
+  var light = { id: "armin-light", scheme: "light" };
+  var dark = { id: "armin-dark", scheme: "dark" };
   try {
     var systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     var cached = JSON.parse(localStorage.getItem("armin-appearance") || "null");

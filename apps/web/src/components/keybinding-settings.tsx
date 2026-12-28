@@ -196,7 +196,7 @@ export function KeybindingSettings() {
   return (
     <div className="border border-border bg-surface">
       <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-3">
-        <p className="text-[0.8125rem] text-muted">Click a shortcut to record a new one.</p>
+        <p className="text-[0.875rem] text-muted">Click a shortcut to record a new one.</p>
         <Button
           variant="outline"
           size="sm"

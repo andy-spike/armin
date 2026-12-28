@@ -189,7 +189,7 @@ function ConnectionBanner() {
   return (
     <div
       role="status"
-      className="flex items-center justify-center gap-2 border-b border-hard/40 bg-hard/15 px-4 py-1.5 text-center text-xs text-ink"
+      className="flex items-center justify-center gap-2 border-b border-rate-hard bg-rate-hard/25 px-4 py-1.5 text-center text-xs text-ink"
     >
       <CloudOff className="h-3.5 w-3.5 shrink-0" aria-hidden />
       {pending
@@ -252,10 +252,7 @@ function Shell({ loading, reviewerResetHours }: { loading?: string; reviewerRese
           </div>
         )}
         <div className="route-view flex min-h-0 w-full flex-1 flex-col overflow-hidden">
-          <div
-            data-fullbleed={fullbleed}
-            className="route-scroll notebook-bg min-h-0 flex-1 overflow-y-auto"
-          >
+          <div data-fullbleed={fullbleed} className="route-scroll min-h-0 flex-1 overflow-y-auto">
             <div
               data-fullbleed={fullbleed}
               className="route-pad mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8"

@@ -37,7 +37,7 @@ function StatsPage() {
     <div>
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[1.75rem] font-semibold tracking-tight text-balance">Stats</h1>
+          <h1 className="page-title">Stats</h1>
           <p className="mt-1.5 text-sm text-muted">
             Your review history, workload, and card states in one place.
           </p>
@@ -181,8 +181,8 @@ function Figure({
     <span className="flex items-baseline gap-1.5">
       <span
         className={cn(
-          "font-serif leading-none font-semibold tabular-nums text-ink",
-          size === "lg" ? "text-4xl" : "text-2xl",
+          "font-display leading-none font-extrabold tabular-nums text-ink",
+          size === "lg" ? "text-6xl" : "text-4xl",
         )}
       >
         {value}
@@ -237,7 +237,7 @@ function DayBarChart({
           states: [
             {
               when: { focus: "primary" },
-              style: { fill: "var(--color-ink)", fillOpacity: 1 },
+              style: { fill: "var(--color-due)", fillOpacity: 1 },
               transition: { type: "tween", duration: 120, easing: "ease-out" },
             },
           ],
@@ -341,19 +341,19 @@ function Retention({ retention }: { retention: StatsOverview["retention"] }) {
         }
       >
         {retention.retained > 0 && (
-          <div className="h-full bg-good" style={{ width: `${retainedPct}%` }} />
+          <div className="h-full bg-rate-good" style={{ width: `${retainedPct}%` }} />
         )}
-        {missed > 0 && <div className="h-full flex-1 bg-again" />}
+        {missed > 0 && <div className="h-full flex-1 bg-rate-again" />}
       </div>
 
       <dl className="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1 text-xs">
         <div className="flex items-center gap-1.5">
-          <span className="size-2 bg-good" aria-hidden />
+          <span className="size-2 bg-rate-good" aria-hidden />
           <dt className="text-muted">Recalled (Hard, Good, Easy)</dt>
           <dd className="font-medium tabular-nums text-ink">{retention.retained}</dd>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="size-2 bg-again" aria-hidden />
+          <span className="size-2 bg-rate-again" aria-hidden />
           <dt className="text-muted">Forgot (Again)</dt>
           <dd className="font-medium tabular-nums text-ink">{missed}</dd>
         </div>
@@ -391,11 +391,11 @@ function Streaks({ streak, activeDays }: { streak: StatsOverview["streak"]; acti
 }
 
 const STATE_ITEMS = [
-  { key: "newCount", label: "New", color: "bg-new" },
-  { key: "learningCount", label: "Learning", color: "bg-learning" },
-  { key: "reviewCount", label: "Review", color: "bg-review" },
-  { key: "relearningCount", label: "Relearning", color: "bg-relearning" },
-  { key: "lockedCount", label: "Locked", color: "bg-muted" },
+  { key: "newCount", label: "New", color: "bg-new-mark" },
+  { key: "learningCount", label: "Learning", color: "bg-learning-mark" },
+  { key: "reviewCount", label: "Review", color: "bg-review-mark" },
+  { key: "relearningCount", label: "Relearning", color: "bg-relearning-mark" },
+  { key: "lockedCount", label: "Locked", color: "bg-ui-3" },
   { key: "archivedCount", label: "Archived", color: "bg-border-strong" },
 ] as const;
 
@@ -434,7 +434,7 @@ function StateCounts({ states }: { states: StatsOverview["states"] }) {
                 {item.label}
               </dt>
               <dd className="mt-1.5 flex items-baseline gap-1.5">
-                <span className="font-serif text-2xl leading-none font-semibold tabular-nums text-ink">
+                <span className="font-display text-4xl leading-none font-extrabold tabular-nums text-ink">
                   {count}
                 </span>
                 {count > 0 && <span className="text-xs tabular-nums text-muted">{share}%</span>}

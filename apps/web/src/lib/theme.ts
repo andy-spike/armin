@@ -1,6 +1,7 @@
 import {
   DEFAULT_APPEARANCE,
   appearanceProblem,
+  currentAppearance,
   resolveSlot,
   type Appearance,
   type ResolvedTheme,
@@ -34,7 +35,7 @@ export function readCachedAppearance(): Appearance {
       const cached = JSON.parse(raw) as Partial<CachedAppearance>;
       const appearance = cached.appearance;
       if (appearance && Array.isArray(appearance.customThemes) && !appearanceProblem(appearance)) {
-        return appearance;
+        return currentAppearance(appearance);
       }
     }
     return legacyAppearance(localStorage.getItem(LEGACY_STORAGE_KEY));

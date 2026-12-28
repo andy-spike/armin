@@ -20,7 +20,7 @@ export function Section({
       <div className="pt-0.5">
         <h2 className="text-sm font-semibold text-ink">{title}</h2>
         {description && (
-          <p className="mt-1 text-[0.8125rem] leading-snug text-muted">{description}</p>
+          <p className="mt-1 text-[0.875rem] leading-snug text-muted">{description}</p>
         )}
         {action && <div className="mt-3">{action}</div>}
       </div>
@@ -60,7 +60,7 @@ export function Row({
         <p id={labelId} className="text-sm font-medium text-ink">
           {label}
         </p>
-        {hint && <p className={cn("mt-0.5 text-[0.8125rem] text-muted", hintClassName)}>{hint}</p>}
+        {hint && <p className={cn("mt-0.5 text-[0.875rem] text-muted", hintClassName)}>{hint}</p>}
       </div>
       <div
         className={cn(

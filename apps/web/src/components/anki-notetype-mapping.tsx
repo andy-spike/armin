@@ -64,10 +64,10 @@ export function NotetypeMappingSection({
   return (
     <section aria-labelledby="anki-notetypes" className="mt-6 space-y-2">
       <div>
-        <h3 id="anki-notetypes" className="font-sans text-[0.8125rem] font-medium text-ink">
+        <h3 id="anki-notetypes" className="font-sans text-[0.875rem] font-medium text-ink">
           Custom note types
         </h3>
-        <p className="mt-0.5 text-[0.8125rem] text-muted">
+        <p className="mt-0.5 text-[0.875rem] text-muted">
           Armin doesn&apos;t know these note types. Each card keeps its Anki layout, or you can
           choose which fields go on each side.
         </p>
@@ -151,7 +151,7 @@ function NotetypeRow({
             {notetype.fields.map((field, index) => (
               <li key={`${field}-${index}`} className="flex items-center gap-3 px-3 py-1.5">
                 <div className="min-w-0 flex-1">
-                  <TruncatedLabel label={field} className="text-[0.8125rem] text-ink" />
+                  <TruncatedLabel label={field} className="text-[0.875rem] text-ink" />
                   {notetype.sample[index] && (
                     <TruncatedLabel label={notetype.sample[index]} className="text-xs text-muted" />
                   )}

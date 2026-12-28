@@ -42,13 +42,10 @@ export function DoneStep({
           <Check className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2
-            id="anki-done"
-            className="font-serif text-[1.375rem] font-semibold tracking-tight text-ink"
-          >
+          <h2 id="anki-done" className="text-xl font-bold text-ink">
             Import complete
           </h2>
-          <p className="mt-1 truncate text-[0.8125rem] text-muted">{fileName}</p>
+          <p className="mt-1 truncate text-[0.875rem] text-muted">{fileName}</p>
         </div>
       </div>
 
@@ -63,7 +60,7 @@ export function DoneStep({
             className="min-w-0 flex-1 border-r border-border px-6 py-4 last:border-r-0"
           >
             <dt className="text-xs text-muted">{label}</dt>
-            <dd className="mt-1 font-serif text-2xl font-semibold text-ink tabular-nums">
+            <dd className="mt-1 font-display text-4xl leading-none font-extrabold text-ink tabular-nums">
               {n(Number(value))}
             </dd>
           </div>
@@ -94,7 +91,7 @@ export function DoneStep({
       <PrerequisitePrompt decks={summary.decks.map((deck) => deck.name)} />
 
       {leftOut.length > 0 && (
-        <div className="border-t border-border bg-bg-2 px-6 py-4 text-[0.8125rem]">
+        <div className="border-t border-border bg-bg-2 px-6 py-4 text-[0.875rem]">
           <p className="font-medium text-ink">Left out</p>
           <ul className="mt-1 space-y-0.5 text-muted">
             {leftOut.map((line) => (
@@ -143,7 +140,7 @@ function PrerequisitePrompt({ decks }: { decks: string[] }) {
     }
   };
   return (
-    <div className="border-t border-border px-6 py-4 text-[0.8125rem]">
+    <div className="border-t border-border px-6 py-4 text-[0.875rem]">
       <p className="font-medium text-ink">Next: connect your cards</p>
       <p className="mt-1 text-muted">
         Imported cards start without prerequisites. An AI assistant connected to Armin can suggest

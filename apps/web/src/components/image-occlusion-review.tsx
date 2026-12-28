@@ -101,7 +101,7 @@ export function OcclusionImage({
                 (look === "outline" ? (
                   <span
                     className={cn(
-                      "absolute left-0 bg-accent px-1 py-0.5 text-[0.625rem] text-on-accent tabular-nums",
+                      "absolute left-0 bg-accent px-1 py-0.5 text-[0.75rem] text-on-accent tabular-nums",
                       box.y > 0.05 ? "bottom-full rounded-t-[3px]" : "top-full rounded-b-[3px]",
                     )}
                   >

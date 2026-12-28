@@ -79,17 +79,17 @@ function CardNodeComponent({ data, selected }: NodeProps<CardFlowNode>) {
         )}
         <FlashcardTypeBadge type={data.type} />
         {data.isIsolated && (
-          <span className="text-[0.625rem] font-medium uppercase tracking-wide text-muted">
+          <span className="text-[0.75rem] font-medium uppercase tracking-wide text-muted">
             Isolated
           </span>
         )}
       </div>
 
-      <p className="line-clamp-2 whitespace-pre-wrap break-words text-[0.8125rem] font-semibold leading-snug text-ink">
+      <p className="line-clamp-2 whitespace-pre-wrap break-words text-[0.875rem] font-semibold leading-snug text-ink">
         {data.front}
       </p>
       {data.back && (
-        <p className="mt-1 line-clamp-2 whitespace-pre-wrap break-words border-t border-border/60 pt-1.5 text-[0.6875rem] leading-snug text-muted">
+        <p className="mt-1 line-clamp-2 whitespace-pre-wrap break-words border-t border-border/60 pt-1.5 text-[0.75rem] leading-snug text-muted">
           {data.back}
         </p>
       )}

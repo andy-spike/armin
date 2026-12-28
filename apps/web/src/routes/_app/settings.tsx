@@ -133,7 +133,7 @@ function SettingsPage() {
   return (
     <div className="pb-24">
       <header className="mb-8">
-        <h1 className="text-[1.75rem] font-semibold tracking-tight text-balance">Settings</h1>
+        <h1 className="page-title">Settings</h1>
       </header>
 
       <Tabs value={activeTab} onValueChange={selectTab}>

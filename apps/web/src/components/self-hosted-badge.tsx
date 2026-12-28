@@ -9,7 +9,7 @@ export function SelfHostedBadge({ className }: { className?: string }) {
     <Tooltip content="A personal Armin instance run by its owner, not by armincards.app.">
       <Badge
         className={cn(
-          "border border-border bg-surface-sunken font-sans text-[0.6875rem] leading-none text-muted",
+          "border border-border bg-surface-sunken font-sans text-[0.75rem] leading-none text-muted",
           className,
         )}
       >

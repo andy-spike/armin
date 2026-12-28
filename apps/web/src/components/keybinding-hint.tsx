@@ -11,7 +11,7 @@ export function KeybindingHint({ binding, className }: { binding: string; classN
     <span className={cn("inline-flex items-center gap-1", className)}>
       {steps.map((step, i) => (
         <span key={i} className="inline-flex items-center gap-1">
-          {i > 0 && <span className="text-[0.625rem] text-muted">then</span>}
+          {i > 0 && <span className="text-[0.75rem] text-muted">then</span>}
           {stepLabels(step).map((label, j) => (
             <Kbd key={j}>{label}</Kbd>
           ))}

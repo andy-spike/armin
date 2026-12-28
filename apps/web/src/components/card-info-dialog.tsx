@@ -28,7 +28,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   const content = (
     <div className="min-w-0 border-border px-4 py-3 [&:not(:nth-child(3n+1))]:border-l [&:nth-child(n+4)]:border-t">
       <dt className="text-xs text-muted">{label}</dt>
-      <dd className="mt-1 truncate font-serif text-lg font-semibold text-ink tabular-nums">
+      <dd className="mt-1 truncate font-display text-2xl leading-none font-extrabold text-ink tabular-nums">
         {value}
       </dd>
     </div>
@@ -98,7 +98,7 @@ export function CardInfoDialog({
                       <Badge className="bg-surface-sunken text-muted">Archived</Badge>
                     )}
                     {unit.buried && (
-                      <Badge className="bg-hard/15 text-hard">
+                      <Badge className="bg-rate-hard/25 text-ink">
                         Buried until{" "}
                         {unit.buriedUntil ? formatTimestamp(unit.buriedUntil) : "tomorrow"}
                       </Badge>

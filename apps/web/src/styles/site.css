@@ -21,6 +21,14 @@ html:is([data-site], :has(> body > .site)) body {
 [data-theme="dark"] .site :focus-visible {
   outline-color: var(--site-yellow);
 }
+
+.site :is(.site-button, .lp-node, .lp-answers button, .lp-keys button):focus-visible,
+[data-theme="dark"]
+  .site
+  :is(.site-button, .lp-node, .lp-answers button, .lp-keys button):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -8px;
+}
 .site strong {
   font-weight: 700;
 }

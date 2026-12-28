@@ -25,7 +25,7 @@ export function ZoomControl() {
     "flex h-7 w-7 items-center justify-center text-muted transition-colors hover:bg-surface-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent";
 
   return (
-    <div className="flex items-center border border-border bg-surface shadow-overlay">
+    <div className="flex items-center border border-border bg-surface">
       <Tooltip content="Zoom out" className="px-2.5 py-1.5">
         <button
           type="button"

@@ -75,7 +75,7 @@ export function ExportSettings() {
   return (
     <div>
       <div className="flex items-start justify-between gap-6 px-4 py-3.5">
-        <p className="text-[0.8125rem] leading-snug text-muted">
+        <p className="text-[0.875rem] leading-snug text-muted">
           One ZIP with JSON data, a manifest with checksums, and your images and audio. Keep this
           tab open until it's saved. Sign-in details are never included.
         </p>
@@ -94,7 +94,7 @@ export function ExportSettings() {
         </Button>
       </div>
       <div className="flex items-center justify-between gap-6 border-t border-border px-4 py-2.5">
-        <label htmlFor="export-include-audio" className="text-[0.8125rem] leading-snug text-muted">
+        <label htmlFor="export-include-audio" className="text-[0.875rem] leading-snug text-muted">
           <span className="font-medium text-ink">Include audio</span>
           <span className="block">Turn this off for a smaller file.</span>
         </label>
@@ -152,7 +152,7 @@ export function ExportSettings() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="shrink-0 text-accent hover:text-accent-deep"
+                  className="shrink-0 link"
                   disabled={active != null}
                   onClick={() => void run(item.id, item.fileName)}
                 >

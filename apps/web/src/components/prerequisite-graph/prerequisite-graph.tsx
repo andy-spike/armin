@@ -574,7 +574,7 @@ function PrerequisiteGraphCanvas({
           variant={BackgroundVariant.Dots}
           gap={24}
           size={1.8}
-          color="var(--armin-paper-dot)"
+          color="var(--color-border-strong)"
         />
         <Panel position="bottom-right">
           <ZoomControl />

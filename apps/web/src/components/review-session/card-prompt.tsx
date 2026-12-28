@@ -58,7 +58,7 @@ export function ReviewCardPrompt({
         imageLoading="eager"
         audio={audio}
         content={card.front}
-        className="max-w-[52ch] text-pretty text-xl font-medium leading-snug text-balance"
+        className="max-w-[52ch] text-2xl font-semibold leading-snug text-balance"
       />
 
       {isTypeAnswer && (
@@ -88,7 +88,7 @@ export function ReviewCardPrompt({
             <div
               className={cn(
                 "mb-3 inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-sm font-medium",
-                isCorrect ? "bg-review-bg text-good" : "bg-relearning-bg text-relearning",
+                isCorrect ? "bg-review-bg text-review" : "bg-relearning-bg text-relearning",
               )}
             >
               {isCorrect ? <Check className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
@@ -101,7 +101,7 @@ export function ReviewCardPrompt({
             content={
               clozeContent && clozeExtra ? renderClozeText(clozeContent.text, null) : card.back
             }
-            className="max-w-[52ch] text-pretty text-lg leading-relaxed text-ink/90"
+            className="max-w-[52ch] text-pretty text-xl leading-relaxed"
           />
           {clozeExtra && (
             <MarkdownContent

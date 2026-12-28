@@ -36,7 +36,7 @@ function Notice({
 }) {
   return (
     <PageShell>
-      <h1 className="text-[1.75rem] font-semibold tracking-tight text-balance">{title}</h1>
+      <h1 className="page-title">{title}</h1>
       <p className="mt-2 max-w-[60ch] text-sm text-muted">{body}</p>
       {action && <div className="mt-6">{action}</div>}
     </PageShell>
@@ -89,9 +89,7 @@ function Consent({ requestId }: { requestId: string }) {
       <PageShell>
         <div role="status" aria-busy>
           <span className="sr-only">Loading the connection request</span>
-          <h1 className="text-[1.75rem] font-semibold tracking-tight text-balance">
-            Connect an AI assistant
-          </h1>
+          <h1 className="page-title">Connect an AI assistant</h1>
           <Skeleton className="mt-4 h-5 w-2/3" />
           <Skeleton className="mt-8 h-72 w-full rounded-none" />
         </div>
@@ -129,9 +127,7 @@ function Consent({ requestId }: { requestId: string }) {
   return (
     <PageShell>
       <header>
-        <h1 className="text-[1.75rem] font-semibold tracking-tight text-balance">
-          Connect an AI assistant
-        </h1>
+        <h1 className="page-title">Connect an AI assistant</h1>
         <p className="mt-2 max-w-[60ch] text-sm text-muted">
           Review who is asking and what it can do. You can disconnect it later in Settings.
         </p>
@@ -140,7 +136,7 @@ function Consent({ requestId }: { requestId: string }) {
       <section aria-labelledby="requester" className="mt-8 border border-border bg-surface">
         <div className="px-4 py-3.5">
           <div className="flex items-center gap-2">
-            <h2 id="requester" className="truncate font-serif text-lg font-semibold text-ink">
+            <h2 id="requester" className="truncate text-lg font-bold text-ink">
               {request.clientName}
             </h2>
             <span className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-border-strong bg-bg-2 px-1.5 py-0.5 text-xs font-medium text-ink">
@@ -148,14 +144,14 @@ function Consent({ requestId }: { requestId: string }) {
               Unverified
             </span>
           </div>
-          <p className="mt-1.5 text-[0.8125rem] leading-snug text-muted">
+          <p className="mt-1.5 text-[0.875rem] leading-snug text-muted">
             The app chose this name itself, and Armin hasn’t checked it. Continue only if you just
             started this connection.
           </p>
         </div>
         <div className="border-t border-border px-4 py-3">
           <p className="text-xs font-medium text-muted">After you choose, you’ll go to</p>
-          <p className="mt-0.5 font-mono text-[0.8125rem] break-all text-ink">
+          <p className="mt-0.5 font-mono text-[0.875rem] break-all text-ink">
             {request.redirectOrigin}
           </p>
         </div>

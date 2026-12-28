@@ -48,13 +48,10 @@ export function AnkiFilePicker({ onOpened }: { onOpened: (file: OpenedAnkiFile) 
       >
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h3
-              id="anki-assistant-route"
-              className="font-serif text-[1.0625rem] font-semibold text-ink"
-            >
+            <h3 id="anki-assistant-route" className="text-base font-bold text-ink">
               Import with an AI assistant
             </h3>
-            <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-muted">
+            <p className="mt-1.5 text-[0.875rem] leading-relaxed text-muted">
               Recommended. Your assistant converts the file, fixes cards Armin can&apos;t read, and
               waits for your approval before saving.
             </p>
@@ -99,7 +96,7 @@ export function AnkiFilePicker({ onOpened }: { onOpened: (file: OpenedAnkiFile) 
           <p className="truncate text-sm font-medium text-ink">
             {opening ? `Reading ${opening}` : "Drop an Anki file here"}
           </p>
-          <p className="mt-1 text-[0.8125rem] text-muted">
+          <p className="mt-1 text-[0.875rem] text-muted">
             {opening
               ? "Large collections can take up to a minute."
               : ".apkg, .colpkg, .txt, .csv, or .tsv"}

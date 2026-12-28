@@ -308,7 +308,7 @@ function DeckHeader({
   return (
     <header className="mb-6 mt-4 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[1.75rem] font-semibold tracking-tight text-balance">{deck.name}</h1>
+        <h1 className="page-title">{deck.name}</h1>
         <p className="mt-1 text-sm text-muted">
           {formatCardCounts(deck.total, deck.archived)}
           <span className="text-border-strong"> · </span>
@@ -316,7 +316,9 @@ function DeckHeader({
           {dueCount > 0 && (
             <>
               <span className="text-border-strong"> · </span>
-              <span className="font-medium text-accent">{dueCount.toLocaleString()} due now</span>
+              <span className="font-medium text-accent-deep">
+                {dueCount.toLocaleString()} due now
+              </span>
             </>
           )}
         </p>

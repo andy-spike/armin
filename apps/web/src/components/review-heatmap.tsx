@@ -15,7 +15,7 @@ type HeatmapDay = {
 };
 
 const LEVEL_FILLS = [
-  "var(--color-border)",
+  "color-mix(in srgb, var(--color-border) 65%, var(--color-surface))",
   "color-mix(in srgb, var(--color-accent) 28%, var(--color-surface))",
   "color-mix(in srgb, var(--color-accent) 52%, var(--color-surface))",
   "color-mix(in srgb, var(--color-accent) 76%, var(--color-surface))",
@@ -167,7 +167,7 @@ export function ReviewHeatmap({
       <div className="flex min-w-0 gap-2" style={{ maxWidth: frameWidth }}>
         <div
           aria-hidden
-          className="grid shrink-0 grid-rows-7 pb-1 text-[10px] leading-none text-muted"
+          className="grid shrink-0 grid-rows-7 pb-1 text-[0.75rem] leading-none text-muted"
           style={{ paddingTop: MONTH_ROW, rowGap: gap }}
         >
           {WEEKDAY_LABELS.map((text, index) => (
@@ -185,7 +185,7 @@ export function ReviewHeatmap({
           >
             <div
               aria-hidden
-              className="relative text-[10px] leading-none text-muted"
+              className="relative text-[0.75rem] leading-none text-muted"
               style={{ height: MONTH_ROW }}
             >
               {months.map((month) => (
@@ -240,7 +240,7 @@ export function ReviewHeatmap({
       </div>
 
       <div
-        className="flex items-center justify-end gap-1 text-[10px] leading-none text-muted"
+        className="flex items-center justify-end gap-1 text-[0.75rem] leading-none text-muted"
         style={{ maxWidth: frameWidth }}
       >
         <span className="mr-0.5">Less</span>

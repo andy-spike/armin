@@ -11,7 +11,7 @@ export function useConceptCardsAllowed() {
 
 export function ProUpgradeLink({ className }: { className?: string }) {
   const billing = useBillingStatus().data;
-  const linkClass = cn("font-medium text-accent hover:text-accent-deep", className);
+  const linkClass = cn("link", className);
   return billing?.enabled ? (
     <Link to="/settings" search={{ tab: "billing" }} className={linkClass}>
       Upgrade in Billing
@@ -27,7 +27,7 @@ export function ProMarker({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-sm bg-accent/15 px-1 text-[0.6875rem] font-semibold leading-4 text-accent-deep",
+        "inline-flex items-center gap-0.5 rounded-sm bg-accent/15 px-1 text-[0.75rem] font-semibold leading-4 text-accent-deep",
         className,
       )}
     >

@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
 import { CircleAlert, Pencil, Plus, Trash2 } from "lucide-react";
 import {
+  ARMIN_DARK_ID,
+  ARMIN_LIGHT_ID,
   BUILT_IN_THEMES,
   MAX_CUSTOM_THEMES,
   MAX_THEME_NAME_LENGTH,
@@ -65,7 +67,7 @@ function ThemeChip({ seeds }: { seeds: ThemeSeeds }) {
   return (
     <span
       aria-hidden
-      className="relative inline-flex h-5 w-9 shrink-0 items-center gap-1 overflow-hidden border border-border-strong pb-0.5 pl-1.5 text-[0.6875rem] leading-none font-semibold"
+      className="relative inline-flex h-5 w-9 shrink-0 items-center gap-1 overflow-hidden border border-border-strong pb-0.5 pl-1.5 text-[0.75rem] leading-none font-semibold"
       style={{ backgroundColor: seeds.background, color: seeds.text }}
     >
       Aa
@@ -188,11 +190,11 @@ export function ThemeSection() {
       customThemes,
       lightTheme:
         slot === "darkTheme" && appearance.lightTheme === theme.id
-          ? "flexoki-light"
+          ? ARMIN_LIGHT_ID
           : appearance.lightTheme,
       darkTheme:
         slot === "lightTheme" && appearance.darkTheme === theme.id
-          ? "flexoki-dark"
+          ? ARMIN_DARK_ID
           : appearance.darkTheme,
       ...(!exists || appearance.lightTheme === theme.id || appearance.darkTheme === theme.id
         ? { [slot]: theme.id }
@@ -211,8 +213,8 @@ export function ThemeSection() {
     const ok = await save({
       ...appearance,
       customThemes: appearance.customThemes.filter((t) => t.id !== deleting.id),
-      lightTheme: reset(appearance.lightTheme, "flexoki-light"),
-      darkTheme: reset(appearance.darkTheme, "flexoki-dark"),
+      lightTheme: reset(appearance.lightTheme, ARMIN_LIGHT_ID),
+      darkTheme: reset(appearance.darkTheme, ARMIN_DARK_ID),
     });
     setBusy(false);
     if (ok) setDeleteOpen(false);
@@ -262,7 +264,7 @@ export function ThemeSection() {
         <div className="flex items-start justify-between gap-6 max-sm:flex-col max-sm:gap-2">
           <div className="min-w-0">
             <p className="text-sm font-medium text-ink">Your themes</p>
-            <p className="mt-0.5 text-[0.8125rem] text-muted">
+            <p className="mt-0.5 text-[0.875rem] text-muted">
               {atLimit
                 ? `You have the most custom themes you can keep (${MAX_CUSTOM_THEMES}).`
                 : "Start from the theme on screen and pick your own colors."}
@@ -336,7 +338,7 @@ export function ThemeSection() {
         title="Delete theme?"
         description={
           deleting
-            ? `“${deleting.name}” will be removed from your account. If light or dark mode uses it, that mode goes back to Flexoki.`
+            ? `“${deleting.name}” will be removed from your account. If light or dark mode uses it, that mode goes back to Armin.`
             : undefined
         }
       >
@@ -398,7 +400,7 @@ function SeedField({
           autoComplete="off"
           maxLength={7}
           aria-invalid={invalid || undefined}
-          className="h-full min-w-0 flex-1 bg-transparent px-2 font-mono text-[0.8125rem] text-ink outline-none"
+          className="h-full min-w-0 flex-1 bg-transparent px-2 font-mono text-[0.875rem] text-ink outline-none"
           onChange={(e) => {
             const next = e.target.value.trim().toLowerCase();
             setDraft(next);
@@ -424,10 +426,10 @@ function ThemePreview({ seeds }: { seeds: ThemeSeeds }) {
     ["Relearning", "bg-relearning-bg text-relearning"],
   ];
   const ratings = [
-    ["Again", "bg-rate-again", "10m"],
-    ["Hard", "bg-rate-hard", "1d"],
-    ["Good", "bg-rate-good", "3d"],
-    ["Easy", "bg-rate-easy", "8d"],
+    ["Again", "bg-rate-again text-on-rate-again", "10m"],
+    ["Hard", "bg-rate-hard text-on-rate-hard", "1d"],
+    ["Good", "bg-rate-good text-on-rate-good", "3d"],
+    ["Easy", "bg-rate-easy text-on-rate-easy", "8d"],
   ];
   return (
     <div
@@ -459,10 +461,10 @@ function ThemePreview({ seeds }: { seeds: ThemeSeeds }) {
         {ratings.map(([label, classes, interval]) => (
           <span
             key={label}
-            className={`flex flex-col items-center py-1.5 text-xs leading-tight font-medium text-on-accent ${classes}`}
+            className={`flex flex-col items-center py-1.5 text-xs leading-tight font-medium ${classes}`}
           >
             {label}
-            <span className="font-mono text-[0.625rem] opacity-90">{interval}</span>
+            <span className="tabular-nums">{interval}</span>
           </span>
         ))}
       </div>

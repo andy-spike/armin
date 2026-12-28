@@ -271,9 +271,9 @@ function FlashcardTileBody({
   return (
     <div
       className={cn(
-        "group relative flex h-[13.5rem] w-full cursor-pointer flex-col overflow-hidden p-4 transition-[border-color,background-color,box-shadow] duration-150",
+        "group relative flex h-[15rem] w-full cursor-pointer flex-col overflow-hidden p-4 transition-[border-color,background-color,box-shadow] duration-150",
         "border border-border bg-surface",
-        "hover:border-border-strong hover:bg-surface-sunken hover:shadow-sm",
+        "hover:border-border-strong hover:bg-surface-sunken",
         card.locked && "opacity-65",
       )}
     >
@@ -343,7 +343,7 @@ function FlashcardTileBody({
                 />
                 <CardPreviewText
                   content={card.back}
-                  className="line-clamp-2 text-[0.8125rem] leading-relaxed text-muted"
+                  className="line-clamp-2 text-[0.875rem] leading-relaxed text-muted"
                 />
               </div>
               <ImageOcclusionPreview
@@ -361,7 +361,7 @@ function FlashcardTileBody({
               />
               <CardPreviewText
                 content={card.back}
-                className="line-clamp-3 text-[0.8125rem] leading-relaxed text-muted"
+                className="line-clamp-3 text-[0.875rem] leading-relaxed text-muted"
               />
             </div>
           )}
@@ -378,13 +378,13 @@ function FlashcardTileBody({
                   {card.tags.slice(0, MAX_TILE_TAGS).map((tag) => (
                     <li
                       key={tag}
-                      className="min-w-0 max-w-40 shrink rounded-sm bg-surface-sunken text-[0.6875rem] font-medium text-muted"
+                      className="min-w-0 max-w-40 shrink rounded-sm bg-surface-sunken text-[0.75rem] font-medium text-muted"
                     >
                       <TruncatedLabel label={tag} className="px-1.5 py-0.5" />
                     </li>
                   ))}
                   {card.tags.length > MAX_TILE_TAGS && (
-                    <li className="shrink-0 rounded-sm px-1 py-0.5 text-[0.6875rem] font-medium whitespace-nowrap text-muted">
+                    <li className="shrink-0 rounded-sm px-1 py-0.5 text-[0.75rem] font-medium whitespace-nowrap text-muted">
                       +{card.tags.length - MAX_TILE_TAGS}
                     </li>
                   )}
@@ -393,8 +393,8 @@ function FlashcardTileBody({
               {showDueLabel(card) && (
                 <span
                   className={cn(
-                    "shrink-0 font-mono text-xs tabular-nums",
-                    card.dueLabel === "Due now" ? "text-accent" : "text-muted",
+                    "shrink-0 text-xs tabular-nums",
+                    card.dueLabel === "Due now" ? "text-accent-deep" : "text-muted",
                   )}
                 >
                   {card.dueLabel}

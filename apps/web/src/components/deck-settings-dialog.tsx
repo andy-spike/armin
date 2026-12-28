@@ -111,7 +111,7 @@ export function DeckSettingsDialog({
           <div className="min-w-0">
             <h2 className="text-lg font-semibold text-ink">Deck settings</h2>
             <p className="mt-0.5 truncate text-sm text-muted">{deckName}</p>
-            <p className="mt-2 text-[0.8125rem] leading-snug text-muted">
+            <p className="mt-2 text-[0.875rem] leading-snug text-muted">
               {overrideCount === 0
                 ? "Inheriting every setting from your global defaults."
                 : `${overrideCount} setting${overrideCount === 1 ? "" : "s"} overriding your global defaults.`}
@@ -306,9 +306,7 @@ function DialogSection({
   return (
     <section>
       <h3 className="text-sm font-semibold text-ink">{title}</h3>
-      {description && (
-        <p className="mt-1 text-[0.8125rem] leading-snug text-muted">{description}</p>
-      )}
+      {description && <p className="mt-1 text-[0.875rem] leading-snug text-muted">{description}</p>}
       <div className="mt-3 border border-border bg-surface">{children}</div>
     </section>
   );

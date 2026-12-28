@@ -40,7 +40,7 @@ function ReviewPage() {
       header={
         <div className="min-w-0">
           <BackToDeckLink deckSlug={deckSlug} />
-          <h1 className="text-[1.75rem] font-semibold tracking-tight text-balance">Review</h1>
+          <h1 className="page-title">Review</h1>
         </div>
       }
       doneAction={

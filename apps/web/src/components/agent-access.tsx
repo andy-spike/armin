@@ -19,12 +19,12 @@ export function AgentAccess({
           <h2 id="agent-access-title" className="text-sm font-medium text-ink">
             What this assistant can do
           </h2>
-          <p className="mt-1 text-[0.8125rem] leading-snug text-muted">
+          <p className="mt-1 text-[0.875rem] leading-snug text-muted">
             These permissions cover your whole library, including decks and cards you add later.
           </p>
           <ul className="mt-3 space-y-2">
             {scopes.map((scope) => (
-              <li key={scope.name} className="flex gap-2 text-[0.8125rem] leading-snug text-ink">
+              <li key={scope.name} className="flex gap-2 text-[0.875rem] leading-snug text-ink">
                 <ShieldCheck
                   className="mt-0.5 size-4 shrink-0 text-accent"
                   strokeWidth={1.75}
@@ -43,7 +43,7 @@ export function AgentAccess({
 
 export function AgentLimits({ className }: { className?: string }) {
   return (
-    <p className={cn("flex items-start gap-2 text-[0.8125rem] leading-snug text-muted", className)}>
+    <p className={cn("flex items-start gap-2 text-[0.875rem] leading-snug text-muted", className)}>
       <ShieldCheck className="mt-px size-4 shrink-0 text-accent" strokeWidth={1.75} aria-hidden />
       <span>
         It can’t permanently delete cards or decks, reschedule cards on its own, upload images

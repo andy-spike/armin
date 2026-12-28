@@ -42,17 +42,14 @@ export function ImportingStep({
       </p>
       <div className="flex items-end justify-between gap-6 px-6 pt-6">
         <div className="min-w-0">
-          <h2
-            id="anki-importing"
-            className="font-serif text-[1.375rem] font-semibold tracking-tight text-ink"
-          >
+          <h2 id="anki-importing" className="text-xl font-bold text-ink">
             {progress.stage === "finishing"
               ? "Finishing up"
               : `Importing ${plural(deckCount, "deck")}`}
           </h2>
-          <p className="mt-1 truncate text-[0.8125rem] text-muted">{fileName}</p>
+          <p className="mt-1 truncate text-[0.875rem] text-muted">{fileName}</p>
         </div>
-        <p className="shrink-0 font-serif text-[2.5rem] leading-none font-semibold text-ink tabular-nums">
+        <p className="shrink-0 font-display text-[3.5rem] leading-none font-extrabold text-ink tabular-nums">
           {percent}
           <span className="ml-0.5 text-xl text-muted">%</span>
         </p>
@@ -87,7 +84,7 @@ export function ImportingStep({
               <span className={state === "waiting" ? "text-muted" : "font-medium text-ink"}>
                 {phase.label}
               </span>
-              <span className="ml-auto text-[0.8125rem] text-muted tabular-nums">
+              <span className="ml-auto text-[0.875rem] text-muted tabular-nums">
                 {state === "done"
                   ? n(phase.counter.total)
                   : `${n(phase.counter.done)} of ${n(phase.counter.total)}`}
@@ -98,7 +95,7 @@ export function ImportingStep({
       </ol>
 
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-        <p className="text-[0.8125rem] text-muted">Keep this tab open until it finishes.</p>
+        <p className="text-[0.875rem] text-muted">Keep this tab open until it finishes.</p>
         <Button variant="ghost" size="sm" onClick={onCancel}>
           Cancel import
         </Button>

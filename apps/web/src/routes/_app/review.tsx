@@ -84,7 +84,7 @@ function ReviewsPage() {
           </SelectContent>
         </Select>
       }
-      header={<h1 className="text-xl font-semibold tracking-tight text-balance">Review</h1>}
+      header={<h1 className="font-display text-3xl leading-none font-black">Review</h1>}
       doneAction={
         <Link to="/">
           <Button variant="outline">Back to decks</Button>

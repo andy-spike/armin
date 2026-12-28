@@ -68,7 +68,7 @@ export function AnkiImportPage() {
 function PageHeader({ description }: { description: string }) {
   return (
     <header className="mb-6">
-      <h1 className="text-[1.75rem] font-semibold tracking-tight text-balance">Import from Anki</h1>
+      <h1 className="page-title">Import from Anki</h1>
       <p className="mt-1.5 text-sm text-muted">{description}</p>
     </header>
   );

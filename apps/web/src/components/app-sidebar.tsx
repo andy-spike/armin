@@ -353,9 +353,9 @@ function ReviewItem({
         isActive={active}
         tooltip={statusLabel ? `Review · ${statusLabel}` : "Review"}
         className={cn(
-          "relative h-9 shrink-0 border px-[7px] font-medium shadow-[0_1px_2px_rgb(0_0_0/0.2)] group-data-[collapsible=icon]:p-[7px]!",
+          "relative h-9 shrink-0 border px-[7px] font-medium group-data-[collapsible=icon]:p-[7px]!",
           dueCount > 0
-            ? "border-transparent bg-accent text-on-accent hover:bg-accent-deep hover:text-on-accent active:bg-accent-deep active:text-on-accent data-active:bg-accent-deep data-active:text-on-accent data-active:hover:bg-accent-deep"
+            ? "border-transparent bg-due text-on-due hover:bg-due-hover hover:text-on-due active:bg-due-hover active:text-on-due data-active:bg-due data-active:text-on-due data-active:hover:bg-due-hover"
             : "border-border-strong bg-bg text-ink hover:bg-surface-sunken hover:text-ink active:bg-surface-sunken data-active:bg-surface-sunken data-active:text-ink data-active:hover:bg-surface-sunken [&>svg]:text-accent",
         )}
         render={
@@ -374,7 +374,7 @@ function ReviewItem({
             className={cn(
               fade,
               "ml-auto flex h-5 min-w-5 items-center justify-center px-1.5 text-xs font-semibold tabular-nums",
-              dueCount > 0 ? "bg-on-accent/15" : "text-accent",
+              dueCount > 0 ? "bg-on-due/12" : "text-accent",
             )}
           >
             {dueCount > 0 ? dueCount : <Check className="size-3.5" strokeWidth={2} />}
@@ -383,7 +383,7 @@ function ReviewItem({
         {dueCount > 0 && (
           <span
             aria-hidden
-            className="absolute top-1.5 right-1.5 size-1.5 bg-on-accent opacity-0 transition-opacity duration-150 group-data-[collapsible=icon]:opacity-100 group-data-[collapsible=icon]:delay-100"
+            className="absolute top-1.5 right-1.5 size-1.5 bg-on-due opacity-0 transition-opacity duration-150 group-data-[collapsible=icon]:opacity-100 group-data-[collapsible=icon]:delay-100"
           />
         )}
       </SidebarMenuButton>
@@ -622,7 +622,7 @@ function AccountItem({ ready, onSettings }: { ready: boolean; onSettings: () => 
         >
           <span
             aria-hidden
-            className="flex size-6 shrink-0 items-center justify-center bg-accent-tint font-serif text-xs font-semibold text-accent-deep"
+            className="flex size-6 shrink-0 items-center justify-center bg-ink text-xs font-bold text-bg"
           >
             {initial}
           </span>

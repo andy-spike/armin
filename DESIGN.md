@@ -9,21 +9,22 @@ colors:
   brand-magenta: "#ff2e88"
   brand-yellow: "#ffe100"
   brand-blue: "#0a6cff"
-  paper: "oklch(0.987 0.012 95)"
-  bg-2: "oklch(0.948 0.012 95)"
-  ui: "oklch(0.914 0.012 95)"
-  ui-2: "oklch(0.884 0.012 95)"
-  ui-3: "oklch(0.854 0.012 95)"
-  ink: "oklch(0.16 0.006 60)"
-  muted: "oklch(0.52 0.01 95)"
-  accent: "oklch(0.52 0.08 180)"
-  accent-deep: "oklch(0.44 0.075 180)"
-  accent-tint: "oklch(0.94 0.025 180)"
-  on-accent: "oklch(0.987 0.012 95)"
-  again: "oklch(0.48 0.14 25)"
-  hard: "oklch(0.52 0.14 45)"
-  good: "oklch(0.52 0.11 120)"
-  easy: "oklch(0.45 0.12 250)"
+  bg: "#eceeed"
+  bg-2: "#e1e4e2"
+  surface: "#ffffff"
+  border: "#cfd3d1"
+  border-strong: "#aeb3b0"
+  ink: "#141414"
+  muted: "#4b504d"
+  accent: "#141414"
+  accent-deep: "#c4004f"
+  accent-tint: "#ffdcea"
+  on-accent: "#ffffff"
+  due: "#ff2e88"
+  again: "#c4004f"
+  hard: "#6f5a00"
+  good: "#0050cc"
+  easy: "#4b504d"
 typography:
   brand-headline:
     fontFamily: "Sofia Sans Variable, system-ui, sans-serif"
@@ -44,53 +45,55 @@ typography:
     lineHeight: 1.5
     letterSpacing: "normal"
   display:
-    fontFamily: "Source Serif 4, Georgia, Times New Roman, serif"
-    fontSize: "1.75rem"
-    fontWeight: 600
-    lineHeight: 1.2
-    letterSpacing: "-0.015em"
+    fontFamily: "Sofia Sans Extra Condensed Variable, Arial Narrow, sans-serif"
+    fontSize: "2.75rem"
+    fontWeight: 900
+    lineHeight: 0.95
+    letterSpacing: "-0.01em"
+  action:
+    fontFamily: "Sofia Sans Extra Condensed Variable, Arial Narrow, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: "normal"
   headline:
-    fontFamily: "Source Serif 4, Georgia, Times New Roman, serif"
+    fontFamily: "Sofia Sans Variable, system-ui, sans-serif"
     fontSize: "1.25rem"
-    fontWeight: 600
-    lineHeight: 1.3
+    fontWeight: 700
+    lineHeight: 1.4
     letterSpacing: "-0.01em"
   title:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 500
-    lineHeight: 1.35
+    fontFamily: "Sofia Sans Variable, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 600
+    lineHeight: 1.375
     letterSpacing: "normal"
   body-lg:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif"
-    fontSize: "1.125rem"
+    fontFamily: "Sofia Sans Variable, system-ui, sans-serif"
+    fontSize: "1.25rem"
     fontWeight: 400
-    lineHeight: 1.55
+    lineHeight: 1.625
     letterSpacing: "normal"
   body:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif"
+    fontFamily: "Sofia Sans Variable, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.43
+    letterSpacing: "normal"
+  label:
+    fontFamily: "Sofia Sans Variable, system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 500
+    lineHeight: 1.33
+    letterSpacing: "normal"
+  mono:
+    fontFamily: "JetBrains Mono Variable, ui-monospace, SFMono-Regular, Menlo, monospace"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: "normal"
-  label:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif"
-    fontSize: "0.75rem"
-    fontWeight: 500
-    lineHeight: 1.4
-    letterSpacing: "0.005em"
-  mono:
-    fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace"
-    fontSize: "0.8125rem"
-    fontWeight: 400
-    lineHeight: 1.5
-    letterSpacing: "normal"
 rounded:
-  sm: "6px"
-  md: "8px"
-  lg: "12px"
-  xl: "16px"
-  full: "9999px"
+  none: "0"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -101,37 +104,37 @@ components:
   button-primary:
     backgroundColor: "{colors.accent}"
     textColor: "{colors.on-accent}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.none}"
     padding: "8px 16px"
     height: "36px"
   button-primary-hover:
     backgroundColor: "{colors.accent-deep}"
     textColor: "{colors.on-accent}"
   button-outline:
-    backgroundColor: "{colors.paper}"
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.none}"
     padding: "8px 16px"
     height: "36px"
   button-ghost:
     textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.none}"
     padding: "8px 16px"
     height: "36px"
   button-destructive:
     backgroundColor: "{colors.again}"
     textColor: "{colors.on-accent}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.none}"
     padding: "8px 16px"
     height: "36px"
   input:
-    backgroundColor: "{colors.paper}"
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.none}"
     padding: "0 12px"
     height: "36px"
   state-chip:
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.none}"
     padding: "2px 8px"
     textColor: "{colors.ink}"
   sidebar:
@@ -139,22 +142,22 @@ components:
     textColor: "{colors.muted}"
     width: "256px"
   sidebar-item-active:
-    backgroundColor: "{colors.paper}"
+    backgroundColor: "{colors.bg}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.none}"
     height: "32px"
   review-card:
-    backgroundColor: "{colors.paper}"
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.none}"
     padding: "48px"
 ---
 
 # Design System: Armin
 
-Armin has two registers. **Brand** covers everything outside the study app: the landing page, pricing, the legal pages, signing in and up, full-page messages, the docs site, emails, and social cards. **App** covers the screens people study in, and stays quieter.
+Armin has two registers. **Brand** covers everything outside the study app: the landing page, pricing, the legal pages, signing in and up, full-page messages, emails, and social cards. **App** covers the screens people study in, and stays quieter.
 
-The brand register is built. The app still runs on the earlier Flexoki tokens in Part 2 and will move to a calmer version of the brand.
+Part 1 covers every page outside the app. Part 2 covers the app, which uses a calmer version of the same brand.
 
 # Part 1: Brand
 
@@ -215,7 +218,7 @@ Both themes are first class. The page follows the visitor's system until they pr
 
 ### Pages
 
-All of them share one shell, `SitePage` in `components/site/`: header, footer, and theme button. Colors live in `styles/brand.css`, which the docs site imports too.
+All of them share one shell, `SitePage` in `components/site/`: header, footer, and theme button. Colors live in `styles/brand.css`.
 
 - **Headline** (`Headline`): one plain sentence, then a promise on a magenta strip. "Sign in. **See what stuck.**" Only the strip can joke, and never about the reader. Pages with nothing to promise skip it.
 - **Pricing:** two sheets of paper with the prices, then a slider that says which plan fits a number of cards, then one section per part of the comparison.
@@ -223,7 +226,6 @@ All of them share one shell, `SitePage` in `components/site/`: header, footer, a
 - **Signing in and up** (`AuthLayout`): headline on the left, the form on a sheet on the right. Fields sit on the ground color with a thick line under them. An error is ink on magenta.
 - **Full-page messages** (`SiteMessage`): what happened, what it means, and one or two buttons. Use it when there's no form.
 - **Page not found:** a flashcard whose answer, "404", has almost faded away. Ink is memory, and we don't remember that page.
-- **Docs:** same type and colors, quieter. The current page has the magenta strip in the sidebar; links are ink with a magenta underline.
 
 ## 5. Materials
 
@@ -250,7 +252,7 @@ Motion shows a change; it never makes anyone wait.
 
 ## 8. Facts
 
-Every number and claim must match the app. Chances and intervals come from the real scheduler with the default settings (`landing/memory.ts`), plan limits and prices from `@armin/core/plans`, and the typed-answer demo uses the app's own check. What an assistant can do and what an Anki import keeps follow the guides in `apps/docs`; change them together.
+Every number and claim must match the app. Chances and intervals come from the real scheduler with the default settings (`landing/memory.ts`), plan limits and prices from `@armin/core/plans`, and the typed-answer demo uses the app's own check. What an assistant can do and what an Anki import keeps follow the user guide at docs.armincards.app.
 
 Examples lean on memory and machine learning. Check that they're true.
 
@@ -271,125 +273,106 @@ Don't:
 
 # Part 2: App
 
-The study screens stay calm. The new logo is in place; colors and type below are still the Flexoki set.
+Same inks, same type, less volume. People spend an hour here, so the app is mostly ground, paper, and ink, and color shows up only when it says something. No cut paper, halftone, or brush: those stay outside.
 
-### Colors
+## 1. Color
 
-The app uses the Flexoki light base ramp on warm paper, with cyan accent and reserved study semantics.
+Tokens live in `styles/app-theme.css` as `--armin-*` and reach Tailwind through `styles/app.css`. Use the token, never the hex.
 
-#### Paper & UI ramp
+| Role                                | Token            | Light     | Dark      |
+| ----------------------------------- | ---------------- | --------- | --------- |
+| Ground                              | `bg`             | `#eceeed` | `#141414` |
+| Sidebar                             | `bg-2`           | `#e1e4e2` | `#1b1d1c` |
+| Paper: cards, panels, inputs        | `surface`        | `#ffffff` | `#222423` |
+| Hover fills, quiet tags             | `surface-sunken` | `#e1e4e2` | `#2b2e2c` |
+| Lines                               | `border`         | `#cfd3d1` | `#383c3a` |
+| Input and button edges              | `border-strong`  | `#aeb3b0` | `#4a4e4c` |
+| Text                                | `ink`            | `#141414` | `#f2f4f3` |
+| Secondary text                      | `muted`          | `#4b504d` | `#a7aca9` |
+| Primary button, focus ring, charts  | `accent`         | `#141414` | `#f2f4f3` |
+| Primary hover, small text that acts | `accent-deep`    | `#c4004f` | `#ff5ca2` |
+| Cards waiting for you               | `due`            | `#ff2e88` | `#ff2e88` |
 
-- **Paper** (`oklch(0.987 0.012 95)`): page background, review card, inputs.
-- **Bg-2** (`oklch(0.948 0.012 95)`): sunken fills, hover rows, due-today bar.
-- **Ui / Ui-2 / Ui-3**: border steps for dividers, input strokes, hover borders.
+**Magenta means "your turn".** The sidebar's Review button turns magenta when cards are due, and so does the dot beside a deck's due count. Nothing else on a screen gets a magenta fill, except **Again** and the Relearning mark.
 
-#### Ink
+**Ratings** keep the colors people saw on the landing page: Again magenta, Hard yellow, Good blue, Easy concrete. Each has its own text token (`on-rate-*`): ink on all of them except blue, which takes white.
 
-- **Ink** (`oklch(0.16 0.006 60)`): primary text (~Flexoki black).
-- **Muted** (`oklch(0.52 0.01 95)`): labels, placeholders (≥4.5:1 on paper).
+**Card states** are always a word plus a color. Chips use the pale version (`*-bg`), and dots and bars use the solid one (`*-mark`).
 
-#### Accent
+| State      | Mark    | Chip         |
+| ---------- | ------- | ------------ |
+| New        | Blue    | Pale blue    |
+| Learning   | Ink     | Concrete     |
+| Review     | Yellow  | Pale yellow  |
+| Relearning | Magenta | Pale magenta |
+| Locked     | Grey    | Grey, faded  |
 
-- **Accent** (`oklch(0.52 0.08 180)`): primary buttons, focus rings, active nav, due counts.
-- **Accent Deep**: hover on primary.
-- **Accent Tint**: selection, icon circles, input focus glow.
-- **On-accent**: paper-toned text on filled accent and rating buttons.
+`again`, `hard`, `good`, and `easy` without a prefix are the readable versions, for text and icons.
 
-#### Study semantics (reserved)
+**Charts are ink.** The heatmap goes from paper to solid ink the more you review, the forecast is grey because it hasn't happened, and the bar under the pointer turns magenta.
 
-- **Ratings (filled):** Again (red), Hard (orange), Good (green), Easy (blue). Flexoki 600 values in OKLCH.
-- **Card states (soft chips):** pale bg + dark same-hue text, always labelled.
+All text meets WCAG AA on every surface it can sit on. Check again when a token changes.
 
-#### Named Rules
+## 2. Themes
 
-**Reserved-Semantics Rule.** Rating hues are for review meaning only. Brand accent is cyan, never a rating color.
+Armin Light and Armin Dark are the defaults. Their tokens come from the stylesheet. Every other theme, built in or custom, is seven seed colors that `deriveThemeTokens` in `packages/core/src/themes.ts` turns into the full set. A new token needs a value in both places.
 
-**Warm-Paper Rule.** The page is warm cream paper. Warmth lives in the field and ink, not in decorative tinted panels.
+Flexoki was the default before the rebrand. Accounts that stored `flexoki-light` or `flexoki-dark` get Armin (`currentAppearance`); people who want Flexoki back can pick it from the list, where its ids are `flexoki-paper` and `flexoki-ink`.
 
-### Typography
+## 3. Type
 
-**Display:** Source Serif 4 (page titles, deck names, dialog titles)
-**Body / UI:** Inter
-**Mono:** JetBrains Mono (code, keyboard hints, progress counts)
+- **Page titles and big numbers:** Sofia Sans Extra Condensed, 800 to 900 (`page-title`, `font-display`). Sentence case, because a title can be a deck's name and people choose how to write that.
+- **Rating buttons and "Show answer":** condensed, uppercase (`action-label`). They're the only uppercase buttons.
+- **Everything else:** Sofia Sans. Headings inside a page are 700.
+- **JetBrains Mono:** keys, code, and card source. Not counts, dates, or intervals.
 
-#### Hierarchy
+Sofia Sans runs small, so `text-xs`, `text-sm`, `text-base`, and `text-lg` are one step larger than Tailwind's. Nothing goes below 0.75rem. In review, the question is 1.5rem and the answer 1.25rem.
 
-- **Display** (600, 1.75rem): "Decks", deck names.
-- **Headline** (600, 1.25rem): dialog titles, "All caught up".
-- **Title** (500, 1.25rem): card front in review (sans).
-- **Body Large** (400, 1.125rem): card back answer.
-- **Body** (400–500, 0.875rem): UI text, list rows. Prose capped at ~70ch.
-- **Label** (500, 0.75rem): chips, meta.
-- **Mono** (400, 0.8125rem): code, `(space)`, `1 / 3`.
+**Links in running text** (`link`) are ink with a magenta underline.
 
-**Serif-for-display rule.** Headings use serif; card content and controls stay sans.
+## 4. Depth
 
-### Elevation
+Flat. Paper on ground, split by hairlines, with square corners. Menus, dialogs, and toasts float, so they get a solid 1px outline (`shadow-overlay`) instead of a soft shadow. Resting cards and controls get nothing.
 
-Flat by default. Tonal paper steps and hairline borders define structure.
+## 5. Components
 
-- **Overlay** only: dialogs, dropdowns, toasts (`shadow-overlay`).
-- Review card: hairline `ui-2` border, no resting shadow.
+### Buttons
 
-### Components
+- **Primary:** ink, magenta on hover. One per screen.
+- **Outline:** paper with a `border-strong` edge. **Ghost:** nothing until hover.
+- **Focus:** 2px ring in ink, 2px away from the edge.
 
-#### Buttons
+### Navigation
 
-- **Primary:** accent fill, on-accent text. Hover → accent-deep.
-- **Outline:** paper surface, ui-2 border; hover fills bg-2.
-- **Ghost:** hover fills bg-2.
-- **Focus:** 2px accent ring, 2px offset.
+- A 16rem sidebar that collapses to a 3rem icon rail with the button beside the wordmark or `[`. A cookie keeps the state and the server renders it, so it never flashes on load.
+- Order: Review, then Decks, Browse, and Stats, then "Your decks" with each due count. Only the deck list scrolls. The footer has Import from Anki, AI setup, and the theme switch, then the account row.
+- The current page is a row in the ground color with ink text. Other rows are muted until hover.
+- Review shows its count while cards are due and a check when you're done. In the rail, the count becomes a dot.
+- Motion: width takes 240ms with ease-out-quart. Labels fade over 150ms, 75ms late when expanding and at once when collapsing.
+- The account menu opens above its row, or beside the avatar in the rail. Right-click the theme row to pick Light, Dark, or System.
+- Below 768px, a 48px top bar holds the menu button and the wordmark, and the sidebar slides in from the left.
 
-#### Navigation
+### Decks
 
-- Left sidebar on bg-2 with a hairline right border, no glass blur. 16rem wide;
-  collapses to a 3rem icon rail with the panel button beside the wordmark or `[`.
-  The open/closed state is saved in a cookie and rendered on the server, so it
-  never flashes on load.
-- Order: Review (the main action), then Decks, Browse, and Stats; then "Your decks"
-  (each deck with its due count). Review, the main pages, and the "Your decks"
-  label stay pinned; only the deck list scrolls. The footer lists Import from
-  Anki, AI setup, and the theme switch, then a ruled-off account row. Import lives
-  here, not on the Decks page header.
-- Rows: muted text, hover fills ui and turns ink. The current route is a paper
-  row with ink text and an accent icon.
-- Counts are quiet tabular figures. Review's due count turns accent (accent-tint
-  fill, accent-deep text) when cards are due; the rail shows it as an accent dot.
-- Motion: width animates 240ms ease-out-quart; labels fade over 150ms (75ms late
-  when expanding, immediately when collapsing). Footer rows keep their size in
-  both states.
-- Account menu opens above the account row; in the rail it opens beside the
-  avatar. It holds Settings and Sign out. Right-click the theme row to pick Light, Dark,
-  or System.
-- Below 768px: a 48px paper top bar with the menu button and wordmark, and the
-  sidebar slides in from the left as a sheet.
-- Brand: the eye mark and the brushed wordmark, both in ink.
+- Tiles of paper: name, description, how much is learned, then what's due, new, and learning. The learned bar is ink.
 
-#### Deck list
+### Review
 
-- Ruled rows (`divide-y`), not floating card grids.
-- Serif deck names; sans metadata.
+- One sheet of paper with the deck's name in the corner and the question in the middle. Nothing around it moves or uses color until the answer shows.
+- After the answer, the four ratings are the brightest thing on the screen, each with its key and its next interval.
+- For typed answers, the suggested rating gets an ink ring.
 
-#### Review card (signature)
+## 6. Do and don't
 
-- Centered, max ~52ch, hairline border, generous padding.
-- Sans card front/back; accent "Show answer" primary.
-- Rating grid: Flexoki semantic fills, paper text, mono intervals.
+Do:
 
-### Do's and Don'ts
+- Reach for ink first. Add color only when it carries one of the meanings above.
+- Say in words what a color says.
+- Look at every change in light, in dark, and in a derived theme such as Flexoki.
 
-#### Do:
+Don't:
 
-- Use Flexoki warm paper + ink ramp for 90% of surfaces.
-- Use cyan accent sparingly for primary action, focus, active nav.
-- Keep FSRS colors in rating grid and state chips only.
-- Use serif for headings, sans for card content.
-- Keep focus rings visible (keyboard-first).
-
-#### Don't:
-
-- Pure white `#fff` cards on cool-gray paper.
-- Clay/petrol or generic SaaS blue-gray palettes.
-- Identical floating card grids for deck lists.
-- Shadows on list rows or review card at rest.
-- Gradient text, side-stripe borders, decorative glass.
+- Add a second magenta thing to a screen.
+- Bring cut paper, halftone, or marks from the brush into the app.
+- Use a rating or state color for decoration.
+- Put shadows on cards at rest.

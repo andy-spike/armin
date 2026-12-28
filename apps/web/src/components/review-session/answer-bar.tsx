@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { Grade } from "@/types/view-models";
 import { RATINGS, RATING_COMMANDS, ShortcutLabel } from "./parts";
 
-const onAccentKbd = "border-on-accent/25 bg-ink/10 text-on-accent shadow-none max-sm:hidden";
+const barKbd = "border-current/35 bg-transparent text-current shadow-none max-sm:hidden";
 
 export function AnswerBar({
   keymap,
@@ -49,7 +49,7 @@ export function AnswerBar({
           Already reviewed. Use Undo to change your last answer.
         </p>
       )}
-      <div className="flex h-12 items-stretch gap-2">
+      <div className="flex h-14 items-stretch gap-2">
         <Tooltip content={<ShortcutLabel label="Previous card" binding={keymap["review.prev"]} />}>
           <Button
             variant="outline"
@@ -65,9 +65,9 @@ export function AnswerBar({
 
         <div className="min-w-0 flex-1">
           {!flipped ? (
-            <Button size="lg" className="h-full w-full" onClick={onReveal}>
+            <Button size="lg" className="action-label h-full w-full" onClick={onReveal}>
               {isTypeAnswer ? "Check answer" : "Show answer"}
-              <Kbd className={cn("ml-1", onAccentKbd)}>
+              <Kbd className={cn("ml-1", barKbd)}>
                 {isTypeAnswer ? "Enter" : keyLabel("review.flip")}
               </Kbd>
             </Button>
@@ -79,19 +79,19 @@ export function AnswerBar({
                   onClick={() => onRate(r.grade)}
                   disabled={rateDisabled}
                   className={cn(
-                    "flex h-full min-w-0 flex-col items-center justify-center gap-0 rounded-md px-1 text-sm leading-tight font-medium text-on-accent transition-[background-color,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-default disabled:opacity-60 sm:px-3",
+                    "flex h-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-md px-1 transition-[background-color,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-default disabled:opacity-60 sm:px-3",
                     r.bg,
                     isTypeAnswer && ((isCorrect && r.grade === 3) || (!isCorrect && r.grade === 1))
                       ? "ring-2 ring-ink ring-offset-2 ring-offset-bg"
                       : undefined,
                   )}
                 >
-                  <span className="flex items-center gap-1.5">
+                  <span className="action-label flex items-center gap-1.5">
                     {r.label}
-                    <Kbd className={onAccentKbd}>{keyLabel(RATING_COMMANDS[r.grade])}</Kbd>
+                    <Kbd className={barKbd}>{keyLabel(RATING_COMMANDS[r.grade])}</Kbd>
                   </span>
                   {showIntervals && (
-                    <span className="font-mono text-[0.6875rem] text-on-accent/90">
+                    <span className="text-xs leading-none font-medium tabular-nums">
                       {intervalLabels.get(r.grade) ?? "…"}
                     </span>
                   )}

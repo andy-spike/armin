@@ -16,22 +16,22 @@ export const RATINGS: {
   {
     grade: 1,
     label: "Again",
-    bg: "bg-rate-again hover:bg-rate-again-hover",
+    bg: "bg-rate-again text-on-rate-again hover:bg-rate-again-hover",
   },
   {
     grade: 2,
     label: "Hard",
-    bg: "bg-rate-hard hover:bg-rate-hard-hover",
+    bg: "bg-rate-hard text-on-rate-hard hover:bg-rate-hard-hover",
   },
   {
     grade: 3,
     label: "Good",
-    bg: "bg-rate-good hover:bg-rate-good-hover",
+    bg: "bg-rate-good text-on-rate-good hover:bg-rate-good-hover",
   },
   {
     grade: 4,
     label: "Easy",
-    bg: "bg-rate-easy hover:bg-rate-easy-hover",
+    bg: "bg-rate-easy text-on-rate-easy hover:bg-rate-easy-hover",
   },
 ];
 

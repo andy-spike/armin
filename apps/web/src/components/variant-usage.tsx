@@ -27,10 +27,7 @@ export function VariantUsage() {
       description="Concept cards practice with generated exercises. Each one counts toward a monthly allowance that resets on the first of the month (UTC)."
       action={
         allowance?.plan === "free" ? (
-          <Link
-            to="/pricing"
-            className="text-[0.8125rem] font-medium text-accent hover:text-accent-deep"
-          >
+          <Link to="/pricing" className="text-[0.875rem] link">
             See plans
           </Link>
         ) : undefined
@@ -64,7 +61,7 @@ export function VariantUsage() {
                 style={{ width: `${Math.min(100, (used / limit) * 100)}%` }}
               />
             </div>
-            <p className="mt-3 border-t border-border pt-3 text-[0.8125rem] text-muted">
+            <p className="mt-3 border-t border-border pt-3 text-[0.875rem] text-muted">
               {left === 0
                 ? `This month's allowance is used. New variants resume on ${formatAllowanceReset(allowance.resetsAt)}; until then, reviews reuse each card's variants.`
                 : `${number.format(left)} left. Resets on ${formatAllowanceReset(allowance.resetsAt)}.`}

@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { UiFlashcard } from "@/types/view-models";
 
 const GRID_GAP_PX = 16;
-const CARD_MIN_HEIGHT_PX = 216;
+const CARD_MIN_HEIGHT_PX = 240;
 
 function getColumnCount(width: number) {
   if (width >= 1024) return 3;

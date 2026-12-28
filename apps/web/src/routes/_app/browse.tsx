@@ -148,7 +148,7 @@ function BrowsePage() {
   return (
     <div>
       <header className="mb-6">
-        <h1 className="text-[1.75rem] font-semibold tracking-tight text-balance">Browse</h1>
+        <h1 className="page-title">Browse</h1>
         <p className="mt-1.5 text-sm text-muted">
           Every flashcard across your decks. Search, filter, and sort to find anything.
         </p>

@@ -17,7 +17,7 @@ export function ConsentBanner() {
       aria-label="Analytics consent"
       className="fixed right-4 bottom-4 left-4 z-50 rounded-lg border border-border bg-surface p-3.5 shadow-overlay transition-[opacity,translate] duration-250 ease-(--ease-out) starting:translate-y-2 starting:opacity-0 sm:left-auto sm:w-72"
     >
-      <p className="text-[0.8125rem] leading-snug text-ink">
+      <p className="text-[0.875rem] leading-snug text-ink">
         Allow an analytics cookie? Your cards are never sent.{" "}
         <Link to="/privacy" className="text-muted underline underline-offset-2 hover:text-ink">
           Privacy

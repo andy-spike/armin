@@ -61,7 +61,7 @@ function CramPage() {
       header={
         <div className="min-w-0">
           <BackToDeckLink deckSlug={deckSlug} />
-          <h1 className="text-[1.75rem] font-semibold tracking-tight text-balance">Cram</h1>
+          <h1 className="page-title">Cram</h1>
         </div>
       }
       subtitle={(remaining) =>

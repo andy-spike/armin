@@ -12,7 +12,7 @@ function Line({ box, className }: { box: string; className: string }) {
 }
 
 function PageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="text-[1.75rem] font-semibold tracking-tight text-balance">{children}</h1>;
+  return <h1 className="page-title">{children}</h1>;
 }
 
 function FieldSkeleton({ className }: { className?: string }) {
@@ -95,7 +95,7 @@ function FlashcardTileSkeleton({ showDeck = false }: { showDeck?: boolean }) {
     </div>
   );
   return (
-    <li className="flex min-h-[13.5rem] flex-col border border-border bg-surface p-4">
+    <li className="flex min-h-[15rem] flex-col border border-border bg-surface p-4">
       <div className="flex h-8 items-center justify-between gap-2">
         {showDeck ? <Skeleton className="h-3 w-32" /> : badges}
         <Skeleton className="h-4 w-5 shrink-0 rounded-sm" />

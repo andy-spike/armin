@@ -6,7 +6,6 @@
 .react-flow__minimap {
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
-  box-shadow: var(--shadow-overlay);
 }
 
 .react-flow__minimap svg {

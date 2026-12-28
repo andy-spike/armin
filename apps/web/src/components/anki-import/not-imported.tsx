@@ -24,7 +24,7 @@ export function NotImported({ omitted, stale }: { omitted: ImportOmitted[]; stal
   const rows = [...groups.values()].sort((a, b) => b.notes - a.notes);
   return (
     <details
-      className={`details-reveal group mt-3 text-[0.8125rem] transition-opacity ${stale ? "opacity-60" : ""}`}
+      className={`details-reveal group mt-3 text-[0.875rem] transition-opacity ${stale ? "opacity-60" : ""}`}
     >
       <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
         <ChevronRight

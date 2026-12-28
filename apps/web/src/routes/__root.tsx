@@ -12,8 +12,6 @@ import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import type { ConvexQueryClient } from "@convex-dev/react-query";
 import themeInit from "@/theme/theme-init.js?raw";
 import appCss from "@/styles/app.css?url";
-import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
-import sourceSerifLatin from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url";
 import sofiaLatin from "@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2?url";
 import condensedLatin from "@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2?url";
 import type { AuthSession } from "@/lib/auth-session";
@@ -25,8 +23,7 @@ import { ConsentBanner } from "@/components/consent-banner";
 
 const STATIC_ROUTES = ["/privacy", "/terms", "/docs/mcp", "/pricing"];
 
-const APP_FONTS = [interLatin, sourceSerifLatin];
-const SITE_FONTS = [sofiaLatin, condensedLatin];
+const FONTS = [sofiaLatin, condensedLatin];
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -101,7 +98,7 @@ function RootDocument({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-theme="light" data-site={site || undefined} suppressHydrationWarning>
       <head>
-        {(site ? SITE_FONTS : APP_FONTS).map((href) => (
+        {FONTS.map((href) => (
           <link
             key={href}
             rel="preload"

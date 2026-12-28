@@ -33,19 +33,53 @@ export type ThemeTokens = Record<string, string>;
 
 export const MAX_CUSTOM_THEMES = 20;
 export const MAX_THEME_NAME_LENGTH = 40;
-export const FLEXOKI_LIGHT_ID = "flexoki-light";
-export const FLEXOKI_DARK_ID = "flexoki-dark";
+export const ARMIN_LIGHT_ID = "armin-light";
+export const ARMIN_DARK_ID = "armin-dark";
+
+const RETIRED_THEME_IDS: Record<string, string> = {
+  "flexoki-light": ARMIN_LIGHT_ID,
+  "flexoki-dark": ARMIN_DARK_ID,
+};
 
 export const DEFAULT_APPEARANCE: Appearance = {
   mode: "system",
-  lightTheme: FLEXOKI_LIGHT_ID,
-  darkTheme: FLEXOKI_DARK_ID,
+  lightTheme: ARMIN_LIGHT_ID,
+  darkTheme: ARMIN_DARK_ID,
   customThemes: [],
 };
 
+const ARMIN_THEMES: ThemeDefinition[] = [
+  {
+    id: ARMIN_LIGHT_ID,
+    name: "Armin Light",
+    seeds: {
+      background: "#eceeed",
+      text: "#141414",
+      accent: "#141414",
+      again: "#ff2e88",
+      hard: "#ffe100",
+      good: "#0a6cff",
+      easy: "#c9ccca",
+    },
+  },
+  {
+    id: ARMIN_DARK_ID,
+    name: "Armin Dark",
+    seeds: {
+      background: "#141414",
+      text: "#f2f4f3",
+      accent: "#f2f4f3",
+      again: "#ff2e88",
+      hard: "#ffe100",
+      good: "#0a6cff",
+      easy: "#c9ccca",
+    },
+  },
+];
+
 const FLEXOKI_THEMES: ThemeDefinition[] = [
   {
-    id: FLEXOKI_LIGHT_ID,
+    id: "flexoki-paper",
     name: "Flexoki Light",
     seeds: {
       background: "#fffcf0",
@@ -58,7 +92,7 @@ const FLEXOKI_THEMES: ThemeDefinition[] = [
     },
   },
   {
-    id: FLEXOKI_DARK_ID,
+    id: "flexoki-ink",
     name: "Flexoki Dark",
     seeds: {
       background: "#100f0f",
@@ -272,10 +306,18 @@ const VSCODE_THEMES: ThemeDefinition[] = [
   },
 ];
 
-export const BUILT_IN_THEMES: readonly ThemeDefinition[] = [...FLEXOKI_THEMES, ...VSCODE_THEMES];
+export const BUILT_IN_THEMES: readonly ThemeDefinition[] = [
+  ...ARMIN_THEMES,
+  ...FLEXOKI_THEMES,
+  ...VSCODE_THEMES,
+];
 
-export function isFlexokiTheme(id: string) {
-  return id === FLEXOKI_LIGHT_ID || id === FLEXOKI_DARK_ID;
+export function currentAppearance(appearance: Appearance): Appearance {
+  return {
+    ...appearance,
+    lightTheme: RETIRED_THEME_IDS[appearance.lightTheme] ?? appearance.lightTheme,
+    darkTheme: RETIRED_THEME_IDS[appearance.darkTheme] ?? appearance.darkTheme,
+  };
 }
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/;
@@ -335,17 +377,6 @@ function readableOn(color: string, surfaces: string[], target: number, scheme: T
   return toward;
 }
 
-function translucent(hex: string, alpha: number) {
-  const [r, g, b] = toRgb(hex);
-  return `rgb(${r} ${g} ${b} / ${alpha})`;
-}
-
-function paperGrain(color: string, alpha: number) {
-  const [r, g, b] = toRgb(color).map((c) => (c / 255).toFixed(3));
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 0 0 0 ${alpha} 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-}
-
 const AA = 4.5;
 
 export function deriveThemeTokens(theme: Pick<ThemeDefinition, "seeds" | "highContrast">) {
@@ -365,6 +396,17 @@ export function deriveThemeTokens(theme: Pick<ThemeDefinition, "seeds" | "highCo
   const good = solid(seeds.good);
   const easy = solid(seeds.easy);
   const hover = (color: string) => mixColors(color, ink, 0.14);
+  const rating = (seed: string) => {
+    const readable = solid(seed);
+    if (readable !== seed && contrastRatio(ink, seed) >= AA) {
+      return { fill: seed, hover: mixColors(seed, bg, 0.14), text: ink };
+    }
+    return { fill: readable, hover: hover(readable), text: bg };
+  };
+  const rateAgain = rating(seeds.again);
+  const rateHard = rating(seeds.hard);
+  const rateGood = rating(seeds.good);
+  const rateEasy = rating(seeds.easy);
   const deep = (color: string) => mixColors(color, scheme === "light" ? ink : bg, 0.2);
 
   const state = (seed: string) => {
@@ -394,6 +436,9 @@ export function deriveThemeTokens(theme: Pick<ThemeDefinition, "seeds" | "highCo
     "accent-deep": hover(accent),
     "accent-tint": mixColors(bg, accent, 0.14),
     "on-accent": bg,
+    due: accent,
+    "due-hover": hover(accent),
+    "on-due": bg,
     again,
     "again-deep": deep(again),
     hard,
@@ -402,32 +447,34 @@ export function deriveThemeTokens(theme: Pick<ThemeDefinition, "seeds" | "highCo
     "good-deep": deep(good),
     easy,
     "easy-deep": deep(easy),
-    "rate-again": again,
-    "rate-again-hover": hover(again),
-    "rate-hard": hard,
-    "rate-hard-hover": hover(hard),
-    "rate-good": good,
-    "rate-good-hover": hover(good),
-    "rate-easy": easy,
-    "rate-easy-hover": hover(easy),
+    "rate-again": rateAgain.fill,
+    "rate-again-hover": rateAgain.hover,
+    "on-rate-again": rateAgain.text,
+    "rate-hard": rateHard.fill,
+    "rate-hard-hover": rateHard.hover,
+    "on-rate-hard": rateHard.text,
+    "rate-good": rateGood.fill,
+    "rate-good-hover": rateGood.hover,
+    "on-rate-good": rateGood.text,
+    "rate-easy": rateEasy.fill,
+    "rate-easy-hover": rateEasy.hover,
+    "on-rate-easy": rateEasy.text,
     new: newColor,
+    "new-mark": newColor,
     "new-bg": newBg,
     learning,
+    "learning-mark": learning,
     "learning-bg": learningBg,
     review,
+    "review-mark": review,
     "review-bg": reviewBg,
     relearning,
+    "relearning-mark": relearning,
     "relearning-bg": relearningBg,
     "shadow-overlay":
       scheme === "light"
         ? "0 12px 40px -8px rgb(0 0 0 / 0.18)"
         : "0 12px 40px -8px rgb(0 0 0 / 0.45)",
-    "paper-light": scheme === "light" ? "rgb(255 255 255 / 0.5)" : translucent(ink, 0.035),
-    "paper-dot": translucent(
-      mixColors(ink, bg, scheme === "light" ? 0.7 : 0.6),
-      scheme === "light" ? 0.45 : 0.32,
-    ),
-    "paper-grain": paperGrain(ink, scheme === "light" ? 0.09 : 0.075),
   };
   return tokens;
 }
@@ -441,11 +488,12 @@ export function findTheme(appearance: Appearance, id: string): ThemeDefinition |
 export type ResolvedTheme = { id: string; scheme: ThemeScheme; tokens: ThemeTokens | null };
 
 export function resolveSlot(appearance: Appearance, slot: ThemeScheme): ResolvedTheme {
-  const id = slot === "light" ? appearance.lightTheme : appearance.darkTheme;
-  const theme = findTheme(appearance, id);
-  if (!theme || isFlexokiTheme(theme.id)) {
-    const flexoki = theme?.id ?? (slot === "light" ? FLEXOKI_LIGHT_ID : FLEXOKI_DARK_ID);
-    return { id: flexoki, scheme: flexoki === FLEXOKI_DARK_ID ? "dark" : "light", tokens: null };
+  const { lightTheme, darkTheme } = currentAppearance(appearance);
+  const theme = findTheme(appearance, slot === "light" ? lightTheme : darkTheme);
+  const fallback = slot === "light" ? ARMIN_LIGHT_ID : ARMIN_DARK_ID;
+  const id = theme?.id ?? fallback;
+  if (!theme || ARMIN_THEMES.includes(theme)) {
+    return { id, scheme: id === ARMIN_DARK_ID ? "dark" : "light", tokens: null };
   }
   return { id: theme.id, scheme: themeScheme(theme.seeds), tokens: deriveThemeTokens(theme) };
 }
@@ -477,7 +525,8 @@ export function appearanceProblem(appearance: Appearance): string | null {
       return "Theme colors must be six-digit hex colors like #1a2b3c.";
     }
   }
-  for (const id of [appearance.lightTheme, appearance.darkTheme]) {
+  const { lightTheme, darkTheme } = currentAppearance(appearance);
+  for (const id of [lightTheme, darkTheme]) {
     if (!BUILT_IN_THEMES.some((t) => t.id === id) && !ids.has(id)) return "Unknown theme.";
   }
   return null;

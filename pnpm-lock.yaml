@@ -259,9 +259,6 @@ importers:
       '@dagrejs/dagre':
         specifier: ^3.1.5
         version: 3.1.5
-      '@fontsource-variable/inter':
-        specifier: ^6.0.0
-        version: 6.0.0
       '@fontsource-variable/jetbrains-mono':
         specifier: ^6.0.0
         version: 6.0.0
@@ -269,9 +266,6 @@ importers:
         specifier: ^6.0.0
         version: 6.0.0
       '@fontsource-variable/sofia-sans-extra-condensed':
-        specifier: ^6.0.0
-        version: 6.0.0
-      '@fontsource-variable/source-serif-4':
         specifier: ^6.0.0
         version: 6.0.0
       '@milkdown/crepe':
@@ -362,6 +356,9 @@ importers:
       '@cloudflare/vite-plugin':
         specifier: ^2.2.3
         version: 2.2.3(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@volar/typescript@2.4.31(typescript@7.1.2))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(tsx@4.22.4)(typescript@7.1.2)(yaml@2.9.1))(workerd@1.20261023.1)
+      '@fontsource-variable/inter':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@volar/typescript@2.4.31(typescript@7.1.2))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(tsx@4.22.4)(typescript@7.1.2)(yaml@2.9.1))
@@ -2205,9 +2202,6 @@ packages:
 
   '@fontsource-variable/sofia-sans@6.0.0':
     resolution: {integrity: sha512-7kKGeGHo5G6UldDBR0lgQ1DQKLRevh4ZfyMJetU85D+COhSg/ioyD6cNLg32lnohe5VHugK1Ib9+OQRsAskJGw==}
-
-  '@fontsource-variable/source-serif-4@6.0.0':
-    resolution: {integrity: sha512-i6JxhZAlKfcba3twICp/GYWIBB5Yg+0CipG0hugNdfsvAdSJe17LDbo8HGSpqJKQeV9MiGxlt7W6DvQq70OaBg==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -10732,8 +10726,6 @@ snapshots:
   '@fontsource-variable/sofia-sans-extra-condensed@6.0.0': {}
 
   '@fontsource-variable/sofia-sans@6.0.0': {}
-
-  '@fontsource-variable/source-serif-4@6.0.0': {}
 
   '@img/colour@1.1.0': {}
 

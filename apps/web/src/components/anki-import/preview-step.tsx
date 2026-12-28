@@ -113,7 +113,7 @@ export function PreviewStep({
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
       <section aria-labelledby="anki-decks" className="space-y-2">
-        <div className="flex items-center gap-3 text-[0.8125rem] text-muted">
+        <div className="flex items-center gap-3 text-[0.875rem] text-muted">
           <h3 id="anki-decks" className="min-w-0 truncate font-sans font-normal">
             <span className="font-medium text-ink">{source.fileName}</span> ·{" "}
             {formatBytes(source.fileSize)}
@@ -121,13 +121,13 @@ export function PreviewStep({
           <button
             type="button"
             onClick={onChooseAnother}
-            className="shrink-0 font-medium text-accent hover:text-accent-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="shrink-0 link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             Change file
           </button>
         </div>
         <div className="border border-border">
-          <label className="flex cursor-pointer items-center gap-3 border-b border-border bg-bg-2 px-3 py-2 text-[0.8125rem] text-muted">
+          <label className="flex cursor-pointer items-center gap-3 border-b border-border bg-bg-2 px-3 py-2 text-[0.875rem] text-muted">
             <Checkbox
               checked={allSelected}
               indeterminate={!allSelected && selected.size > 0}
@@ -166,7 +166,7 @@ export function PreviewStep({
           </ul>
         </div>
         {duplicates > 0 && (
-          <p className="flex items-start gap-2 text-[0.8125rem] text-muted">
+          <p className="flex items-start gap-2 text-[0.875rem] text-muted">
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-again" aria-hidden />
             {duplicates === 1
               ? "A deck with this name is already in your library. Importing adds a second copy and leaves the existing deck as it is."
@@ -209,7 +209,7 @@ export function PreviewStep({
         {plan.limit && plan.limit.leftOut > 0 && (
           <section
             aria-label="Import limit"
-            className="space-y-1.5 border border-border bg-bg-2 p-3 text-[0.8125rem]"
+            className="space-y-1.5 border border-border bg-bg-2 p-3 text-[0.875rem]"
           >
             <p className="font-medium text-ink">
               Importing the first {n(plan.totals.flashcards)} of{" "}
@@ -219,7 +219,7 @@ export function PreviewStep({
             <button
               type="button"
               onClick={onImportAll}
-              className="font-medium text-accent hover:text-accent-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               Import all
             </button>
@@ -227,7 +227,7 @@ export function PreviewStep({
         )}
 
         {splitDecks.length > 0 && (
-          <section aria-label="Deck splitting" className="space-y-1.5 text-[0.8125rem] text-muted">
+          <section aria-label="Deck splitting" className="space-y-1.5 text-[0.875rem] text-muted">
             {splitDecks.map((deck) => {
               const split = deck.split!;
               const cap =
@@ -253,7 +253,7 @@ export function PreviewStep({
         )}
 
         {(decksWithSettings > 0 || limits) && plan.decks.length > 0 && (
-          <section aria-label="Deck options" className="space-y-1.5 text-[0.8125rem] text-muted">
+          <section aria-label="Deck options" className="space-y-1.5 text-[0.875rem] text-muted">
             {decksWithSettings > 0 && (
               <p>
                 <span className="font-medium text-ink">Deck options carry over</span> for{" "}
@@ -270,7 +270,7 @@ export function PreviewStep({
                   `${limits.newPerDay !== null ? ", " : " ("}${n(limits.reviewsPerDay)} reviews`}
                 {(limits.newPerDay !== null || limits.reviewsPerDay !== null) && " a day)"} stay
                 behind. Armin uses one daily limit for your whole library, set in{" "}
-                <Link to="/settings" className="text-accent hover:text-accent-deep">
+                <Link to="/settings" className="link">
                   Settings
                 </Link>
                 .
@@ -281,7 +281,7 @@ export function PreviewStep({
 
         {source.reader.collection.format !== "text" && (
           <fieldset className="space-y-2">
-            <legend className="mb-2 text-[0.8125rem] font-medium text-ink">Review progress</legend>
+            <legend className="mb-2 text-[0.875rem] font-medium text-ink">Review progress</legend>
             <RadioGroup value={mode} onValueChange={(value) => onMode(value as ProgressMode)}>
               <label
                 htmlFor="anki-progress-keep"
@@ -308,7 +308,7 @@ export function PreviewStep({
 
         <section aria-label="Library limits" className="space-y-2 empty:hidden">
           {firstNAction ? (
-            <div className="border border-border bg-surface-sunken p-3 text-[0.8125rem]">
+            <div className="border border-border bg-surface-sunken p-3 text-[0.875rem]">
               <p className="text-muted">
                 <span className="font-medium text-ink">{firstNAction.deckLabel}</span> has{" "}
                 {plural(plan.totals.flashcards, "card")}
@@ -328,11 +328,7 @@ export function PreviewStep({
                     : `Import the first ${n(firstNAction.room.flashcards)} cards`}
                 </Button>
                 {showUpgrade && (
-                  <Link
-                    to="/settings"
-                    search={{ tab: "billing" }}
-                    className="font-medium text-accent hover:text-accent-deep"
-                  >
+                  <Link to="/settings" search={{ tab: "billing" }} className="link">
                     Upgrade to import all
                   </Link>
                 )}
@@ -342,7 +338,7 @@ export function PreviewStep({
             problems.length > 0 && (
               <div
                 role="alert"
-                className="border border-border bg-surface-sunken p-3 text-[0.8125rem]"
+                className="border border-border bg-surface-sunken p-3 text-[0.875rem]"
               >
                 <p className="flex items-center gap-2 font-medium text-ink">
                   <TriangleAlert className="h-4 w-4 shrink-0 text-again" aria-hidden />
@@ -359,11 +355,7 @@ export function PreviewStep({
                   ) : showUpgrade ? (
                     <>
                       Delete some cards to make room, or{" "}
-                      <Link
-                        to="/settings"
-                        search={{ tab: "billing" }}
-                        className="font-medium text-accent hover:text-accent-deep"
-                      >
+                      <Link to="/settings" search={{ tab: "billing" }} className="link">
                         upgrade to Pro
                       </Link>
                       .
@@ -378,7 +370,7 @@ export function PreviewStep({
           {otherImport && (
             <div
               role="alert"
-              className="border border-border bg-surface-sunken p-3 text-[0.8125rem]"
+              className="border border-border bg-surface-sunken p-3 text-[0.875rem]"
             >
               <p className="flex items-center gap-2 font-medium text-ink">
                 <LoaderCircle className="h-4 w-4 shrink-0 text-muted" aria-hidden />
@@ -433,7 +425,7 @@ const CHANGE_LABELS: Record<ImportWarningCode, string> = {
 function ImportChanges({ warnings, stale }: { warnings: ImportWarning[]; stale: boolean }) {
   return (
     <details
-      className={`details-reveal group mt-4 text-[0.8125rem] transition-opacity ${stale ? "opacity-60" : ""}`}
+      className={`details-reveal group mt-4 text-[0.875rem] transition-opacity ${stale ? "opacity-60" : ""}`}
     >
       <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
         <ChevronRight

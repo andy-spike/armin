@@ -15,7 +15,7 @@ const buttonVariants = cva(
         destructive: "bg-again text-on-accent hover:bg-again-deep",
       },
       size: {
-        sm: "h-8 px-3 text-[0.8125rem]",
+        sm: "h-8 px-3 text-[0.875rem]",
         md: "h-9 px-4 text-sm",
         lg: "h-11 px-6 text-sm",
         icon: "h-9 w-9",

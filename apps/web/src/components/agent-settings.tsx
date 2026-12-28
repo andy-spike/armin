@@ -132,7 +132,7 @@ function ConnectionRow({
             </span>
           )}
         </p>
-        <p className="mt-0.5 text-[0.8125rem] text-muted">{permissionLine(connection)}</p>
+        <p className="mt-0.5 text-[0.875rem] text-muted">{permissionLine(connection)}</p>
         <p className="mt-0.5 text-xs text-muted">
           {connection.needsReconnect ? (
             "Its permissions changed. Reconnect it from your assistant to continue."
@@ -264,7 +264,7 @@ function DisconnectDialog({
       footer={
         <div className="flex flex-col gap-3">
           {disconnect.isError && (
-            <p role="alert" className="text-[0.8125rem] text-again">
+            <p role="alert" className="text-[0.875rem] text-again">
               {errorMessage(disconnect.error, "Couldn’t disconnect the assistant. Try again.")}
             </p>
           )}
@@ -332,11 +332,7 @@ function ActivitySection() {
                       <>
                         <span aria-hidden> · </span>
                         <span className="sr-only">, </span>
-                        <Link
-                          to="/deck/$deckId"
-                          params={{ deckId: entry.deckId }}
-                          className="font-medium text-accent hover:text-accent-deep"
-                        >
+                        <Link to="/deck/$deckId" params={{ deckId: entry.deckId }} className="link">
                           {deckName}
                         </Link>
                       </>

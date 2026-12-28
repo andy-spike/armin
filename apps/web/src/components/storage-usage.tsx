@@ -19,10 +19,7 @@ export function StorageUsage() {
       description="Images and audio share one storage space. Armin shrinks them before upload, so they take far less room than the original files."
       action={
         usage?.plan === "free" ? (
-          <Link
-            to="/pricing"
-            className="text-[0.8125rem] font-medium text-accent hover:text-accent-deep"
-          >
+          <Link to="/pricing" className="text-[0.875rem] link">
             See plans
           </Link>
         ) : undefined
@@ -47,7 +44,7 @@ export function StorageUsage() {
               <div className="h-full bg-accent" style={{ width: share(usage.imageBytes) }} />
               <div className="h-full bg-ink/45" style={{ width: share(usage.audioBytes) }} />
             </div>
-            <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-[0.8125rem] text-muted">
+            <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-[0.875rem] text-muted">
               <li className="inline-flex items-center gap-1.5">
                 <span className="size-2 rounded-full bg-accent" aria-hidden />
                 Images{" "}
@@ -59,7 +56,7 @@ export function StorageUsage() {
                 <span className="tabular-nums text-ink">{formatStorage(usage.audioBytes)}</span>
               </li>
             </ul>
-            <p className="mt-3 border-t border-border pt-3 text-[0.8125rem] text-muted">
+            <p className="mt-3 border-t border-border pt-3 text-[0.875rem] text-muted">
               {left === 0
                 ? "Your storage is full. Delete images or audio you no longer need to add more."
                 : pictures > 0

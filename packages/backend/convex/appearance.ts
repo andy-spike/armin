@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { appearanceProblem } from "@armin/core/themes";
+import { appearanceProblem, currentAppearance } from "@armin/core/themes";
 import { query } from "./_generated/server";
 import { mutation } from "./functions";
 import { readableLibrary, writableLibrary } from "./model/access";
@@ -36,12 +36,12 @@ export const get = query({
       .withIndex("by_library", (q) => q.eq("libraryId", library._id))
       .unique();
     if (!row) return null;
-    return {
+    return currentAppearance({
       mode: row.mode,
       lightTheme: row.lightTheme,
       darkTheme: row.darkTheme,
       customThemes: row.customThemes,
-    };
+    });
   },
 });
 
@@ -53,7 +53,7 @@ export const set = mutation({
       ...theme,
       name: theme.name.trim(),
     }));
-    const next = { ...appearance, customThemes };
+    const next = currentAppearance({ ...appearance, customThemes });
     const problem = appearanceProblem(next);
     if (problem) fail("INVALID", problem);
     const row = await ctx.db

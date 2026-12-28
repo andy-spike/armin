@@ -170,7 +170,7 @@ function ToastNotice({
       {icon}
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-ink">{title}</p>
-        {description && <p className="mt-0.5 text-[0.8125rem] text-muted">{description}</p>}
+        {description && <p className="mt-0.5 text-[0.875rem] text-muted">{description}</p>}
       </div>
       <button
         onClick={onDismiss}

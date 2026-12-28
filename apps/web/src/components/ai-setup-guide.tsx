@@ -90,7 +90,7 @@ function CodeLine({ text, label, wrap }: { text: string; label: string; wrap?: b
     <div className="flex items-start gap-2">
       <code
         className={cn(
-          "min-h-9 min-w-0 flex-1 border border-border bg-surface-sunken px-3 py-[5px] font-mono text-[0.8125rem] leading-6 whitespace-pre-wrap text-ink select-all",
+          "min-h-9 min-w-0 flex-1 border border-border bg-surface-sunken px-3 py-[5px] font-mono text-[0.875rem] leading-6 whitespace-pre-wrap text-ink select-all",
           wrap ? "break-words" : "break-all",
         )}
       >
@@ -108,7 +108,7 @@ function CodeBlock({ text, label }: { text: string; label: string }) {
         <span className="text-xs font-medium text-muted">Prompt</span>
         <CopyButton text={text} label={label} />
       </div>
-      <pre className="max-h-80 overflow-auto px-3 py-2.5 font-mono text-[0.8125rem] leading-6 break-words whitespace-pre-wrap text-ink">
+      <pre className="max-h-80 overflow-auto px-3 py-2.5 font-mono text-[0.875rem] leading-6 break-words whitespace-pre-wrap text-ink">
         {text}
       </pre>
     </div>
@@ -290,12 +290,7 @@ const GUIDES: Guide[] = [CLAUDE, CHATGPT, GEMINI, CLAUDE_CODE, CODEX];
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="font-medium text-accent underline-offset-2 hover:text-accent-deep hover:underline"
-    >
+    <a href={href} target="_blank" rel="noreferrer" className="link">
       {children}
     </a>
   );
@@ -308,7 +303,7 @@ function Steps({ steps }: { steps: ReactNode[] }) {
         <li key={index} className="flex gap-3 text-sm leading-6 text-ink">
           <span
             aria-hidden
-            className="flex size-6 shrink-0 items-center justify-center rounded-full bg-bg-2 font-mono text-xs text-accent-deep tabular-nums"
+            className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-bg tabular-nums"
           >
             {index + 1}
           </span>
@@ -320,13 +315,13 @@ function Steps({ steps }: { steps: ReactNode[] }) {
 }
 
 function Note({ children }: { children: ReactNode }) {
-  return <p className="text-[0.8125rem] text-muted">{children}</p>;
+  return <p className="text-[0.875rem] text-muted">{children}</p>;
 }
 
 function LocalOnlyNotice() {
   if (MCP_IS_PUBLIC) return null;
   return (
-    <p className="border border-hard/40 bg-hard/10 px-3 py-2 text-[0.8125rem] text-ink">
+    <p className="border border-rate-hard bg-rate-hard/25 px-3 py-2 text-[0.875rem] text-ink">
       Chat apps can’t reach this local server. Use armincards.app to connect them.
     </p>
   );
@@ -436,11 +431,7 @@ export function AiSetupGuide({
         <CodeLine text={EXAMPLE_PROMPT} label="Copy example request" wrap />
         <Note>
           Manage connections in{" "}
-          <Link
-            to="/settings"
-            search={{ tab: "assistants" }}
-            className="font-medium text-accent underline-offset-2 hover:text-accent-deep hover:underline"
-          >
+          <Link to="/settings" search={{ tab: "assistants" }} className="link">
             Settings
           </Link>
           .

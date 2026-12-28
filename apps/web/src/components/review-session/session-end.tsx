@@ -44,7 +44,7 @@ export function SessionEndPanel({
       <div
         className={cn(
           "mb-4 flex h-14 w-14 items-center justify-center rounded-full",
-          unlocked ? "bg-new-bg text-new" : "bg-review-bg text-good",
+          unlocked ? "bg-accent-tint text-accent-deep" : "bg-review-bg text-review",
           done && "animate-settle",
         )}
       >
