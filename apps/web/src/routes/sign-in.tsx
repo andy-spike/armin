@@ -18,6 +18,7 @@ import { useAuthFeatures } from "@/lib/session";
 type SignInSearch = { reset?: boolean; deleted?: boolean; redirect?: string };
 
 export const Route = createFileRoute("/sign-in")({
+  staticData: { site: true },
   validateSearch: (search: Record<string, unknown>): SignInSearch => ({
     reset: search.reset === true || search.reset === "1" || search.reset === 1 ? true : undefined,
     deleted:
@@ -61,26 +62,27 @@ function SignInPage() {
 
   return (
     <AuthLayout
-      title="Sign in"
-      subtitle="Study your prerequisite-ordered decks from any device."
+      title="Sign in."
+      promise={["See what stuck."]}
+      subtitle="Your decks are where you left them, on any device."
       footer={
         features.data?.signUpOpen === false ? undefined : (
           <>
             New to Armin?{" "}
-            <Link to="/sign-up" className="font-medium text-accent hover:text-accent-deep">
+            <Link to="/sign-up" className="site-link">
               Create an account
             </Link>
           </>
         )
       }
     >
-      <div className="space-y-4">
+      <div className="site-form">
         {search.reset && <FormNotice>Password changed. Sign in with your new password.</FormNotice>}
         {search.deleted && <FormNotice>Your account and library were deleted.</FormNotice>}
         {features.data?.google && (
           <GoogleSignIn callbackURL={redirectTo} errorCallbackURL="/sign-in" onError={setError} />
         )}
-        <form className="space-y-4" onSubmit={onSubmit}>
+        <form className="site-form" onSubmit={onSubmit}>
           <Field label="Email" htmlFor="email">
             <Input
               id="email"
@@ -101,12 +103,12 @@ function SignInPage() {
             />
           </Field>
           <FormError message={error} />
-          <Button type="submit" className="w-full" busy={busy}>
+          <Button type="submit" className="site-button w-full" busy={busy}>
             Sign in
           </Button>
         </form>
-        <p className="text-center text-sm">
-          <Link to="/forgot-password" className="text-muted hover:text-ink">
+        <p className="site-form-aside">
+          <Link to="/forgot-password" className="site-link">
             Forgot password?
           </Link>
         </p>

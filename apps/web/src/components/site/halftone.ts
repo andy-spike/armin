@@ -92,3 +92,24 @@ export function printDots(
   }
   pen.fill();
 }
+
+export const typeface = (size: number) => `950 ${size}px "Sofia Sans Extra Condensed Variable"`;
+
+export function shapeWords(lines: string[], across: number, down: number) {
+  const shape = document.createElement("canvas");
+  shape.width = across;
+  shape.height = down;
+  const pen = shape.getContext("2d");
+  if (!pen) return null;
+  let y = 0;
+  for (const line of lines) {
+    const text = line.toUpperCase();
+    pen.font = typeface(100);
+    const size = (across * 100) / pen.measureText(text).width;
+    pen.font = typeface(size);
+    y += size * 0.7;
+    pen.fillText(text, 0, y);
+    y += size * 0.05;
+  }
+  return shape;
+}

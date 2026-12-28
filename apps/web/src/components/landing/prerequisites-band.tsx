@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Band, GuideLink, Prompt } from "./band";
+import { Band, GuideLink, Prompt } from "@/components/site/band";
 
 type Name =
   | "tokens"
@@ -212,7 +212,7 @@ export function PrerequisitesBand() {
       <Prompt act="press a card to learn it, or to forget it.">
         A deck about language models.
       </Prompt>
-      <p className="lp-status" role="status">
+      <p className="site-status" role="status">
         {status}
       </p>
       <div className="lp-graph-box">

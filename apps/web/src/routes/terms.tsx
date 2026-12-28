@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/legal/legal-page";
 import terms from "@/content/legal/terms.md?raw";
 
 export const Route = createFileRoute("/terms")({
-  staticData: { documentScroll: true },
+  staticData: { site: true },
   ssr: true,
   headers: () => ({ "Cache-Control": "public, max-age=300, s-maxage=300" }),
   head: () => ({

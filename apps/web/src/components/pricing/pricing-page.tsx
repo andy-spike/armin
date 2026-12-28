@@ -1,21 +1,26 @@
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { MAX_FLASHCARDS_PER_DECK, PLAN_LIMITS, PLAN_PRICES } from "@armin/core/plans";
-import { SiteHeader } from "@/components/site-header";
+import { PRESET_VALUES } from "@armin/core/scheduling-presets";
+import { Band, Prompt } from "@/components/site/band";
+import { Headline, SitePage } from "@/components/site/site-page";
+import { DAY, span } from "@/components/site/time";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { buttonVariants } from "@/components/ui/button";
 import { useConceptsAvailable } from "@/lib/session";
-import { Switch } from "@/components/ui/switch";
 import { formatStorage, picturesIn } from "@/lib/storage-size";
-import { cn } from "@/lib/utils";
 
 type Interval = "month" | "year";
+
+const INTERVALS: { value: Interval; label: string }[] = [
+  { value: "month", label: "Monthly" },
+  { value: "year", label: "Yearly" },
+];
 
 const number = new Intl.NumberFormat("en-US");
 const n = (value: number) => number.format(value);
@@ -23,8 +28,7 @@ const n = (value: number) => number.format(value);
 const free = PLAN_LIMITS.free;
 const pro = PLAN_LIMITS.pro;
 const { monthlyUsd, yearlyUsd } = PLAN_PRICES.pro;
-const yearlySavingUsd = monthlyUsd * 12 - yearlyUsd;
-const yearlySavingPercent = Math.round((yearlySavingUsd / (monthlyUsd * 12)) * 100);
+const yearlySavingPercent = Math.round((1 - yearlyUsd / (monthlyUsd * 12)) * 100);
 
 function storage(bytes: number) {
   return `${formatStorage(bytes)}, about ${n(picturesIn(bytes))} pictures`;
@@ -170,55 +174,71 @@ const questions = [
   },
 ];
 
-function IntervalToggle({
-  value,
-  onChange,
-}: {
-  value: Interval;
-  onChange: (value: Interval) => void;
-}) {
-  const yearly = value === "year";
-  const label = (active: boolean) =>
-    cn(
-      "cursor-pointer text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-      active ? "text-ink" : "text-muted hover:text-ink",
-    );
+const FEWEST = 10;
+const PACE = PRESET_VALUES.balanced.newReviewUnitsPerDay;
+const SCALE = Math.log(pro.flashcards / FEWEST);
+const placeOf = (cards: number) => Math.log(cards / FEWEST) / SCALE;
+const MARKS = [FEWEST, 100, free.flashcards, 10_000, pro.flashcards];
+
+function cardsAt(place: number) {
+  const cards = FEWEST * Math.exp(place * SCALE);
+  const step = 10 ** Math.max(0, Math.floor(Math.log10(cards)) - 1);
+  return Math.round(cards / step) * step;
+}
+
+function PlanFit() {
+  const [place, setPlace] = useState(placeOf(400));
+  const cards = cardsAt(place);
+  const fits = cards <= free.flashcards;
   return (
-    <div className="flex items-center gap-3">
-      <button
-        type="button"
-        tabIndex={-1}
-        className={label(!yearly)}
-        onClick={() => onChange("month")}
-      >
-        Monthly
-      </button>
-      <Switch
-        checked={yearly}
-        onCheckedChange={(checked) => onChange(checked ? "year" : "month")}
-        aria-label="Bill yearly"
+    <Band
+      title="Which one fits you?"
+      why={
+        <p>
+          Count the cards you have, or the ones you plan to write. At the limit you can still{" "}
+          <strong>study and export everything</strong>; you just can't add more.
+        </p>
+      }
+    >
+      <Prompt act="drag to your number.">How many cards?</Prompt>
+      <div className="pr-count" role="status">
+        <p>{n(cards)}</p>
+        <p>
+          <strong>{fits ? "Free is enough." : "That needs Pro."}</strong> At {PACE} new cards a day,
+          that's {span((cards / PACE) * DAY)} of new material.
+        </p>
+      </div>
+      <input
+        type="range"
+        className="pr-range"
+        min={0}
+        max={1}
+        step={0.005}
+        value={place}
+        aria-label="Number of cards"
+        aria-valuetext={`${n(cards)} cards`}
+        style={{ "--place": place, "--free": placeOf(free.flashcards) } as CSSProperties}
+        onChange={(event) => setPlace(Number(event.target.value))}
       />
-      <button
-        type="button"
-        tabIndex={-1}
-        className={label(yearly)}
-        onClick={() => onChange("year")}
-      >
-        Yearly
-      </button>
-      <span className="bg-accent-tint px-1.5 py-0.5 text-xs font-medium text-accent-deep">
-        Save {yearlySavingPercent}%
-      </span>
-    </div>
+      <ol className="pr-marks" aria-hidden>
+        {MARKS.map((mark) => (
+          <li key={mark} style={{ "--place": placeOf(mark) } as CSSProperties}>
+            {n(mark)}
+            {mark === free.flashcards && <strong>Free ends</strong>}
+            {mark === pro.flashcards && <strong>Pro ends</strong>}
+          </li>
+        ))}
+      </ol>
+    </Band>
   );
 }
 
 function Highlights({ items }: { items: ReactNode[] }) {
   return (
-    <ul className="space-y-2.5 text-sm text-ink [&_strong]:font-semibold [&_strong]:tabular-nums">
+    <ul>
       {items.map((item, index) => (
-        <li key={index} className="flex gap-2.5">
-          <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" strokeWidth={2.25} />
+        <li key={index}>
+          <Check aria-hidden />
           <span>{item}</span>
         </li>
       ))}
@@ -227,15 +247,13 @@ function Highlights({ items }: { items: ReactNode[] }) {
 }
 
 function CellValue({ value }: { value: Cell }) {
-  if (value === true) {
-    return (
-      <>
-        <Check aria-hidden className="mt-0.5 size-4 text-accent" strokeWidth={2.25} />
-        <span className="sr-only">Included</span>
-      </>
-    );
-  }
-  return <span className="tabular-nums">{value}</span>;
+  if (value !== true) return value;
+  return (
+    <>
+      <Check aria-hidden />
+      <span className="sr-only">Included</span>
+    </>
+  );
 }
 
 export function PricingPage() {
@@ -251,7 +269,7 @@ export function PricingPage() {
         ...highlights.pro.slice(3),
       ]
     : highlights.pro;
-  const rows: Comparison = conceptsAvailable
+  const sections: Comparison = conceptsAvailable
     ? comparison.map((section) =>
         section.group === "Studying"
           ? { ...section, rows: [...section.rows, conceptRow] }
@@ -260,168 +278,104 @@ export function PricingPage() {
     : comparison;
 
   return (
-    <div className="legal notebook-bg flex min-h-dvh flex-col">
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-5 pt-10 pb-20 sm:px-8 sm:pt-16">
-        <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-4xl text-balance text-ink">Pricing</h1>
-            <p className="mt-3 max-w-prose text-muted">
-              Start free. Upgrade when your library outgrows it.
-            </p>
-          </div>
-          <IntervalToggle value={interval} onChange={setInterval} />
-        </div>
+    <SitePage signIn>
+      <div className="site-opening">
+        <Headline promise={["Pay when", "you outgrow it."]}>Start free.</Headline>
+        <p>
+          {conceptsAvailable
+            ? "Pro raises the limits and adds concept cards."
+            : "Every feature is on both plans. Pro raises the limits."}
+        </p>
+      </div>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-2">
-          <section
-            aria-labelledby="plan-free"
-            className="flex flex-col border border-border-strong p-6 sm:p-8"
-          >
-            <h2 id="plan-free" className="text-2xl text-ink">
-              Free
-            </h2>
-            <p className="mt-2 text-sm text-muted md:min-h-10">
-              Enough to build a real course and see whether Armin fits how you learn.
-            </p>
-            <div className="mt-6 flex items-baseline gap-2">
-              <span className="text-5xl text-ink tabular-nums">$0</span>
-              <span className="text-sm text-muted">USD, forever</span>
-            </div>
-            <p className="mt-1 min-h-5 text-sm text-muted">No card required.</p>
-            <Link
-              to="/sign-up"
-              className={buttonVariants({
-                variant: "outline",
-                size: "lg",
-                className: "mt-6 w-full",
-              })}
-            >
-              Start free
-            </Link>
-            <div className="mt-8 border-t border-border pt-6">
-              <Highlights items={highlights.free} />
-            </div>
-          </section>
-
-          <section
-            aria-labelledby="plan-pro"
-            className="flex flex-col border border-accent p-6 ring-1 ring-accent sm:p-8"
-          >
-            <h2 id="plan-pro" className="text-2xl text-ink">
-              Pro
-            </h2>
-            <p className="mt-2 text-sm text-muted md:min-h-10">
-              For learners who live in their library and build it with AI.
-            </p>
-            <div className="mt-6 flex items-baseline gap-2">
-              <span className="text-5xl text-ink tabular-nums">
-                ${yearly ? yearlyUsd : monthlyUsd}
-              </span>
-              <span className="text-sm text-muted">
-                {yearly ? "USD per year" : "USD per month"}
-              </span>
-            </div>
-            <p className="mt-1 min-h-5 text-sm text-muted" aria-live="polite">
-              {yearly
-                ? "Billed once a year. Cancel anytime."
-                : "Billed every month. Cancel anytime."}
-            </p>
-            <Link
-              to="/settings"
-              search={{ tab: "billing", interval }}
-              className={buttonVariants({ size: "lg", className: "mt-6 w-full" })}
-            >
-              Upgrade to Pro
-            </Link>
-            <div className="mt-8 border-t border-border pt-6">
-              <Highlights items={proHighlights} />
-            </div>
-          </section>
-        </div>
-
-        <section aria-labelledby="compare" className="mt-20">
-          <h2 id="compare" className="text-2xl text-ink">
-            Compare plans
-          </h2>
-          <p className="mt-2 text-sm text-muted">
-            {conceptsAvailable
-              ? "Pro raises the limits and adds concept cards."
-              : "Every feature is on both plans. Pro raises the limits."}
+      <div className="pr-plans">
+        <section aria-labelledby="plan-free" className="site-sheet">
+          <h2 id="plan-free">Free</h2>
+          <p className="pr-price">
+            $0 <span>USD, forever</span>
           </p>
-          <table className="mt-6 w-full border-collapse text-sm">
+          <p>No card required.</p>
+          <Link to="/sign-up" className="site-button site-button-quiet">
+            Create a free account
+          </Link>
+          <Highlights items={highlights.free} />
+        </section>
+
+        <section aria-labelledby="plan-pro" className="site-sheet">
+          <div className="pr-plan-top">
+            <h2 id="plan-pro">Pro</h2>
+            <div role="group" aria-label="Billing" className="pr-interval">
+              {INTERVALS.map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={interval === value}
+                  onClick={() => setInterval(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="pr-price">
+            ${yearly ? yearlyUsd : monthlyUsd} <span>{yearly ? "USD a year" : "USD a month"}</span>
+          </p>
+          <p aria-live="polite">
+            {yearly
+              ? `Saves ${yearlySavingPercent}%. Cancel anytime.`
+              : `Or $${yearlyUsd} a year. Cancel anytime.`}
+          </p>
+          <Link to="/settings" search={{ tab: "billing", interval }} className="site-button">
+            Upgrade to Pro
+          </Link>
+          <Highlights items={proHighlights} />
+        </section>
+      </div>
+
+      <PlanFit />
+
+      {sections.map(({ group, rows }) => (
+        <Band key={group} title={group}>
+          <table className="site-table site-plans pr-compare">
             <thead>
-              <tr className="border-b border-border-strong text-left">
-                <th scope="col" className="w-[40%] py-3 pr-4 font-medium text-muted sm:w-1/2">
+              <tr>
+                <th scope="col">
                   <span className="sr-only">Feature</span>
                 </th>
-                <th
-                  scope="col"
-                  className="w-[30%] px-3 py-3 font-serif text-base text-ink sm:w-1/4"
-                >
-                  Free
-                </th>
-                <th
-                  scope="col"
-                  className="w-[30%] px-3 py-3 font-serif text-base text-ink sm:w-1/4"
-                >
-                  Pro
-                </th>
+                <th scope="col">Free</th>
+                <th scope="col">Pro</th>
               </tr>
             </thead>
-            {rows.map(({ group, rows }) => (
-              <tbody key={group}>
-                <tr>
-                  <th
-                    scope="colgroup"
-                    colSpan={3}
-                    className="pt-8 pb-2 text-left text-xs font-semibold tracking-wide text-muted uppercase"
-                  >
-                    {group}
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.feature}>
+                  <th scope="row">
+                    {row.feature}
+                    {row.hint && <small>{row.hint}</small>}
                   </th>
+                  <td>
+                    <CellValue value={row.free} />
+                  </td>
+                  <td>
+                    <CellValue value={row.pro} />
+                  </td>
                 </tr>
-                {rows.map((row) => (
-                  <tr key={row.feature} className="border-t border-border align-top">
-                    <th scope="row" className="py-3 pr-4 text-left font-normal text-ink">
-                      {row.feature}
-                      {row.hint && (
-                        <span className="mt-0.5 block text-xs text-muted">{row.hint}</span>
-                      )}
-                    </th>
-                    <td className="px-3 py-3 text-ink">
-                      <CellValue value={row.free} />
-                    </td>
-                    <td className="px-3 py-3 text-ink">
-                      <CellValue value={row.pro} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            ))}
+              ))}
+            </tbody>
           </table>
-        </section>
+        </Band>
+      ))}
 
-        <section aria-labelledby="questions" className="mt-20">
-          <h2 id="questions" className="text-2xl text-ink">
-            Questions
-          </h2>
-          <p className="mt-2 text-sm text-muted">Billing, refunds, and limits.</p>
-          <Accordion multiple className="mt-6 grid items-start gap-x-10 md:grid-cols-2">
-            {questions.map(({ q, a }) => (
-              <AccordionItem
-                key={q}
-                value={q}
-                className="border-t border-b-0 first:border-border-strong md:nth-2:border-border-strong"
-              >
-                <AccordionTrigger className="py-3 font-sans text-sm">{q}</AccordionTrigger>
-                <AccordionContent className="max-w-prose pb-4 leading-relaxed text-muted">
-                  {a}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </section>
-      </main>
-    </div>
+      <Band title="Questions">
+        <Accordion multiple className="pr-questions">
+          {questions.map(({ q, a }) => (
+            <AccordionItem key={q} value={q}>
+              <AccordionTrigger>{q}</AccordionTrigger>
+              <AccordionContent>{a}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </Band>
+    </SitePage>
   );
 }

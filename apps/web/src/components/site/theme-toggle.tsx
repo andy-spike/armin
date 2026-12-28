@@ -9,12 +9,12 @@ export function ThemeToggle() {
     <Tooltip content={next === "dark" ? "Dark mode" : "Light mode"} side="bottom">
       <button
         type="button"
-        className="lp-theme"
+        className="site-theme"
         aria-label="Switch between light and dark"
         onClick={() => void setAppearance({ ...appearance, mode: next }).catch(() => undefined)}
       >
-        <Moon aria-hidden className="lp-moon" />
-        <Sun aria-hidden className="lp-sun" />
+        <Moon aria-hidden className="site-moon" />
+        <Sun aria-hidden className="site-sun" />
       </button>
     </Tooltip>
   );

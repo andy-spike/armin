@@ -8,26 +8,26 @@ export function Band({
   children,
 }: {
   title: string;
-  why: ReactNode;
-  guide: ReactNode;
+  why?: ReactNode;
+  guide?: ReactNode;
   children: ReactNode;
 }) {
   const id = useId();
   return (
-    <section className="lp-band" aria-labelledby={id}>
-      <div className="lp-band-copy">
+    <section className="site-band" aria-labelledby={id}>
+      <div className="site-band-copy">
         <h2 id={id}>{title}</h2>
         {why}
         {guide}
       </div>
-      <div className="lp-demo">{children}</div>
+      <div className="site-demo">{children}</div>
     </section>
   );
 }
 
 export function GuideLink({ path, children }: { path: string; children: ReactNode }) {
   return (
-    <a href={docsUrl(path)} className="lp-link">
+    <a href={docsUrl(path)} className="site-link">
       {children}
     </a>
   );
@@ -35,7 +35,7 @@ export function GuideLink({ path, children }: { path: string; children: ReactNod
 
 export function Prompt({ children, act }: { children: ReactNode; act: ReactNode }) {
   return (
-    <p className="lp-prompt">
+    <p className="site-prompt">
       {children} <strong>{act}</strong>
     </p>
   );

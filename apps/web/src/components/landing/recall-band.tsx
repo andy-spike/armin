@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react";
-import { Band, GuideLink, Prompt } from "./band";
-import { DAY, replay, review, span, type Rating } from "./memory";
+import { Band, GuideLink, Prompt } from "@/components/site/band";
+import { DAY, span } from "@/components/site/time";
+import { replay, review, type Rating } from "./memory";
 
 const RATINGS: { rating: Rating; label: string; meaning: string }[] = [
   { rating: 1, label: "Again", meaning: "You didn't remember." },
@@ -86,7 +87,7 @@ export function RecallBand() {
           {last ? `So far: ${ratings.map(labelOf).join(", ")}` : "Each bar is how long you'd wait."}
         </p>
         {last && (
-          <button type="button" className="lp-link" onClick={() => setRatings([])}>
+          <button type="button" className="site-link" onClick={() => setRatings([])}>
             Start over
           </button>
         )}

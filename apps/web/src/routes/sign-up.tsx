@@ -11,6 +11,7 @@ import {
   FormNotice,
   GoogleSignIn,
 } from "@/components/auth/auth-layout";
+import { SiteMessage } from "@/components/site/site-page";
 import { authClient } from "@/lib/auth-client";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 import { useAuthFeatures } from "@/lib/session";
@@ -18,6 +19,7 @@ import { useAuthFeatures } from "@/lib/session";
 type SignUpSearch = { redirect?: string };
 
 export const Route = createFileRoute("/sign-up")({
+  staticData: { site: true },
   validateSearch: (search: Record<string, unknown>): SignUpSearch => ({
     redirect: safeRedirectPath(search.redirect),
   }),
@@ -74,67 +76,62 @@ function SignUpPage() {
 
   if (sentTo) {
     return (
-      <AuthLayout
-        title="Check your email"
-        subtitle={
+      <SiteMessage
+        title="Check your email."
+        body={
           <>
             If this email can be used to create an account, we&apos;ve sent a verification link to{" "}
-            <strong className="text-ink">{sentTo}</strong>. Open it to finish creating your account.
+            <strong>{sentTo}</strong>. Open it to finish creating your account.
           </>
         }
-        footer={
-          <Link to="/sign-in" className="font-medium text-accent hover:text-accent-deep">
-            Back to sign in
-          </Link>
+        action={
+          <>
+            <Button className="site-button" onClick={resend}>
+              Resend verification email
+            </Button>
+            <Link to="/sign-in" className="site-button site-button-quiet">
+              Back to sign in
+            </Link>
+          </>
         }
       >
-        <div className="space-y-4">
-          {resent && (
-            <FormNotice>
-              If a verification email can be sent, we&apos;ve sent another one.
-            </FormNotice>
-          )}
-          <FormError message={error} />
-          <Button variant="outline" className="w-full" onClick={resend}>
-            Resend verification email
-          </Button>
-        </div>
-      </AuthLayout>
+        {resent && (
+          <FormNotice>If a verification email can be sent, we&apos;ve sent another one.</FormNotice>
+        )}
+        <FormError message={error} />
+      </SiteMessage>
     );
   }
 
   if (signUpClosed) {
     return (
-      <AuthLayout
-        title="Sign-up is closed"
-        subtitle="This personal Armin instance has one account, created on its server."
-        footer={
-          <Link to="/sign-in" className="font-medium text-accent hover:text-accent-deep">
+      <SiteMessage
+        title="Sign-up is closed."
+        body="This personal Armin instance has one account, created on its server. To use Armin yourself, self-host your own instance or sign up at armincards.app."
+        action={
+          <Link to="/sign-in" className="site-button">
             Back to sign in
           </Link>
         }
-      >
-        <FormNotice>
-          To use Armin yourself, self-host your own instance or sign up at armincards.app.
-        </FormNotice>
-      </AuthLayout>
+      />
     );
   }
 
   return (
     <AuthLayout
-      title="Create your account"
-      subtitle="Your library is private to your account."
+      title="Create your account."
+      promise={["It's free."]}
+      subtitle="Your library is private to you."
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/sign-in" className="font-medium text-accent hover:text-accent-deep">
+          <Link to="/sign-in" className="site-link">
             Sign in
           </Link>
         </>
       }
     >
-      <div className="space-y-4">
+      <div className="site-form">
         {features.data?.google && (
           <GoogleSignIn callbackURL={redirectTo} errorCallbackURL="/sign-up" onError={setError} />
         )}
@@ -144,7 +141,7 @@ function SignUpPage() {
             support.
           </FormNotice>
         )}
-        <form className="space-y-4" onSubmit={onSubmit}>
+        <form className="site-form" onSubmit={onSubmit}>
           <Field label="Name" htmlFor="name">
             <Input
               id="name"
@@ -174,7 +171,7 @@ function SignUpPage() {
             />
           </Field>
           <FormError message={error} />
-          <Button type="submit" className="w-full" busy={busy}>
+          <Button type="submit" className="site-button w-full" busy={busy}>
             Create account
           </Button>
         </form>

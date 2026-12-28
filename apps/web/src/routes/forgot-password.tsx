@@ -13,6 +13,7 @@ import { authClient } from "@/lib/auth-client";
 import { useAuthFeatures } from "@/lib/session";
 
 export const Route = createFileRoute("/forgot-password")({
+  staticData: { site: true },
   head: () => ({ meta: [{ title: "Reset password · Armin" }] }),
   component: ForgotPasswordPage,
 });
@@ -42,10 +43,11 @@ function ForgotPasswordPage() {
   if (selfHostedWithoutEmail) {
     return (
       <AuthLayout
-        title="Reset your password"
+        title="Forgot your password?"
+        promise={["It happens."]}
         subtitle="This self-hosted instance doesn't send email."
         footer={
-          <Link to="/sign-in" className="font-medium text-accent hover:text-accent-deep">
+          <Link to="/sign-in" className="site-link">
             Back to sign in
           </Link>
         }
@@ -60,15 +62,16 @@ function ForgotPasswordPage() {
 
   return (
     <AuthLayout
-      title="Reset your password"
+      title="Forgot your password?"
+      promise={["It happens."]}
       subtitle="We'll email you a link to choose a new password. If you signed up with Google, this also adds a password to your account."
       footer={
-        <Link to="/sign-in" className="font-medium text-accent hover:text-accent-deep">
+        <Link to="/sign-in" className="site-link">
           Back to sign in
         </Link>
       }
     >
-      <form className="space-y-4" onSubmit={onSubmit}>
+      <form className="site-form" onSubmit={onSubmit}>
         {emailUnavailable && (
           <FormNotice>
             Email isn&apos;t available right now, so reset links can&apos;t be sent. Contact
@@ -89,7 +92,7 @@ function ForgotPasswordPage() {
           />
         </Field>
         <FormError message={error} />
-        <Button type="submit" className="w-full" busy={busy}>
+        <Button type="submit" className="site-button w-full" busy={busy}>
           Send reset link
         </Button>
       </form>

@@ -1,8 +1,8 @@
 import { createContext, use, useState, type ReactNode } from "react";
 import { matchesTypeAnswer } from "@armin/core/flashcard-rules";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
-import { Band, GuideLink, Prompt } from "./band";
-import { count } from "./memory";
+import { Band, GuideLink, Prompt } from "@/components/site/band";
+import { count } from "@/components/site/time";
 
 const TYPED = { prompt: "Capital of Australia", answer: "Canberra", acceptedAnswers: [] };
 
@@ -264,7 +264,7 @@ export function CardTypesBand() {
       }
       guide={<GuideLink path="guides/cards-and-decks/">Cards and decks guide</GuideLink>}
     >
-      <Tabs defaultValue="cloze" className="lp-tabs">
+      <Tabs defaultValue="cloze" className="site-tabs">
         <TabsList aria-label="Kinds of card">
           {KINDS.map(({ id, label }) => (
             <TabsTab key={id} value={id}>

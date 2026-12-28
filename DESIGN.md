@@ -152,7 +152,7 @@ components:
 
 # Design System: Armin
 
-Armin has two registers. **Brand** covers the landing page, the logo, and anything that introduces Armin. **App** covers the screens people study in, and stays quieter.
+Armin has two registers. **Brand** covers everything outside the study app: the landing page, pricing, the legal pages, signing in and up, full-page messages, the docs site, emails, and social cards. **App** covers the screens people study in, and stays quieter.
 
 The brand register is built. The app still runs on the earlier Flexoki tokens in Part 2 and will move to a calmer version of the brand.
 
@@ -160,7 +160,7 @@ The brand register is built. The app still runs on the earlier Flexoki tokens in
 
 ## 1. The idea
 
-**Explain it, then let people try it.** The landing page works like a good manual: each section says one true thing about Armin in plain words and puts a small working demo of it beside the text. Nothing is there only to impress.
+**Explain it, then let people try it.** Every page works like a good manual: each section says one true thing about Armin in plain words and puts a small working demo of it beside the text. Nothing is there only to impress.
 
 **Ink is memory.** What you know prints solid. What you're forgetting breaks into dots that shrink until you review it again. The hero shows it: the answer on the card fades and comes back in step with the memory line below it.
 
@@ -213,10 +213,22 @@ Both themes are first class. The page follows the visitor's system until they pr
 - The header carries the symbol and the wordmark. Don't repeat the logo in the hero.
 - Under 66rem the copy column narrows. Under 44rem the demo goes below the text.
 
+### Pages
+
+All of them share one shell, `SitePage` in `components/site/`: header, footer, and theme button. Colors live in `styles/brand.css`, which the docs site imports too.
+
+- **Headline** (`Headline`): one plain sentence, then a promise on a magenta strip. "Sign in. **See what stuck.**" Only the strip can joke, and never about the reader. Pages with nothing to promise skip it.
+- **Pricing:** two sheets of paper with the prices, then a slider that says which plan fits a number of cards, then one section per part of the comparison.
+- **Legal:** each heading of the Markdown file becomes a section with its title on the left, and the title stays in view while you read. Never restyle the wording.
+- **Signing in and up** (`AuthLayout`): headline on the left, the form on a sheet on the right. Fields sit on the ground color with a thick line under them. An error is ink on magenta.
+- **Full-page messages** (`SiteMessage`): what happened, what it means, and one or two buttons. Use it when there's no form.
+- **Page not found:** a flashcard whose answer, "404", has almost faded away. Ink is memory, and we don't remember that page.
+- **Docs:** same type and colors, quieter. The current page has the magenta strip in the sidebar; links are ink with a magenta underline.
+
 ## 5. Materials
 
 - **Halftone:** dots drawn on a canvas by `printDots`. A dot's size always stands for a number, usually the chance of remembering. Never put text over dots without a solid label behind it.
-- **Cut paper:** `--lp-rough` gives strips, buttons, and tags their uneven edges. No rounded rectangles.
+- **Cut paper:** `--site-rough` gives strips, buttons, and tags their uneven edges. No rounded rectangles.
 - **Brush:** the logo, and the underline below the active tab. Nothing else is painted.
 
 ## 6. Logo

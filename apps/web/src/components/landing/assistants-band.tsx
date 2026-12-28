@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { MCP_ENDPOINT } from "@/lib/mcp-endpoint";
-import { Band, GuideLink, Prompt } from "./band";
+import { Band, GuideLink, Prompt } from "@/components/site/band";
 
 const PERMISSIONS = ["Read", "Write", "Import", "Study"] as const;
 type Permission = (typeof PERMISSIONS)[number];
@@ -42,7 +42,7 @@ function Command({ command }: { command: string }) {
   return (
     <div className="lp-command">
       <code>{command}</code>
-      <button type="button" className="lp-button lp-button-small" onClick={() => void copy()}>
+      <button type="button" className="site-button site-button-small" onClick={() => void copy()}>
         <span aria-live="polite">
           {copied === "yes" ? "Copied" : copied === "no" ? "Select it" : "Copy"}
         </span>
@@ -88,7 +88,7 @@ export function AssistantsBand() {
           </button>
         ))}
       </div>
-      <table className="lp-table">
+      <table className="site-table">
         <tbody>
           {ACTIONS.map(({ label, needs }) => {
             const on = needs !== null && allowed.includes(needs);
@@ -96,7 +96,7 @@ export function AssistantsBand() {
               <tr key={label} data-off={!on || undefined}>
                 <th scope="row">{label}</th>
                 <td>
-                  <span className={needs === null ? "lp-never" : on ? "lp-yes" : "lp-no"}>
+                  <span className={needs === null ? "site-never" : on ? "site-yes" : "site-no"}>
                     {needs === null ? "never" : on ? "can" : "off"}
                   </span>
                 </td>
@@ -105,7 +105,7 @@ export function AssistantsBand() {
           })}
         </tbody>
       </table>
-      <Tabs defaultValue="claude-code" className="lp-tabs lp-connect">
+      <Tabs defaultValue="claude-code" className="site-tabs lp-connect">
         <TabsList aria-label="Connect a coding agent">
           {COMMANDS.map(({ id, label }) => (
             <TabsTab key={id} value={id}>

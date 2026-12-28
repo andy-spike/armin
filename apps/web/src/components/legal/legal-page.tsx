@@ -1,14 +1,17 @@
 /* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role */
-import { Children, cloneElement, createContext, isValidElement, useContext } from "react";
-import { DOCS_URL } from "@/lib/docs-site";
-import { SOURCE_CODE_URL } from "@/lib/source-code";
+import {
+  Children,
+  cloneElement,
+  createContext,
+  isValidElement,
+  useContext,
+  type ReactElement,
+} from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Link } from "@tanstack/react-router";
-import { SiteHeader } from "@/components/site-header";
-
-const linkClass =
-  "text-accent underline underline-offset-2 hover:text-accent-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+import { Band } from "@/components/site/band";
+import { Headline, SitePage } from "@/components/site/site-page";
 
 const TableLabels = createContext<string[]>([]);
 
@@ -18,42 +21,11 @@ function nodeText(node: TextNode): string {
 }
 
 const components: Components = {
-  h1: ({ children }) => (
-    <h1 className="text-[clamp(2rem,5vw,2.75rem)] leading-tight tracking-[-0.02em] text-balance text-ink">
-      {children}
-    </h1>
-  ),
-  h2: ({ children }) => (
-    <h2 className="mt-12 text-2xl leading-snug tracking-[-0.015em] text-ink">{children}</h2>
-  ),
-  h3: ({ children }) => <h3 className="mt-8 text-lg leading-snug text-ink">{children}</h3>,
-  p: ({ children }) => <p className="mt-4 text-base leading-7 text-ink">{children}</p>,
-  ul: ({ children }) => (
-    <ul className="mt-4 list-disc space-y-2 pl-6 text-base leading-7 marker:text-faint">
-      {children}
-    </ul>
-  ),
-  ol: ({ children }) => (
-    <ol className="mt-4 list-decimal space-y-2 pl-6 text-base leading-7 marker:text-muted">
-      {children}
-    </ol>
-  ),
-  strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
-  code: ({ children }) => (
-    <code className="bg-surface-sunken px-1.5 py-0.5 font-mono text-[0.9em]">{children}</code>
-  ),
-  pre: ({ children }) => (
-    <pre className="mt-4 overflow-x-auto bg-surface-sunken p-4 text-sm leading-6">{children}</pre>
-  ),
   a: ({ href = "", children }) =>
     href.startsWith("/") && !href.startsWith("//") && href !== "/" ? (
-      <Link to={href} className={linkClass}>
-        {children}
-      </Link>
+      <Link to={href}>{children}</Link>
     ) : (
-      <a href={href} className={linkClass}>
-        {children}
-      </a>
+      <a href={href}>{children}</a>
     ),
   table: ({ children, node }) => {
     const head = node?.children.find(
@@ -69,20 +41,11 @@ const components: Components = {
         : [];
     return (
       <TableLabels.Provider value={labels}>
-        <table
-          role="table"
-          className="legal-table mt-4 w-full border-collapse text-left text-sm leading-6"
-        >
-          {children}
-        </table>
+        <table role="table">{children}</table>
       </TableLabels.Provider>
     );
   },
-  thead: ({ children }) => (
-    <thead role="rowgroup" className="bg-surface-sunken">
-      {children}
-    </thead>
-  ),
+  thead: ({ children }) => <thead role="rowgroup">{children}</thead>,
   tbody: ({ children }) => <tbody role="rowgroup">{children}</tbody>,
   tr: function TableRow({ children }) {
     const labels = useContext(TableLabels);
@@ -91,7 +54,7 @@ const components: Components = {
         {Children.toArray(children)
           .filter(isValidElement)
           .map((child, index) =>
-            cloneElement(child as React.ReactElement<{ "data-label"?: string }>, {
+            cloneElement(child as ReactElement<{ "data-label"?: string }>, {
               "data-label": labels[index],
             }),
           )}
@@ -99,54 +62,52 @@ const components: Components = {
     );
   },
   th: ({ children }) => (
-    <th
-      role="columnheader"
-      scope="col"
-      className="border-b border-border-strong px-3 py-2 align-top font-semibold"
-    >
+    <th role="columnheader" scope="col">
       {children}
     </th>
   ),
   td: ({ children, ...props }) => (
-    <td role="cell" className="border-t border-border px-3 py-2 align-top first:font-medium">
-      <span aria-hidden="true" className="legal-table-label font-semibold">
-        {(props as { "data-label"?: string })["data-label"]}
-      </span>
+    <td role="cell">
+      <span aria-hidden="true">{(props as { "data-label"?: string })["data-label"]}</span>
       <div>{children}</div>
     </td>
   ),
 };
 
-export function LegalPage({ source }: { source: string }) {
+function Prose({ children }: { children: string }) {
   return (
-    <div className="legal notebook-bg flex min-h-dvh flex-col">
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 pt-10 pb-16 sm:px-8 sm:pt-14">
-        <article className="break-words">
-          <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-            {source}
-          </ReactMarkdown>
-        </article>
-      </main>
-      <footer className="border-t border-border-strong">
-        <nav
-          aria-label="Documentation and policies"
-          className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-6 text-sm text-muted sm:px-8"
-        >
-          <a href={DOCS_URL} className="hover:text-ink">
-            Documentation
-          </a>
-          <Link to="/privacy" className="hover:text-ink" activeProps={{ "aria-current": "page" }}>
-            Privacy Policy
-          </Link>
-          <Link to="/terms" className="hover:text-ink" activeProps={{ "aria-current": "page" }}>
-            Terms of Service
-          </Link>
-          <a href={SOURCE_CODE_URL} target="_blank" rel="noreferrer" className="hover:text-ink">
-            Source code
-          </a>
-        </nav>
-      </footer>
+    <div className="site-prose">
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+        {children}
+      </ReactMarkdown>
     </div>
+  );
+}
+
+function splitHeading(part: string, marker: string) {
+  const [first = "", ...rest] = part.trim().split("\n");
+  return { title: first.slice(marker.length).trim(), body: rest.join("\n") };
+}
+
+export function LegalPage({ source }: { source: string }) {
+  const [opening = "", ...parts] = source.split(/\n(?=## )/);
+  const { title, body } = splitHeading(opening, "# ");
+  return (
+    <SitePage signIn>
+      <article>
+        <div className="site-opening">
+          <Headline>{title}</Headline>
+          <Prose>{body}</Prose>
+        </div>
+        {parts.map((part) => {
+          const section = splitHeading(part, "## ");
+          return (
+            <Band key={section.title} title={section.title}>
+              <Prose>{section.body}</Prose>
+            </Band>
+          );
+        })}
+      </article>
+    </SitePage>
   );
 }

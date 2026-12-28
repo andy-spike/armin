@@ -1,6 +1,6 @@
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import { Band, GuideLink, Prompt } from "./band";
+import { Band, GuideLink, Prompt } from "@/components/site/band";
 
 type Fate = { text: string; kept: boolean };
 const kept = (text = "yes"): Fate => ({ text, kept: true });
@@ -59,7 +59,7 @@ export function AnkiBand() {
       }
       guide={<GuideLink path="guides/import-from-anki/">Import guide</GuideLink>}
     >
-      <Tabs defaultValue="browser" className="lp-tabs">
+      <Tabs defaultValue="browser" className="site-tabs">
         <TabsList aria-label="Ways to import">
           {WAYS.map(({ id, label }) => (
             <TabsTab key={id} value={id}>
@@ -70,7 +70,7 @@ export function AnkiBand() {
         {WAYS.map(({ id, about, act }) => (
           <TabsPanel key={id} value={id}>
             <Prompt act={act}>{about}</Prompt>
-            <table className="lp-table">
+            <table className="site-table">
               <tbody>
                 {ROWS.map(({ label, ...ways }) => {
                   const fate = ways[id];
@@ -79,7 +79,7 @@ export function AnkiBand() {
                     <tr key={label} data-off={!fate.kept || undefined}>
                       <th scope="row">{label}</th>
                       <td>
-                        <span className={cn(differs && (fate.kept ? "lp-yes" : "lp-no"))}>
+                        <span className={cn(differs && (fate.kept ? "site-yes" : "site-no"))}>
                           {fate.text}
                         </span>
                       </td>

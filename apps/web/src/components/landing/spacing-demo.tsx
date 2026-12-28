@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { MAGENTA, prefersStill, printDots, useDrawing, type Surface } from "./halftone";
-import { chanceAfter, cycles, DAY, span } from "./memory";
+import {
+  MAGENTA,
+  prefersStill,
+  printDots,
+  useDrawing,
+  type Surface,
+  shapeWords,
+  typeface,
+} from "@/components/site/halftone";
+import { DAY, span } from "@/components/site/time";
+import { chanceAfter, cycles } from "./memory";
 
 const QUESTION = "Which paper introduced the transformer?";
 const ANSWER = ["Attention is", "all you need"];
@@ -131,27 +140,6 @@ function inkNow(clock: Clock) {
     clock.phase === "due" ? clock.since : clock.phase === "pressed" ? DUE_WAIT + clock.since : 0;
   const waiting = settle(waited / SLIP_TIME);
   return 0.36 + 0.7 * strength - 0.12 * waiting;
-}
-
-const typeface = (size: number) => `950 ${size}px "Sofia Sans Extra Condensed Variable"`;
-
-function shapeAnswer(across: number, down: number) {
-  const shape = document.createElement("canvas");
-  shape.width = across;
-  shape.height = down;
-  const pen = shape.getContext("2d");
-  if (!pen) return null;
-  let y = 0;
-  for (const line of ANSWER) {
-    const text = line.toUpperCase();
-    pen.font = typeface(100);
-    const size = (across * 100) / pen.measureText(text).width;
-    pen.font = typeface(size);
-    y += size * 0.7;
-    pen.fillText(text, 0, y);
-    y += size * 0.05;
-  }
-  return shape;
 }
 
 function printAnswer(
@@ -528,7 +516,7 @@ export function SpacingDemo() {
     if (!lettered.current) return;
     const { width: across, height: down } = surface.pen.canvas;
     if (shape.current?.width !== across || shape.current.height !== down) {
-      shape.current = shapeAnswer(across, down);
+      shape.current = shapeWords(ANSWER, across, down);
     }
     if (shape.current) printAnswer(surface, shape.current, clock.current);
   });
@@ -694,13 +682,13 @@ export function SpacingDemo() {
   const due = phase === "due" || phase === "pressed";
   return (
     <div ref={root} className="lp-spacing">
-      <div className="lp-flashcard">
+      <div className="site-sheet lp-flashcard">
         <p>{QUESTION}</p>
         <canvas ref={answer} role="img" aria-label={`Answer: ${ANSWER.join(" ")}`} />
         <div>
           <button
             type="button"
-            className={cn("lp-button lp-button-small", !due && "lp-button-quiet")}
+            className={cn("site-button site-button-small", !due && "site-button-quiet")}
             data-due={(phase === "due" && (stage.yours || cycle >= SHOWN_REVIEWS)) || undefined}
             data-press={phase === "pressed" || undefined}
             onClick={press}

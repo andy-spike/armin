@@ -80,6 +80,6 @@ declare module "@tanstack/react-router" {
   }
   interface StaticDataRouteOption {
     fullbleed?: boolean;
-    documentScroll?: boolean;
+    site?: boolean;
   }
 }

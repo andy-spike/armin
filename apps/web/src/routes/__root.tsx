@@ -14,16 +14,19 @@ import themeInit from "@/theme/theme-init.js?raw";
 import appCss from "@/styles/app.css?url";
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import sourceSerifLatin from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url";
+import sofiaLatin from "@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2?url";
+import condensedLatin from "@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2?url";
 import type { AuthSession } from "@/lib/auth-session";
 import { ThemeProvider } from "@/theme/theme-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { KeybindingsProvider } from "@/keybindings/keybindings-provider";
-import { RouteNotFound } from "@/components/route-status";
+import { SiteNotFound } from "@/components/site/not-found";
 import { ConsentBanner } from "@/components/consent-banner";
 
 const STATIC_ROUTES = ["/privacy", "/terms", "/docs/mcp", "/pricing"];
 
 const APP_FONTS = [interLatin, sourceSerifLatin];
+const SITE_FONTS = [sofiaLatin, condensedLatin];
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -65,7 +68,7 @@ export const Route = createRootRouteWithContext<{
   notFoundComponent: () => (
     <>
       <title>Page not found · Armin</title>
-      <RouteNotFound />
+      <SiteNotFound />
     </>
   ),
   component: RootComponent,
@@ -88,32 +91,26 @@ function RootComponent() {
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
-  const documentScroll = useMatches({
-    select: (matches) => matches.some((match) => match.staticData.documentScroll),
-  });
-  const landing = useMatches({
+  const site = useMatches({
     select: (matches) =>
-      matches.some((match) => (match.context as { landing?: boolean } | undefined)?.landing),
+      matches.some(
+        (match) =>
+          match.staticData.site || (match.context as { landing?: boolean } | undefined)?.landing,
+      ),
   });
   return (
-    <html
-      lang="en"
-      data-theme="light"
-      data-scroll={documentScroll || landing ? "document" : undefined}
-      suppressHydrationWarning
-    >
+    <html lang="en" data-theme="light" data-site={site || undefined} suppressHydrationWarning>
       <head>
-        {!landing &&
-          APP_FONTS.map((href) => (
-            <link
-              key={href}
-              rel="preload"
-              href={href}
-              as="font"
-              type="font/woff2"
-              crossOrigin="anonymous"
-            />
-          ))}
+        {(site ? SITE_FONTS : APP_FONTS).map((href) => (
+          <link
+            key={href}
+            rel="preload"
+            href={href}
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
+        ))}
         <HeadContent />
       </head>
       <body>

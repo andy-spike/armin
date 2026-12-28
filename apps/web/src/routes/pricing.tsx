@@ -3,7 +3,7 @@ import { PricingPage } from "@/components/pricing/pricing-page";
 import { selfHosted } from "@/lib/self-host";
 
 export const Route = createFileRoute("/pricing")({
-  staticData: { documentScroll: true },
+  staticData: { site: true },
   ssr: true,
   beforeLoad: () => {
     if (selfHosted) throw redirect({ to: "/" });

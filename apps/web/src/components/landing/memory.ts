@@ -1,11 +1,11 @@
 import { forgetting_curve } from "ts-fsrs";
+import { DAY } from "@/components/site/time";
 import { createScheduler, newReviewUnitFields, toFsrsCard } from "@armin/core/scheduler";
 import { PRESET_VALUES } from "@armin/core/scheduling-presets";
 
 export type Memory = ReturnType<typeof toFsrsCard>;
 export type Rating = 1 | 2 | 3 | 4;
 
-export const DAY = 86_400_000;
 export const GOOD: Rating = 3;
 
 const scheduler = createScheduler({
@@ -47,15 +47,4 @@ export function cycles(amount: number) {
     memory = review(memory, time, GOOD);
     return cycle;
   });
-}
-
-export const count = (amount: number, unit: string) =>
-  `${amount} ${unit}${amount === 1 ? "" : "s"}`;
-
-export function span(wait: number) {
-  if (wait < DAY / 2) return count(Math.round(wait / 60_000), "minute");
-  const days = Math.round(wait / DAY);
-  if (days < 100) return count(days, "day");
-  if (days < 700) return count(Math.round(days / 30.4), "month");
-  return `${(days / 365).toFixed(1)} years`;
 }

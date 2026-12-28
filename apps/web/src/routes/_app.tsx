@@ -21,6 +21,7 @@ import { KeyboardOverlays } from "@/components/keyboard-overlays";
 import { PageSkeleton } from "@/components/page-skeletons";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ArminMark, ArminWordmark } from "@/components/brand";
+import { SiteMessage } from "@/components/site/site-page";
 import { LandingPage } from "@/components/landing/lazy-landing";
 import { StudyClockSync } from "@/components/study-clock-sync";
 import { selfHosted } from "@/lib/self-host";
@@ -34,8 +35,6 @@ import { useConnection, useViewer } from "@/lib/session";
 import { prefetchShell } from "@/lib/queries";
 import { installNoSpellcheck } from "@/lib/disable-spellcheck";
 import { api } from "@armin/backend/api";
-import sofiaLatin from "@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2?url";
-import condensedLatin from "@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2?url";
 
 const readSidebarOpen = createIsomorphicFn()
   .server(() => getCookie("sidebar_state") !== "false")
@@ -65,7 +64,7 @@ export const Route = createFileRoute("/_app")({
   },
   loader: ({ context }) =>
     context.landing ? LandingPage.preload?.() : prefetchShell(context.queryClient),
-  head: ({ match }) => (match.context.landing ? { meta: LANDING_META, links: LANDING_LINKS } : {}),
+  head: ({ match }) => (match.context.landing ? { meta: LANDING_META } : {}),
   component: AppRoute,
 });
 
@@ -77,14 +76,6 @@ const LANDING_META = [
       "Armin is a spaced-repetition flashcard app where cards declare their prerequisites. A card stays locked until its foundations are learned, and FSRS schedules every review.",
   },
 ];
-
-const LANDING_LINKS = [sofiaLatin, condensedLatin].map((href) => ({
-  rel: "preload",
-  href,
-  as: "font",
-  type: "font/woff2",
-  crossOrigin: "anonymous" as const,
-}));
 
 function AppRoute() {
   const { landing } = Route.useRouteContext();
@@ -128,22 +119,26 @@ function AppLayout() {
       });
   }, [data]);
 
-  if (signingOut) return <FullPageMessage title="Signing out" />;
+  if (signingOut) return <SiteMessage title="Signing out." />;
   if (!hydrated || viewer.isLoading) return <Shell loading="Loading your library" />;
   if (viewer.isError || data === null) {
     return (
-      <FullPageMessage
-        title="You're signed out"
+      <SiteMessage
+        title="You're signed out."
         body="Your session ended. Sign in again to continue."
-        action={<Button onClick={() => window.location.assign("/sign-in")}>Sign in</Button>}
+        action={
+          <Button className="site-button" onClick={() => window.location.assign("/sign-in")}>
+            Sign in
+          </Button>
+        }
       />
     );
   }
   if (!data) return <Shell loading="Loading your library" />;
   if (!data.emailVerified) {
     return (
-      <FullPageMessage
-        title="Verify your email"
+      <SiteMessage
+        title="Verify your email."
         body={`Open the link we sent to ${data.email} to start saving study data.`}
         action={<SignOutButton />}
       />
@@ -151,8 +146,8 @@ function AppLayout() {
   }
   if (data.library?.status === "deleting") {
     return (
-      <FullPageMessage
-        title="This account is being deleted"
+      <SiteMessage
+        title="This account is being deleted."
         body="Study data can't be changed while deletion finishes."
         action={<SignOutButton />}
       />
@@ -160,16 +155,16 @@ function AppLayout() {
   }
   if (data.library?.status === "resetting") {
     return (
-      <FullPageMessage
-        title="Restoring sample data"
+      <SiteMessage
+        title="Restoring sample data."
         body="This shared test library resets periodically. It will reopen automatically when the reset finishes."
       />
     );
   }
   if (!data.library) {
     return provisionError ? (
-      <FullPageMessage
-        title="Couldn't set up your library"
+      <SiteMessage
+        title="Couldn't set up your library."
         body={provisionError}
         action={<SignOutButton />}
       />
@@ -182,31 +177,9 @@ function AppLayout() {
 
 function SignOutButton() {
   return (
-    <Button variant="outline" onClick={signOutToSignIn}>
+    <Button className="site-button site-button-quiet" onClick={signOutToSignIn}>
       Sign out
     </Button>
-  );
-}
-
-function FullPageMessage({
-  title,
-  body,
-  action,
-}: {
-  title: string;
-  body?: string;
-  action?: React.ReactNode;
-}) {
-  return (
-    <div className="notebook-bg flex min-h-dvh items-center justify-center px-4">
-      <div className="w-full max-w-sm border border-border bg-surface px-6 py-10 text-center">
-        <h1 className="text-lg font-semibold" aria-live="polite">
-          {title}
-        </h1>
-        {body && <p className="mt-2 text-sm text-muted">{body}</p>}
-        {action && <div className="mt-6 flex justify-center">{action}</div>}
-      </div>
-    </div>
   );
 }
 

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { PLAN_LIMITS, PLAN_PRICES } from "@armin/core/plans";
 import { formatStorage } from "@/lib/storage-size";
-import { Band } from "./band";
+import { Band } from "@/components/site/band";
 import { StartLinks } from "./hero";
 
 const { free, pro } = PLAN_LIMITS;
@@ -43,12 +43,12 @@ export function PlansBand() {
         </>
       }
       guide={
-        <Link to="/pricing" className="lp-link">
+        <Link to="/pricing" className="site-link">
           Pricing
         </Link>
       }
     >
-      <table className="lp-table lp-plans">
+      <table className="site-table site-plans">
         <thead>
           <tr>
             <th scope="col">What you get</th>

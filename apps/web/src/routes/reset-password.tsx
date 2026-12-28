@@ -3,9 +3,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
 import { AuthLayout, authErrorMessage, Field, FormError } from "@/components/auth/auth-layout";
+import { SiteMessage } from "@/components/site/site-page";
 import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/reset-password")({
+  staticData: { site: true },
   validateSearch: (search: Record<string, unknown>): { token?: string; error?: string } => ({
     token: typeof search.token === "string" ? search.token : undefined,
     error: typeof search.error === "string" ? search.error : undefined,
@@ -23,14 +25,15 @@ function ResetPasswordPage() {
 
   if (!token || linkError) {
     return (
-      <AuthLayout
-        title="This link has expired"
-        subtitle="Reset links work once and expire after an hour. Request a new one."
-      >
-        <Link to="/forgot-password">
-          <Button className="w-full">Request a new link</Button>
-        </Link>
-      </AuthLayout>
+      <SiteMessage
+        title="This link has expired."
+        body="Reset links work once and expire after an hour."
+        action={
+          <Link to="/forgot-password" className="site-button">
+            Request a new link
+          </Link>
+        }
+      />
     );
   }
 
@@ -52,8 +55,8 @@ function ResetPasswordPage() {
   };
 
   return (
-    <AuthLayout title="Choose a new password" subtitle="This signs out your other sessions.">
-      <form className="space-y-4" onSubmit={onSubmit}>
+    <AuthLayout title="Choose a new password." subtitle="This signs out your other sessions.">
+      <form className="site-form" onSubmit={onSubmit}>
         <Field label="New password" htmlFor="password" hint="At least 10 characters.">
           <PasswordInput
             id="password"
@@ -75,7 +78,7 @@ function ResetPasswordPage() {
           />
         </Field>
         <FormError message={error} />
-        <Button type="submit" className="w-full" busy={busy}>
+        <Button type="submit" className="site-button w-full" busy={busy}>
           Save password
         </Button>
       </form>
