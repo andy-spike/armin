@@ -22,7 +22,6 @@ Armin is in beta.
 
 - [`apps/web`](apps/web/README.md): TanStack Start web client.
 - [`apps/mobile`](apps/mobile/README.md): One mobile client.
-- [`apps/docs`](apps/docs/README.md): the user guide, a [Nimbus](https://nimbus-docs.com) site.
 - [`packages/backend`](packages/backend/README.md): Convex backend and Better Auth.
 - [`packages/core`](packages/core): shared study types and rules.
 - [`plugins/armin`](plugins/armin/README.md): the Armin plugin for Claude and ChatGPT.
@@ -56,20 +55,20 @@ Run these from the root, each in its own terminal:
 | `pnpm dev:ios`     | One iOS simulator dev target (macOS only)      |
 | `pnpm dev:web`     | Web client only, port 3000                     |
 | `pnpm dev:backend` | Local Convex backend only                      |
-| `pnpm dev:docs`    | User guide only, port 4321                     |
 
 Mobile needs `pnpm dev` running. See [mobile setup](apps/mobile/README.md).
 
 Run `pnpm check` before finishing (format, lint, and type checks for every
-workspace; `pnpm format` fixes formatting). Also run `pnpm --filter @armin/web build`,
-`pnpm --filter @armin/mobile check`, and `pnpm --filter @armin/mobile build`, and
-for the docs site `pnpm --filter @armin/docs typecheck` and `pnpm --filter @armin/docs build`.
-There are no automated test suites.
+workspace; `pnpm format` fixes formatting). CI also runs `pnpm anki:kit:verify`,
+`pnpm plugin:package`, `pnpm --filter @armin/web build:cloudflare`,
+`pnpm --filter @armin/web build:node`, `pnpm --filter @armin/mobile check`, and
+`pnpm --filter @armin/mobile build`. There are no automated test suites.
 
-Work on a task branch and open a PR against `master`; the `Verify` check must
-pass. Merging doesn't deploy. Agents have skills for
-[worktree setup](.agents/skills/setting-up-worktrees/SKILL.md) and
-[production deploys](.agents/skills/deploying-to-cloudflare/SKILL.md).
+Develop on a local branch, rebase onto `master`, merge locally into `master`,
+and push to `master` (or open a PR when collaborating); the `Verify` CI check
+runs on both pushes to `master` and PRs. Merging or pushing doesn't deploy.
+Agents have skills for [worktree setup](.agents/skills/setting-up-worktrees/SKILL.md)
+and [production deploys](.agents/skills/deploying-to-cloudflare/SKILL.md).
 
 ## Self-hosting
 

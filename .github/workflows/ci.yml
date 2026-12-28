@@ -1,30 +1,31 @@
 name: CI
 
 on:
+  push:
+    branches:
+      - master
   pull_request:
     branches:
       - master
+  workflow_dispatch:
   workflow_call:
 
-# Cancel superseded runs on the same branch/PR. A new push cancels the
-# in-progress run for the same ref so only the latest commit is verified.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 permissions:
   contents: read
 
 jobs:
-  verify:
-    name: Verify
+  check:
+    name: Check
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
-      # Installs Vite+, the Node version in .node-version, and the pnpm version
-      # pinned by package.json's packageManager field, then runs `vp install`.
       - name: Setup Vite+
         uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af # v1.21.2
         with:
@@ -33,22 +34,88 @@ jobs:
           run-install: |
             args: ["--frozen-lockfile"]
 
-      # Formatting, lint, and type checks for every workspace in one pass.
-      - name: Check
+      - name: Format, lint, and typecheck
         run: pnpm check
 
-      # Convex code in packages/backend/convex/_generated is committed; refresh
-      # it locally with `pnpm --filter @armin/backend codegen` after backend changes.
-      - name: Build web app
-        run: pnpm --filter @armin/web build
+      - name: Verify Anki kit reproducibility
+        run: pnpm anki:kit:verify
+
+      - name: Verify plugin package and skills sync
+        run: pnpm plugin:package
+
+  web:
+    name: Web builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af # v1.21.2
+        with:
+          node-version-file: .node-version
+          cache: true
+          run-install: |
+            args: ["--frozen-lockfile"]
+
+      - name: Build Cloudflare Worker bundle
+        run: pnpm --filter @armin/web build:cloudflare
+
+      - name: Build Node self-host bundle
+        run: pnpm --filter @armin/web build:node
+
+  mobile:
+    name: Mobile build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af # v1.21.2
+        with:
+          node-version-file: .node-version
+          cache: true
+          run-install: |
+            args: ["--frozen-lockfile"]
+
+      - name: Read One CLI version
+        id: one-version
+        run: |
+          echo "version=$(node -p "require('./apps/mobile/package.json').dependencies.one")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache One CLI
+        id: one-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/bin/one
+          key: one-cli-${{ runner.os }}-${{ steps.one-version.outputs.version }}
 
       - name: Install One CLI
+        if: steps.one-cache.outputs.cache-hit != 'true'
+        env:
+          ONE_VERSION: ${{ steps.one-version.outputs.version }}
         run: |
-          curl -fsSL https://onestack.dev/install.sh | ONE_VERSION=3.26.4 ONE_NO_MODIFY_PATH=1 sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          curl -fsSL https://onestack.dev/install.sh | ONE_VERSION="$ONE_VERSION" ONE_NO_MODIFY_PATH=1 sh
+
+      - name: Add One CLI to PATH
+        run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Check and build mobile app
         run: pnpm --filter @armin/mobile check && pnpm --filter @armin/mobile build
 
-      - name: Check and build docs site
-        run: pnpm --filter @armin/docs typecheck && pnpm --filter @armin/docs build
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [check, web, mobile]
+    if: always()
+    steps:
+      - name: Confirm all checks passed
+        run: |
+          if [ "${{ needs.check.result }}" != "success" ] || [ "${{ needs.web.result }}" != "success" ] || [ "${{ needs.mobile.result }}" != "success" ]; then
+            echo "check=${{ needs.check.result }}, web=${{ needs.web.result }}, mobile=${{ needs.mobile.result }}"
+            exit 1
+          fi
