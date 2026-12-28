@@ -134,16 +134,15 @@ function flagTags(cards: AnkiCard[]) {
 function formatSteps(minutes: number[] | null) {
   if (minutes === null) return null;
   if (minutes.length === 0) return "";
-  const steps = minutes.filter((step) => Number.isFinite(step) && step > 0);
+  const maxMinutes = 365 * 1440;
+  const steps = minutes
+    .filter((step) => Number.isFinite(step) && step > 0)
+    .slice(0, 10)
+    .map((step) => Math.max(1, Math.min(maxMinutes, Math.round(step))));
   if (steps.length === 0) return null;
-  const amount = (value: number) => String(Math.round(value * 100) / 100);
   return steps
-    .map((step) =>
-      step >= 1440 && step % 1440 === 0
-        ? `${amount(step / 1440)}d`
-        : step >= 60 && step % 60 === 0
-          ? `${amount(step / 60)}h`
-          : `${amount(step)}m`,
+    .map((mins) =>
+      mins % 1440 === 0 ? `${mins / 1440}d` : mins % 60 === 0 ? `${mins / 60}h` : `${mins}m`,
     )
     .join(", ");
 }

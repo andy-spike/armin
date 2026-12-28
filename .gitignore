@@ -96,6 +96,7 @@ docs/plans/
 
 # Production build
 dist/
+.cloudflare/
 
 # Generated Anki converter kit (built by `pnpm anki:kit`)
 apps/web/public/anki-kit/

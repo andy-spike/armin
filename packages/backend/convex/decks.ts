@@ -111,7 +111,7 @@ export const listNames = query({
 
 export const get = query({
   args: { deckId: v.string(), now: v.optional(v.number()) },
-  handler: async (ctx, { deckId }) => {
+  handler: async (ctx, { deckId, now }) => {
     const library = await readableLibrary(ctx);
     if (!library) return null;
     const id = ctx.db.normalizeId("decks", deckId);
@@ -122,7 +122,7 @@ export const get = query({
           .withIndex("by_library_slug", (q) => q.eq("libraryId", library._id).eq("slug", deckId))
           .unique();
     if (!deck || deck.libraryId !== library._id || deck.staging) return null;
-    return deckStats(ctx, library, deck, Date.now());
+    return deckStats(ctx, library, deck, now ?? Date.now());
   },
 });
 

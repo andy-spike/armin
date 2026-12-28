@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useMemo, useState, type ReactNode } from "react";
+import { startTransition, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { style } from "one";
 import { Menu } from "one/ui";
 import { Values, useValue } from "one/values";
@@ -44,6 +44,7 @@ import { EmptyState, LoadingState } from "./States";
 type UndoAction =
   | {
       kind: "rate";
+      reviewUnitId: Id<"reviewUnits">;
       reviewLogId: Id<"reviewLogs">;
       expectedVersion: number;
     }
@@ -223,15 +224,22 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
   const [revealedUnitId, setRevealedUnitId] = useState<string | null>(null);
   const [typedEntry, setTypedEntry] = useState<{ unitId: string; text: string } | null>(null);
   const [hiddenVersions, setHiddenVersions] = useState<Record<string, number>>({});
-  const [undoBusy, setUndoBusy] = useState(false);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [pendingMutations, setPendingMutations] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const [completedCount, setCompletedCount] = useState(0);
-  const [lastUndo, setLastUndo] = useState<UndoAction | null>(null);
+  const [undoStack, setUndoStack] = useState<UndoAction[]>([]);
   const [infoFlashcardId, setInfoFlashcardId] = useState<string | null>(null);
   const [editFlashcardId, setEditFlashcardId] = useState<string | null>(null);
   const [deleteFlashcardId, setDeleteFlashcardId] = useState<Id<"flashcards"> | null>(null);
 
   const [started, setStarted] = useState(false);
+
+  const mutationChainRef = useRef<Promise<void>>(Promise.resolve());
+  const pendingMutationsRef = useRef(0);
+  const actionBusyRef = useRef(false);
+  const undoStackRef = useRef<UndoAction[]>([]);
+  const lastUndo = undoStack.length > 0 ? undoStack[undoStack.length - 1] : null;
 
   const queue = useLatest(
     useQuery(api.review.queue, {
@@ -239,6 +247,16 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
       now: sessionNow,
     }),
   );
+  const nextDueAt = queue?.nextDueAt ?? null;
+
+  useEffect(() => {
+    if (nextDueAt == null) return;
+    const delay = Math.max(1_000, Math.min(nextDueAt - Date.now() + 1_000, 2 ** 31 - 1));
+    const timer = setTimeout(() => {
+      startTransition(() => setSessionNow(Date.now()));
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [nextDueAt, setSessionNow]);
 
   const pendingUnits = useMemo(
     () =>
@@ -267,7 +285,14 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
   const liveReady =
     queue !== undefined &&
     (windowUnits.length === 0 || liveItems !== undefined || visibleItems.length > 0);
-  if (liveReady && !started) setStarted(true);
+
+  useEffect(() => {
+    if (!liveReady || started) return;
+    const timer = setTimeout(() => {
+      startTransition(() => setStarted(true));
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [liveReady, started]);
 
   const cachedSnapshot =
     deckId || started ? null : readCached<CachedReviewSnapshot>(userId, "review_home");
@@ -352,8 +377,40 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
     }
   };
 
+  const pushUndo = (action: UndoAction) => {
+    const next = [...undoStackRef.current, action];
+    undoStackRef.current = next;
+    startTransition(() => setUndoStack(next));
+  };
+
+  const popUndo = () => {
+    const next = undoStackRef.current.slice(0, -1);
+    undoStackRef.current = next;
+    startTransition(() => setUndoStack(next));
+  };
+
+  const unhideUnits = (reviewUnitIds: Id<"reviewUnits">[]) => {
+    setHiddenVersions((prev) => {
+      const next = { ...prev };
+      for (const reviewUnitId of reviewUnitIds) delete next[reviewUnitId];
+      return next;
+    });
+  };
+
+  const enqueueMutation = (task: () => Promise<void>) => {
+    pendingMutationsRef.current += 1;
+    setPendingMutations(pendingMutationsRef.current);
+    const run = mutationChainRef.current.then(task);
+    mutationChainRef.current = run
+      .catch(() => {})
+      .finally(() => {
+        pendingMutationsRef.current -= 1;
+        setPendingMutations(pendingMutationsRef.current);
+      });
+  };
+
   const hideFlashcardLocally = (flashcardId: Id<"flashcards">) => {
-    const matches = visibleItems.filter((entry) => entry.flashcardId === flashcardId);
+    const matches = pendingUnits.filter((entry) => entry.flashcardId === flashcardId);
     setRevealedUnitId(null);
     setTypedEntry(null);
     setHiddenVersions((prev) => {
@@ -370,8 +427,8 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
     setNotice(null);
   };
 
-  const handleRate = async (rating: 1 | 2 | 3 | 4) => {
-    if (!currentItem || !liveReady) return;
+  const handleRate = (rating: 1 | 2 | 3 | 4) => {
+    if (!currentItem || !liveReady || actionBusyRef.current) return;
     const item = currentItem;
     const nextRemaining = remaining - 1;
     hapticRate(rating);
@@ -381,50 +438,45 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
     setHiddenVersions((prev) => ({ ...prev, [item.reviewUnitId]: item.version }));
     setCompletedCount((count) => count + 1);
 
-    try {
-      const result = await rateMutation({
-        reviewUnitId: item.reviewUnitId,
-        rating,
-        expectedVersion: item.version,
-        requestId: newRequestId(),
-      });
-      if (result.status === "ok") {
-        startTransition(() => {
-          setLastUndo({
+    enqueueMutation(async () => {
+      try {
+        const result = await rateMutation({
+          reviewUnitId: item.reviewUnitId,
+          rating,
+          expectedVersion: item.version,
+          requestId: newRequestId(),
+        });
+        if (result.status === "ok") {
+          pushUndo({
             kind: "rate",
+            reviewUnitId: result.reviewUnitId,
             reviewLogId: result.reviewLogId,
             expectedVersion: result.version,
           });
-        });
-        refreshClockIfStale(nextRemaining <= 0);
-      } else {
-        setHiddenVersions((prev) => {
-          const next = { ...prev };
-          delete next[item.reviewUnitId];
-          return next;
-        });
+          refreshClockIfStale(nextRemaining <= 0);
+        } else {
+          unhideUnits([item.reviewUnitId]);
+          setCompletedCount((count) => Math.max(0, count - 1));
+          setNotice(result.message);
+          refreshClockIfStale(true);
+        }
+      } catch (error) {
+        unhideUnits([item.reviewUnitId]);
         setCompletedCount((count) => Math.max(0, count - 1));
-        setNotice(result.message);
-        refreshClockIfStale(true);
+        setNotice(errorMessage(error));
       }
-    } catch (error) {
-      setHiddenVersions((prev) => {
-        const next = { ...prev };
-        delete next[item.reviewUnitId];
-        return next;
-      });
-      setCompletedCount((count) => Math.max(0, count - 1));
-      setNotice(errorMessage(error));
-    }
+    });
   };
 
   const handleBury = async () => {
-    if (!currentItem || !liveReady) return;
+    if (!currentItem || !liveReady || actionBusyRef.current) return;
     const item = currentItem;
-    const buriedItems = visibleItems.filter((entry) => entry.flashcardId === item.flashcardId);
-    const buriedEntries = buriedItems.length > 0 ? buriedItems : [item];
+    const matches = pendingUnits.filter((entry) => entry.flashcardId === item.flashcardId);
+    const buriedEntries = matches.length > 0 ? matches : [item];
     const nextRemaining = remaining - buriedEntries.length;
 
+    actionBusyRef.current = true;
+    setActionBusy(true);
     hapticSelect();
     setNotice("Buried until tomorrow.");
     setRevealedUnitId((current) => (current === item.reviewUnitId ? null : current));
@@ -436,34 +488,28 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
     });
 
     try {
+      await mutationChainRef.current;
       const result = await buryMutation({
         flashcardId: item.flashcardId,
         requestId: newRequestId(),
       });
       if (result.status === "ok") {
-        startTransition(() => {
-          setLastUndo({
-            kind: "bury",
-            flashcardId: result.flashcardId,
-            units: result.units,
-          });
+        pushUndo({
+          kind: "bury",
+          flashcardId: result.flashcardId,
+          units: result.units,
         });
         refreshClockIfStale(nextRemaining <= 0);
       } else {
-        setHiddenVersions((prev) => {
-          const next = { ...prev };
-          for (const entry of buriedEntries) delete next[entry.reviewUnitId];
-          return next;
-        });
+        unhideUnits(buriedEntries.map((entry) => entry.reviewUnitId));
         setNotice(result.message);
       }
     } catch (error) {
-      setHiddenVersions((prev) => {
-        const next = { ...prev };
-        for (const entry of buriedEntries) delete next[entry.reviewUnitId];
-        return next;
-      });
+      unhideUnits(buriedEntries.map((entry) => entry.reviewUnitId));
       setNotice(errorMessage(error));
+    } finally {
+      actionBusyRef.current = false;
+      setActionBusy(false);
     }
   };
 
@@ -488,48 +534,60 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
   };
 
   const handleArchiveCurrent = async () => {
-    if (!currentItem || !liveReady) return;
+    if (!currentItem || !liveReady || actionBusyRef.current) return;
     const id = currentItem.flashcardId;
+    const matches = pendingUnits.filter((entry) => entry.flashcardId === id);
+    const hiddenIds =
+      matches.length > 0 ? matches.map((entry) => entry.reviewUnitId) : [currentItem.reviewUnitId];
     hapticSelect();
     hideFlashcardLocally(id);
     setNotice("Card archived.");
     try {
       await archiveMutation({ flashcardId: id, archived: true });
     } catch (error) {
-      setHiddenVersions({});
+      unhideUnits(hiddenIds);
       setNotice(errorMessage(error));
     }
   };
 
   const handleUndo = async () => {
-    if (!lastUndo || undoBusy || !liveReady) return;
-    setUndoBusy(true);
+    if (
+      actionBusyRef.current ||
+      !liveReady ||
+      (undoStackRef.current.length === 0 && pendingMutationsRef.current === 0)
+    )
+      return;
+    actionBusyRef.current = true;
+    setActionBusy(true);
     setNotice(null);
     hapticSelect();
     try {
-      if (lastUndo.kind === "rate") {
+      await mutationChainRef.current;
+      const entry = undoStackRef.current[undoStackRef.current.length - 1];
+      if (!entry) return;
+      if (entry.kind === "rate") {
         const result = await undoMutation({
-          reviewLogId: lastUndo.reviewLogId,
-          expectedVersion: lastUndo.expectedVersion,
+          reviewLogId: entry.reviewLogId,
+          expectedVersion: entry.expectedVersion,
           requestId: newRequestId(),
         });
         if (result.status === "ok") {
-          setHiddenVersions({});
+          unhideUnits([entry.reviewUnitId]);
           setCompletedCount((count) => Math.max(0, count - 1));
-          setLastUndo(null);
+          popUndo();
           refreshClockIfStale(true);
         } else {
           setNotice(result.message);
         }
       } else {
         const result = await unburyMutation({
-          flashcardId: lastUndo.flashcardId,
-          units: lastUndo.units,
+          flashcardId: entry.flashcardId,
+          units: entry.units,
           requestId: newRequestId(),
         });
         if (result.status === "ok") {
-          setHiddenVersions({});
-          setLastUndo(null);
+          unhideUnits(entry.units.map((unit) => unit.reviewUnitId));
+          popUndo();
           refreshClockIfStale(true);
         } else {
           setNotice(result.message);
@@ -537,8 +595,10 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
       }
     } catch (error) {
       setNotice(errorMessage(error));
+    } finally {
+      actionBusyRef.current = false;
+      setActionBusy(false);
     }
-    setUndoBusy(false);
   };
 
   const isLoading = !liveReady && !cachedSnapshot;
@@ -553,12 +613,13 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
     matchesTypeAnswer(typedAnswer, currentItem.content as TypeAnswerContent);
   const suggestedRating = isTypeAnswer ? (isCorrect ? 3 : 1) : null;
 
-  const undoButton = lastUndo ? (
-    <Button variant="ghost" disabled={undoBusy || !liveReady} onClick={() => void handleUndo()}>
-      <UndoIcon size={16} aria-hidden="true" />
-      Undo
-    </Button>
-  ) : null;
+  const undoButton =
+    lastUndo || pendingMutations > 0 ? (
+      <Button variant="ghost" disabled={actionBusy || !liveReady} onClick={() => void handleUndo()}>
+        <UndoIcon size={16} aria-hidden="true" />
+        Undo
+      </Button>
+    ) : null;
 
   const noticeText = notice ? (
     <p role="status" {...uiStyles.mutedText} style={{ fontSize: 14, textAlign: "center" }}>
@@ -567,7 +628,10 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
   ) : null;
 
   return (
-    <main {...style(uiStyles.screen, reviewScreen)}>
+    <main
+      aria-busy={actionBusy || pendingMutations > 0 || undefined}
+      {...style(uiStyles.screen, reviewScreen)}
+    >
       <div {...session}>
         {deckId ? <BackButton label="Back" fallback={`/deck/${deckId}`} /> : null}
         <header {...uiStyles.pageHeader}>
@@ -726,7 +790,7 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
                 <Button
                   variant="ghost"
                   align="end"
-                  disabled={!liveReady}
+                  disabled={!liveReady || actionBusy}
                   onClick={() => void handleBury()}
                 >
                   Bury
@@ -741,8 +805,8 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
                       type="button"
                       {...style(ratingButton, rating === suggestedRating && suggested)}
                       style={{ backgroundColor: color }}
-                      disabled={!liveReady}
-                      onClick={() => void handleRate(rating)}
+                      disabled={!liveReady || actionBusy}
+                      onClick={() => handleRate(rating)}
                     >
                       <span style={{ fontSize: 15, fontWeight: 600, lineHeight: "20px" }}>
                         {label}

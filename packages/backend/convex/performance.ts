@@ -7,6 +7,7 @@ import {
   syncUnitSummary,
   statsGeneration,
 } from "./model/performance";
+import { sortKey } from "./model/summaries";
 
 export const rebuild = internalMutation({
   args: {
@@ -107,6 +108,33 @@ export const pruneGenerations = internalMutation({
         ...args,
         phase: "dailyActivity",
         cursor: null,
+      });
+    return null;
+  },
+});
+
+export const syncDeckKey = internalMutation({
+  args: {
+    deckId: v.id("decks"),
+    deckKey: v.string(),
+    cursor: v.union(v.string(), v.null()),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const deck = await ctx.db.get(args.deckId);
+    if (!deck || sortKey(deck.name) !== args.deckKey) return null;
+    const page = await ctx.db
+      .query("flashcardSummaries")
+      .withIndex("by_deck_created", (q) => q.eq("deckId", args.deckId))
+      .paginate({ cursor: args.cursor, numItems: 200 });
+    for (const row of page.page) {
+      if (row.deckKey !== args.deckKey) await ctx.db.patch(row._id, { deckKey: args.deckKey });
+    }
+    if (!page.isDone)
+      await ctx.scheduler.runAfter(0, internal.performance.syncDeckKey, {
+        deckId: args.deckId,
+        deckKey: args.deckKey,
+        cursor: page.continueCursor,
       });
     return null;
   },

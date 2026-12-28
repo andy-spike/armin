@@ -20,15 +20,15 @@
   "dependencies": {
     "@armin/backend": "workspace:*",
     "@armin/core": "workspace:*",
-    "@convex-dev/better-auth": "0.12.7",
-    "better-auth": "1.6.34",
+    "@convex-dev/better-auth": "0.13.1",
+    "better-auth": "1.7.32",
     "convex": "1.52.0",
-    "katex": "^0.19.1",
+    "katex": "^0.19.2",
     "one": "3.26.4",
     "react": "19.3.1"
   },
   "devDependencies": {
     "@types/katex": "^0.16.8",
-    "typescript": "~6.0.3"
+    "typescript": "~7.1.2"
   }
 }

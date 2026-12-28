@@ -115,7 +115,7 @@ export async function introducedToday(ctx: QueryCtx, library: Doc<"libraries">, 
       }
     }
   }
-  return { units, flashcards, since };
+  return { units, flashcards, since, decks };
 }
 
 export function isBuried(unit: { buriedUntil?: number }, now: number) {
@@ -127,13 +127,18 @@ export async function reviewsDoneToday(
   library: Doc<"libraries">,
   since: number,
   limit: number,
+  activeDecks: Set<Id<"decks">>,
 ) {
-  return (
-    await ctx.db
-      .query("reviewLogs")
-      .withIndex("by_library_review", (q) => q.eq("libraryId", library._id).gte("review", since))
-      .take(limit + 1)
-  ).length;
+  let count = 0;
+  let scanned = 0;
+  for await (const log of ctx.db
+    .query("reviewLogs")
+    .withIndex("by_library_review", (q) => q.eq("libraryId", library._id).gte("review", since))) {
+    scanned++;
+    if (activeDecks.has(log.deckId)) count++;
+    if (count > limit || scanned >= limit + 500) break;
+  }
+  return count;
 }
 
 export function isWithheldConcept(
@@ -234,16 +239,21 @@ export async function dueReviewUnits(
     }
   } else {
     for (const id of decks) {
-      units.push(
-        ...(await ctx.db
-          .query("reviewUnits")
-          .withIndex("by_deck_eligible_due", (q) =>
-            q.eq("deckId", id).eq("locked", false).eq("archived", false).lte("due", now),
-          )
-          .take(limit + SCAN_SLACK)),
-      );
+      let scanned = 0;
+      let collected = 0;
+      for await (const unit of ctx.db
+        .query("reviewUnits")
+        .withIndex("by_deck_eligible_due", (q) =>
+          q.eq("deckId", id).eq("locked", false).eq("archived", false).lte("due", now),
+        )) {
+        scanned++;
+        if (scanned > limit + SCAN_SLACK * 2) break;
+        if (unit.state === State.New || !isStudyable(unit, library, now)) continue;
+        units.push(unit);
+        collected++;
+        if (collected >= limit) break;
+      }
     }
-    units = units.filter((unit) => unit.state !== State.New);
   }
   return units
     .filter((unit) => decks.has(unit.deckId) && isStudyable(unit, library, now))
@@ -384,7 +394,7 @@ async function dailyBudgets(
   const reviewLimit = global.reviewsPerDay;
   let reviewBudget = Infinity;
   if (reviewLimit != null) {
-    const done = await reviewsDoneToday(ctx, library, today.since, reviewLimit);
+    const done = await reviewsDoneToday(ctx, library, today.since, reviewLimit, today.decks);
     reviewBudget = Math.max(0, reviewLimit - done);
   }
   const newAllowance = Math.max(0, global.newReviewUnitsPerDay - today.units.size);
@@ -456,7 +466,7 @@ async function sessionFrontier(
     if (await keepSiblings(unit)) continuing.push(unit);
   }
   const frontierBudget = totalLeft - continuing.length;
-  const newSlots = Math.min(newAllowance, frontierBudget);
+  const newSlots = Math.min(Math.max(0, newAllowance - continuing.length), frontierBudget);
   const candidates = await frontierCandidates(
     ctx,
     library,
@@ -521,7 +531,19 @@ export async function dueCounts(ctx: QueryCtx, library: Doc<"libraries">, now: n
   const perDeck: Record<string, number> = {};
   for (const deckId of decks) {
     const keep = (await settings.forDeck(deckId)).keepSiblingReviewUnitsTogether;
-    const reviews = Math.min(reviewBudget, reviewsByDeck.get(deckId) ?? 0);
+    const reviews =
+      decks.size > 1 && session.reviews.length >= Math.min(reviewBudget, MAX_SESSION_REVIEWS)
+        ? (
+            await dueReviewUnits(
+              ctx,
+              library,
+              deckId,
+              new Set([deckId]),
+              now,
+              Math.min(reviewBudget, MAX_SESSION_REVIEWS),
+            )
+          ).length
+        : Math.min(reviewBudget, reviewsByDeck.get(deckId) ?? 0);
     const totalLeft = reviewBudget - reviews;
     const started = keep ? session.started.filter((unit) => unit.deckId === deckId).length : 0;
     const continued = Math.min(totalLeft, started);
@@ -541,7 +563,9 @@ export async function dueCounts(ctx: QueryCtx, library: Doc<"libraries">, now: n
           ).length - started
         : counted - (buriedByDeck.get(deckId) ?? 0) - started;
     perDeck[deckId] =
-      reviews + continued + Math.max(0, Math.min(newAllowance, frontierBudget, available));
+      reviews +
+      continued +
+      Math.max(0, Math.min(Math.max(0, newAllowance - continued), frontierBudget, available));
   }
   return {
     perDeck,

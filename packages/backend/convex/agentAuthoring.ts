@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { generateReviewUnits } from "@armin/core/flashcard-types";
-import { Rating } from "ts-fsrs";
+import { Rating } from "@armin/core/scheduler";
 import { STATS_RECENT_DAYS } from "@armin/core/stats";
 import { formatInterval } from "@armin/core/study";
 import { internalQuery, type MutationCtx, type QueryCtx } from "./_generated/server";

@@ -26,11 +26,14 @@ export const createOwner = internalAction({
     if ((await context.internalAdapter.countTotalUsers()) > 0) {
       throw new Error("This instance already has its owner account.");
     }
-    const user = await context.internalAdapter.createUser({
-      email,
-      name: args.name.trim() || email.split("@")[0],
-      emailVerified: true,
-    });
+    const user = await context.internalAdapter.createUser(
+      {
+        email,
+        name: args.name.trim() || email.split("@")[0],
+        emailVerified: true,
+      },
+      { method: "admin" },
+    );
     await context.internalAdapter.linkAccount({
       userId: user.id,
       providerId: "credential",

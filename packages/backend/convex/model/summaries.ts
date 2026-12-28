@@ -109,8 +109,16 @@ triggers.register("decks", async (ctx, change) => {
   const summaries = await ctx.innerDb
     .query("flashcardSummaries")
     .withIndex("by_deck_created", (q) => q.eq("deckId", change.id))
-    .collect();
-  for (const summary of summaries) await ctx.innerDb.patch(summary._id, { deckKey });
+    .take(200);
+  for (const summary of summaries) {
+    if (summary.deckKey !== deckKey) await ctx.innerDb.patch(summary._id, { deckKey });
+  }
+  if (summaries.length === 200)
+    await ctx.scheduler.runAfter(0, internal.performance.syncDeckKey, {
+      deckId: change.id,
+      deckKey,
+      cursor: null,
+    });
 });
 
 triggers.register("media", async (ctx, change) => {

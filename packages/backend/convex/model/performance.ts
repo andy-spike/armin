@@ -99,7 +99,7 @@ export async function adjustActivity(
     retained: (row?.retained ?? 0) + sign * delta.retained,
   };
   if (row) {
-    if (next.count === 0) await ctx.db.delete(row._id);
+    if (next.count <= 0) await ctx.db.delete(row._id);
     else await ctx.db.patch(row._id, next);
   } else if (next.count > 0) {
     await ctx.db.insert("dailyActivity", { libraryId, scope, generation, day, ...next });
@@ -149,7 +149,7 @@ export async function recordActivity(
     retained: (row?.retained ?? 0) + sign * delta.retained,
   };
   if (row) {
-    if (next.count === 0) await ctx.db.delete(row._id);
+    if (next.count <= 0) await ctx.db.delete(row._id);
     else await ctx.db.patch(row._id, next);
   } else if (sign === 1) {
     await ctx.db.insert("cardActivity", {
@@ -200,15 +200,18 @@ export async function transferActivity(
   const oldDeck = await ctx.db.get(before.deckId);
   const newDeck = after ? await ctx.db.get(after.deckId) : null;
   for (const row of rows) {
-    if (oldDeck && !oldDeck.staging) {
+    const fromActive = oldDeck !== null && !oldDeck.staging;
+    const toActive = after !== null && newDeck !== null && !newDeck.staging;
+    if (fromActive) {
       await adjustActivity(ctx, before.libraryId, before.deckId, generation, row.day, row, -1);
-      await adjustActivity(ctx, before.libraryId, "", generation, row.day, row, -1);
     }
     if (after && newDeck && !newDeck.staging) {
       await adjustActivity(ctx, before.libraryId, after.deckId, generation, row.day, row, 1);
-      await adjustActivity(ctx, before.libraryId, "", generation, row.day, row, 1);
       await ctx.db.patch(row._id, { deckId: after.deckId });
     } else await ctx.db.delete(row._id);
+    if (fromActive !== toActive) {
+      await adjustActivity(ctx, before.libraryId, "", generation, row.day, row, toActive ? 1 : -1);
+    }
   }
 }
 

@@ -20,8 +20,8 @@ patchedDependencies:
   "@convex-dev/mcp@0.1.0": patches/@convex-dev__mcp@0.1.0.patch
   "@tanstack/start-server-core": patches/@tanstack__start-server-core.patch
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
-  vite-plus: 1.11.1
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vite-plus: 1.12.0
 overrides:
   vite@*: "catalog:"
   prosemirror-view@<1.42.3: ^1.42.9

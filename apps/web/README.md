@@ -23,8 +23,8 @@ The main checkout uses port 3000. Agent worktrees get an allocated port and `.lo
 ## Build and deploy
 
 ```bash
-pnpm --filter @armin/web build   # bundles in apps/web/dist/
-pnpm --filter @armin/web start   # serves dist/ on port 3000
+pnpm --filter @armin/web build   # builds the Worker bundle in .cloudflare/output/
+pnpm --filter @armin/web start   # previews it on port 3000
 ```
 
 Production deploys to Cloudflare Workers; see the `deploying-to-cloudflare` skill.

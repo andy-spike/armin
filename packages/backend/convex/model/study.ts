@@ -26,7 +26,7 @@ import {
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { fail } from "./errors";
-import { MAX_REVIEW_UNITS_PER_FLASHCARD } from "./limits";
+import { MAX_PREREQS_PER_DECK, MAX_REVIEW_UNITS_PER_FLASHCARD } from "./limits";
 import { libraryLimits, limitOwnerName, reviewUnitTotal } from "./usage";
 
 export function schedulingFrom(row: Doc<"settings">): SchedulingSettings {
@@ -303,25 +303,27 @@ async function computeLocked(
   ctx: QueryCtx,
   flashcard: Doc<"flashcards">,
   settings: SettingsCache,
-): Promise<boolean> {
-  if (hasPrerequisiteAccess(flashcard)) return false;
+): Promise<{ locked: boolean; grantAccess: boolean }> {
+  if (hasPrerequisiteAccess(flashcard)) return { locked: false, grantAccess: true };
   const edges = await ctx.db
     .query("prereqs")
     .withIndex("by_dependent", (q) => q.eq("dependentId", flashcard._id))
     .collect();
-  if (edges.length === 0) return false;
+  if (edges.length === 0) return { locked: false, grantAccess: false };
   const floor = (await settings.forDeck(flashcard.deckId)).prereqStabilityFloor;
+  let activePrereqs = 0;
   for (const edge of edges) {
     const prereq = await ctx.db.get(edge.prereqId);
     if (!prereq || prereq.archived) continue;
+    activePrereqs++;
     const units = await ctx.db
       .query("reviewUnits")
       .withIndex("by_flashcard", (q) => q.eq("flashcardId", prereq._id))
       .collect();
     const secured = units.length > 0 && units.every((unit) => isPrereqSecured(unit, floor));
-    if (!secured) return true;
+    if (!secured) return { locked: true, grantAccess: false };
   }
-  return false;
+  return { locked: false, grantAccess: activePrereqs > 0 };
 }
 
 function waitsPending(locked: boolean, unit: Parameters<typeof isAwaitingVariant>[0]) {
@@ -342,14 +344,16 @@ async function applyLockState(
   ctx: MutationCtx,
   flashcard: Doc<"flashcards">,
   locked: boolean,
+  grantAccess: boolean,
   now: number,
   loadedUnits?: Doc<"reviewUnits">[],
 ) {
   const unlocked = flashcard.locked && !locked;
-  if (flashcard.locked !== locked || flashcard.prerequisiteAccessGranted !== !locked) {
+  const nextAccess = hasPrerequisiteAccess(flashcard) || (!locked && grantAccess);
+  if (flashcard.locked !== locked || flashcard.prerequisiteAccessGranted !== nextAccess) {
     await ctx.db.patch(flashcard._id, {
       locked,
-      prerequisiteAccessGranted: !locked,
+      prerequisiteAccessGranted: nextAccess,
     });
   }
   const units =
@@ -382,8 +386,8 @@ export async function refreshLockState(
   for (const id of new Set(flashcardIds)) {
     const flashcard = await ctx.db.get(id);
     if (!flashcard) continue;
-    const locked = await computeLocked(ctx, flashcard, settings);
-    if (await applyLockState(ctx, flashcard, locked, now)) unlocked.push(id);
+    const { locked, grantAccess } = await computeLocked(ctx, flashcard, settings);
+    if (await applyLockState(ctx, flashcard, locked, grantAccess, now)) unlocked.push(id);
   }
   return unlocked;
 }
@@ -414,48 +418,68 @@ export async function refreshAllLocks(
   settings: SettingsCache,
   now: number,
 ) {
-  const [edges, flashcards, units] = await Promise.all([
-    ctx.db
-      .query("prereqs")
-      .withIndex("by_deck", (q) => q.eq("deckId", scope.deckId))
-      .collect(),
-    ctx.db
-      .query("flashcards")
-      .withIndex("by_deck", (q) => q.eq("deckId", scope.deckId))
-      .collect(),
-    ctx.db
-      .query("reviewUnits")
-      .withIndex("by_deck", (q) => q.eq("deckId", scope.deckId))
-      .collect(),
-  ]);
-  const cards = new Map(flashcards.map((card) => [card._id, card]));
-  const unitsOf = new Map<Id<"flashcards">, Doc<"reviewUnits">[]>();
-  for (const unit of units) {
-    const list = unitsOf.get(unit.flashcardId);
-    if (list) list.push(unit);
-    else unitsOf.set(unit.flashcardId, [unit]);
-  }
+  const edges = await ctx.db
+    .query("prereqs")
+    .withIndex("by_deck", (q) => q.eq("deckId", scope.deckId))
+    .take(MAX_PREREQS_PER_DECK);
+  if (edges.length === 0) return;
+  const idSet = new Set<Id<"flashcards">>();
   const prereqsOf = new Map<Id<"flashcards">, Id<"flashcards">[]>();
   for (const edge of edges) {
+    idSet.add(edge.prereqId);
+    idSet.add(edge.dependentId);
     const list = prereqsOf.get(edge.dependentId);
     if (list) list.push(edge.prereqId);
     else prereqsOf.set(edge.dependentId, [edge.prereqId]);
   }
+  const ids = [...idSet];
+  const cards = new Map<Id<"flashcards">, Doc<"flashcards">>();
+  const unitsOf = new Map<Id<"flashcards">, Doc<"reviewUnits">[]>();
+  const CHUNK_SIZE = 100;
+  for (let i = 0; i < ids.length; i += CHUNK_SIZE) {
+    const chunk = ids.slice(i, i + CHUNK_SIZE);
+    const loaded = await Promise.all(
+      chunk.map(async (id) => {
+        const [card, units] = await Promise.all([
+          ctx.db.get(id),
+          ctx.db
+            .query("reviewUnits")
+            .withIndex("by_flashcard", (q) => q.eq("flashcardId", id))
+            .collect(),
+        ]);
+        return { id, card, units };
+      }),
+    );
+    for (const { id, card, units } of loaded) {
+      if (card) cards.set(id, card);
+      unitsOf.set(id, units);
+    }
+  }
+  const floor = (await settings.forDeck(scope.deckId)).prereqStabilityFloor;
   for (const [dependentId, prereqIds] of prereqsOf) {
     const dependent = cards.get(dependentId);
     if (!dependent) continue;
-    const floor = (await settings.forDeck(dependent.deckId)).prereqStabilityFloor;
-    const locked =
-      !hasPrerequisiteAccess(dependent) &&
-      prereqIds.some((prereqId) => {
+    let locked = false;
+    let grantAccess = false;
+    if (hasPrerequisiteAccess(dependent)) {
+      grantAccess = true;
+    } else {
+      let activePrereqs = 0;
+      for (const prereqId of prereqIds) {
         const prereq = cards.get(prereqId);
-        if (!prereq || prereq.archived) return false;
+        if (!prereq || prereq.archived) continue;
+        activePrereqs++;
         const prereqUnits = unitsOf.get(prereqId) ?? [];
-        return !(
+        if (!(
           prereqUnits.length > 0 && prereqUnits.every((unit) => isPrereqSecured(unit, floor))
-        );
-      });
-    await applyLockState(ctx, dependent, locked, now, unitsOf.get(dependentId) ?? []);
+        )) {
+          locked = true;
+          break;
+        }
+      }
+      if (!locked) grantAccess = activePrereqs > 0;
+    }
+    await applyLockState(ctx, dependent, locked, grantAccess, now, unitsOf.get(dependentId) ?? []);
   }
 }
 

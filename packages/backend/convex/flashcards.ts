@@ -290,15 +290,22 @@ export const listDeckTags = query({
     if (!library) return null;
     const deck = await readableDeck(ctx, library, deckId);
     if (!deck) return null;
-    const flashcards = await ctx.db
-      .query("flashcards")
-      .withIndex("by_deck", (q) => q.eq("deckId", deck._id))
-      .collect();
-    const names = new Map<string, string>();
-    for (const flashcard of flashcards) {
-      for (const tag of flashcard.tags) names.set(tag.toLocaleLowerCase(), tag);
+    const [summaries, tags] = await Promise.all([
+      ctx.db
+        .query("flashcardSummaries")
+        .withIndex("by_deck_created", (q) => q.eq("deckId", deck._id))
+        .collect(),
+      ctx.db
+        .query("tags")
+        .withIndex("by_library_key", (q) => q.eq("libraryId", library._id))
+        .collect(),
+    ]);
+    const canonical = new Map(tags.map((tag) => [tag.key, tag.name]));
+    const keys = new Set<string>();
+    for (const summary of summaries) {
+      for (const key of summary.tagKeys) keys.add(key);
     }
-    return [...names.values()].sort((a, b) => a.localeCompare(b));
+    return [...keys].map((key) => canonical.get(key) ?? key).sort((a, b) => a.localeCompare(b));
   },
 });
 

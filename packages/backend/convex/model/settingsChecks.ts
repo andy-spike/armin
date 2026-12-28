@@ -1,4 +1,4 @@
-import { checkParameters } from "ts-fsrs";
+import { checkFsrsWeights } from "@armin/core/scheduler";
 import {
   MAX_INTERVAL_MAX,
   MAX_INTERVAL_MIN,
@@ -15,8 +15,19 @@ export function checkSteps(value: string | null | undefined) {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  if (steps.some((step) => !/^\d+(?:\.\d+)?[mhd]$/.test(step))) {
-    fail("INVALID", "Steps use units like 10m, 1h, or 1d separated by commas.");
+  if (steps.length > 10) {
+    fail("INVALID", "Use at most 10 learning steps.");
+  }
+  for (const step of steps) {
+    if (!/^[1-9]\d*[mhd]$/.test(step)) {
+      fail("INVALID", "Steps use whole-number units like 10m, 1h, or 1d separated by commas.");
+    }
+    const amount = Number(step.slice(0, -1));
+    const unit = step.slice(-1);
+    const minutes = amount * (unit === "m" ? 1 : unit === "h" ? 60 : 1440);
+    if (minutes < 1 || minutes > 365 * 1440) {
+      fail("INVALID", "Steps must be between 1 minute and 365 days.");
+    }
   }
 }
 
@@ -24,8 +35,7 @@ export function checkWeights(value: string | null | undefined) {
   if (value == null) return;
   try {
     const parsed = JSON.parse(value) as unknown;
-    if (!Array.isArray(parsed) || parsed.some((n) => typeof n !== "number")) throw 0;
-    checkParameters(parsed);
+    if (!Array.isArray(parsed) || !checkFsrsWeights(parsed)) throw 0;
   } catch {
     fail("INVALID", "FSRS weights must be a JSON array of 17, 19, or 21 finite numbers.");
   }

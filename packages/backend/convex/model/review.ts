@@ -1,11 +1,4 @@
-import type { Grade } from "ts-fsrs";
-import {
-  fsrsFieldsFromMs,
-  fsrsFieldsToMs,
-  fromFsrsCard,
-  isPrereqSecured,
-  toFsrsCard,
-} from "@armin/core/scheduler";
+import { fsrsFieldsToMs, isPrereqSecured, scheduleNext, type Grade } from "@armin/core/scheduler";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { owned } from "./access";
@@ -51,13 +44,16 @@ export async function rateReviewUnit(
   const settings = new SettingsCache(ctx, library._id);
   const deckSettings = await settings.forDeck(unit.deckId);
   const scheduler = schedulerFor(deckSettings);
-  const { card: next, log } = scheduler.next(
-    toFsrsCard(fsrsFieldsFromMs(unit)),
-    new Date(now),
+  const { card: next, log } = scheduleNext(
+    scheduler,
+    deckSettings,
+    unit,
+    now,
     args.rating,
+    unit._id,
   );
   const version = unit.version + 1;
-  const fields = fsrsFieldsToMs(fromFsrsCard(next));
+  const fields = fsrsFieldsToMs(next);
   const concept = await advanceVariant(ctx, unit, now);
   await ctx.db.patch(unit._id, {
     ...fields,
@@ -80,10 +76,10 @@ export async function rateReviewUnit(
     due: log.due.getTime(),
     stability: log.stability,
     difficulty: log.difficulty,
-    elapsedDays: log.elapsed_days,
-    lastElapsedDays: log.last_elapsed_days,
-    scheduledDays: log.scheduled_days,
-    learningSteps: log.learning_steps,
+    elapsedDays: log.elapsedDays,
+    lastElapsedDays: log.lastElapsedDays,
+    scheduledDays: log.scheduledDays,
+    learningSteps: log.learningSteps,
     review: log.review.getTime(),
     before: fsrsSnapshot(unit),
     ...(concept?.beforeVariant ? { beforeVariant: concept.beforeVariant } : {}),

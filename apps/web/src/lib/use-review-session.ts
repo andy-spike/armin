@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMutation, useMutationState } from "@tanstack/react-query";
+import { ConvexError } from "convex/values";
 import {
   initialReviewSession,
   missingFromQueue,
@@ -11,6 +12,7 @@ import {
   type SessionRateResult,
   type SessionUndoResult,
 } from "@armin/core/review-session";
+import { errorMessage, StaleError } from "@/lib/armin-client";
 import type { Grade, UiReviewUnit } from "@/types/view-models";
 
 type Submission = {
@@ -18,6 +20,7 @@ type Submission = {
   card: SessionCard<UiReviewUnit>;
   rating: Grade;
   requestId: string;
+  sessionEpoch: number;
 };
 
 type BuryOutcome = { status: "ok"; units: BuriedUnit[] } | { status: "stale"; message: string };
@@ -55,13 +58,27 @@ export function useReviewSession({
 }) {
   const [state, setState] = useState(initialReviewSession<UiReviewUnit>);
   const stateRef = useRef(state);
+  const [sessionEpoch, setSessionEpoch] = useState(0);
+  const sessionEpochRef = useRef(sessionEpoch);
   const dispatch = useCallback((event: ReviewSessionEvent<UiReviewUnit>) => {
     stateRef.current = reduceReviewSession(stateRef.current, event);
     setState(stateRef.current);
   }, []);
 
-  const unsavedRef = useRef(new Set<string>());
+  const unsavedRef = useRef(new Map<string, number>());
   const [saving, setSaving] = useState(0);
+  const [anyUnsaved, setAnyUnsaved] = useState(false);
+  const currentUnsavedCount = () => {
+    let count = 0;
+    for (const epoch of unsavedRef.current.values()) {
+      if (epoch === sessionEpochRef.current) count += 1;
+    }
+    return count;
+  };
+  const syncUnsaved = () => {
+    setSaving(currentUnsavedCount());
+    setAnyUnsaved(unsavedRef.current.size > 0);
+  };
   const drainWaitersRef = useRef<(() => void)[]>([]);
   const operationRef = useRef<Operation>("idle");
   const [operation, setOperation] = useState<Operation>("idle");
@@ -82,6 +99,7 @@ export function useReviewSession({
   const onUnlockedRef = useRef(onUnlocked);
   useLayoutEffect(() => {
     stateRef.current = state;
+    sessionEpochRef.current = sessionEpoch;
     onRateRef.current = onRate;
     loadPreviewRef.current = loadPreview;
     onUnlockedRef.current = onUnlocked;
@@ -94,11 +112,16 @@ export function useReviewSession({
     mutationKey: SAVE_ANSWER,
     scope: { id: SAVE_ANSWER.join(":") },
     networkMode: "always",
-    retry: true,
+    retry: (failureCount, error) => {
+      if (error instanceof ConvexError || error instanceof StaleError) return false;
+      if (typeof navigator !== "undefined" && !navigator.onLine) return true;
+      return failureCount < 10;
+    },
     retryDelay: (failures) => RETRY_DELAYS_MS[Math.min(failures, RETRY_DELAYS_MS.length) - 1]!,
     mutationFn: (submission: Submission) =>
       onRateRef.current(submission.card, submission.rating, submission.requestId),
     onSuccess: (result, submission) => {
+      if (submission.sessionEpoch !== sessionEpochRef.current) return;
       if (result.status !== "ok") {
         dispatch({ type: "rejected", reviewUnitId: submission.card.id, message: result.message });
         return;
@@ -115,10 +138,20 @@ export function useReviewSession({
       dispatch({ type: "unlocked", flashcardIds: unlocked });
       onUnlockedRef.current?.(unlocked.length);
     },
+    onError: (error, submission) => {
+      if (submission.sessionEpoch !== sessionEpochRef.current) return;
+      dispatch({
+        type: "rejected",
+        reviewUnitId: submission.card.id,
+        message: errorMessage(error),
+      });
+    },
     onSettled: (_result, _error, submission) => {
-      unsavedRef.current.delete(submission.turnId);
-      setSaving(unsavedRef.current.size);
-      if (unsavedRef.current.size > 0) return;
+      unsavedRef.current.delete(`${submission.sessionEpoch}:${submission.turnId}`);
+      const currentCount = currentUnsavedCount();
+      setSaving(currentCount);
+      setAnyUnsaved(unsavedRef.current.size > 0);
+      if (currentCount > 0) return;
       const waiters = drainWaitersRef.current;
       drainWaitersRef.current = [];
       for (const resolve of waiters) resolve();
@@ -126,42 +159,60 @@ export function useReviewSession({
   });
   const saveFailing = useMutationState({
     filters: { mutationKey: SAVE_ANSWER, status: "pending" },
-    select: (mutation) => mutation.state.failureCount > 0,
+    select: (mutation) =>
+      mutation.state.failureCount > 0 &&
+      (mutation.state.variables as Submission | undefined)?.sessionEpoch === sessionEpoch,
   }).some(Boolean);
 
   const whenSaved = () =>
-    unsavedRef.current.size === 0
+    currentUnsavedCount() === 0
       ? Promise.resolve()
       : new Promise<void>((resolve) => drainWaitersRef.current.push(resolve));
 
   const rate = (grade: Grade) => {
     if (!card || card.reviewed || operationRef.current !== "idle" || state.stale || !online)
       return false;
-    if (unsavedRef.current.has(card.turnId)) return false;
+    const epoch = sessionEpochRef.current;
+    const key = `${epoch}:${card.turnId}`;
+    if (unsavedRef.current.has(key)) return false;
     const requestId = crypto.randomUUID();
-    unsavedRef.current.add(card.turnId);
-    setSaving(unsavedRef.current.size);
+    unsavedRef.current.set(key, epoch);
+    syncUnsaved();
     dispatch({ type: "rated", grade, requestId, repeatAgainOffset });
-    saveAnswer.mutate({ turnId: card.turnId, card, rating: grade, requestId });
+    saveAnswer.mutate({
+      turnId: card.turnId,
+      card,
+      rating: grade,
+      requestId,
+      sessionEpoch: epoch,
+    });
     return true;
   };
 
   const undoLast = async () => {
     if (!onUndo || !online) return false;
-    if (stateRef.current.history.length === 0 && unsavedRef.current.size === 0) return false;
+    if (stateRef.current.history.length === 0 && currentUnsavedCount() === 0) return false;
     if (!beginOperation("undoing")) return false;
+    const epoch = sessionEpochRef.current;
     dispatch({ type: "notice", message: null });
     try {
       await whenSaved();
+      if (epoch !== sessionEpochRef.current) return false;
       const last = stateRef.current.history.at(-1);
       if (!last) return false;
       const requestId =
         last.kind === "review" ? `undo:${last.reviewLogId}` : `undo:bury:${last.turnId}`;
       const result = await onUndo(last, requestId);
+      if (epoch !== sessionEpochRef.current) return false;
       dispatch({ type: "undone", entry: last, result });
       return result.status === "ok" && last.kind === "review";
     } catch {
-      dispatch({ type: "notice", message: "Couldn't undo. Check your connection and try again." });
+      if (epoch === sessionEpochRef.current) {
+        dispatch({
+          type: "notice",
+          message: "Couldn't undo. Check your connection and try again.",
+        });
+      }
       return false;
     } finally {
       endOperation();
@@ -171,10 +222,13 @@ export function useReviewSession({
   const bury = async () => {
     if (!card || !onBury || !online) return;
     if (!beginOperation("burying")) return;
+    const epoch = sessionEpochRef.current;
     dispatch({ type: "notice", message: null });
     try {
       await whenSaved();
+      if (epoch !== sessionEpochRef.current) return;
       const result = await onBury(card.flashcardId, crypto.randomUUID());
+      if (epoch !== sessionEpochRef.current) return;
       dispatch(
         result.status === "ok"
           ? {
@@ -186,26 +240,30 @@ export function useReviewSession({
           : { type: "buryRejected", flashcardId: card.flashcardId, message: result.message },
       );
     } catch {
-      dispatch({
-        type: "notice",
-        message: "Couldn't bury this card. Check your connection and try again.",
-      });
+      if (epoch === sessionEpochRef.current) {
+        dispatch({
+          type: "notice",
+          message: "Couldn't bury this card. Check your connection and try again.",
+        });
+      }
     } finally {
       endOperation();
     }
   };
 
   useEffect(() => {
-    if (saving === 0) return;
+    if (!anyUnsaved) return;
     const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [saving]);
+  }, [anyUnsaved]);
 
   const [sessionKey, setSessionKey] = useState(resetKey);
   if (resetKey !== sessionKey) {
     setSessionKey(resetKey);
+    setSessionEpoch(sessionEpoch + 1);
     setState(initialReviewSession());
+    setSaving(0);
   }
   useLayoutEffect(() => {
     missingCheckedRef.current.clear();
@@ -213,6 +271,7 @@ export function useReviewSession({
 
   useEffect(() => {
     if (!ready || saving > 0 || operation !== "idle") return;
+    const epoch = sessionEpochRef.current;
     dispatch({ type: "queue", incoming: queue, allowNewCards });
     const incomingIds = new Set(queue.map((c) => c.id));
     for (const id of missingCheckedRef.current) {
@@ -222,17 +281,21 @@ export function useReviewSession({
       (c) => !missingCheckedRef.current.has(c.id) && !removingRef.current.has(c.id),
     );
     if (unchecked.length === 0) return;
+    let cancelled = false;
     void Promise.all(
       unchecked.map(async (missing) => {
         try {
           const preview = await loadPreviewRef.current(missing.id);
-          missingCheckedRef.current.add(missing.id);
-          return { id: missing.id, deleted: preview === null };
+          return { id: missing.id, deleted: preview === null, checked: true };
         } catch {
-          return { id: missing.id, deleted: false };
+          return { id: missing.id, deleted: false, checked: false };
         }
       }),
     ).then((checked) => {
+      if (cancelled || epoch !== sessionEpochRef.current) return;
+      for (const c of checked) {
+        if (c.checked) missingCheckedRef.current.add(c.id);
+      }
       const deleted = checked.filter((c) => c.deleted).map((c) => c.id);
       if (deleted.length === 0) return;
       dispatch({
@@ -241,7 +304,10 @@ export function useReviewSession({
         notice: "This card was deleted in another tab. It was removed from the session.",
       });
     });
-  }, [ready, queue, saving, operation, allowNewCards, dispatch]);
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, queue, saving, operation, allowNewCards, dispatch, resetKey]);
 
   return {
     cards,
@@ -274,13 +340,14 @@ export function useReviewSession({
     },
     remove: (reviewUnitId: string) => dispatch({ type: "removed", reviewUnitIds: [reviewUnitId] }),
     removeFlashcard: async (flashcardId: string, change: () => Promise<unknown>) => {
+      const epoch = sessionEpochRef.current;
       const ids = stateRef.current.cards
         .filter((c) => c.flashcardId === flashcardId)
         .map((c) => c.id);
       for (const id of ids) removingRef.current.add(id);
       try {
         await change();
-        dispatch({ type: "removed", reviewUnitIds: ids });
+        if (epoch === sessionEpochRef.current) dispatch({ type: "removed", reviewUnitIds: ids });
       } finally {
         for (const id of ids) removingRef.current.delete(id);
       }

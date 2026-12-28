@@ -3,7 +3,7 @@ import type { Id } from "../_generated/dataModel";
 import { planLimits, type PlanId } from "@armin/core/plans";
 import type { Doc } from "../_generated/dataModel";
 import { fail } from "./errors";
-import { MAX_DECKS, MAX_FLASHCARDS_PER_DECK } from "./limits";
+import { MAX_DECKS, MAX_FLASHCARDS_PER_DECK, MAX_REVIEW_UNITS_PER_DECK } from "./limits";
 import { isSelfHosted } from "./selfHost";
 
 export async function reviewUnitTotal(ctx: Pick<QueryCtx, "db">, libraryId: Id<"libraries">) {
@@ -12,12 +12,32 @@ export async function reviewUnitTotal(ctx: Pick<QueryCtx, "db">, libraryId: Id<"
     .withIndex("by_library", (q) => q.eq("libraryId", libraryId))
     .unique();
   if (counter?.reviewUnits !== undefined) return counter.reviewUnits;
-  return (
-    await ctx.db
-      .query("reviewUnits")
+  const [decks, unitCounts] = await Promise.all([
+    ctx.db
+      .query("decks")
       .withIndex("by_library", (q) => q.eq("libraryId", libraryId))
-      .collect()
-  ).length;
+      .take(MAX_DECKS + 1),
+    ctx.db
+      .query("deckUnitCounts")
+      .withIndex("by_library", (q) => q.eq("libraryId", libraryId))
+      .collect(),
+  ]);
+  const counted = new Map(unitCounts.map((row) => [row.deckId, row.total]));
+  let total = 0;
+  for (const deck of decks) {
+    const count = counted.get(deck._id);
+    if (count !== undefined) {
+      total += count;
+      continue;
+    }
+    total += (
+      await ctx.db
+        .query("reviewUnits")
+        .withIndex("by_deck", (q) => q.eq("deckId", deck._id))
+        .take(MAX_REVIEW_UNITS_PER_DECK + 1)
+    ).length;
+  }
+  return total;
 }
 
 export async function libraryUsage(ctx: Pick<QueryCtx, "db">, libraryId: Id<"libraries">) {

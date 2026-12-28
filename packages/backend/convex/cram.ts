@@ -20,6 +20,7 @@ const selectionArgs = {
   tag: v.optional(v.string()),
   forgottenWithinDays: v.optional(v.number()),
   includeLocked: v.boolean(),
+  now: v.optional(v.number()),
 };
 
 type SelectionArgs = {
@@ -28,6 +29,7 @@ type SelectionArgs = {
   tag?: string;
   forgottenWithinDays?: number;
   includeLocked: boolean;
+  now?: number;
 };
 
 async function cramDeck(ctx: Parameters<typeof readableLibrary>[0], deckIdArg: string) {
@@ -56,7 +58,7 @@ export const count = query({
       ctx,
       found.library,
       selectionFrom(args, found.deckId),
-      Date.now(),
+      args.now ?? Date.now(),
     );
     return { count: units.length };
   },
@@ -76,7 +78,7 @@ export const queue = query({
       ctx,
       found.library,
       selectionFrom(args, found.deckId),
-      Date.now(),
+      args.now ?? Date.now(),
     );
     let random = (args.seed ?? 1) | 0;
     const nextRandom = () => {

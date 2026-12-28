@@ -166,9 +166,14 @@ export async function refillIfLow(
 ) {
   if (pool.unseen >= CONCEPT_LOW_WATER_MARK || pool.size >= MAX_VARIANTS_PER_CONCEPT) return;
   const status = flashcard.conceptPool?.status;
+  const requestedAt = flashcard.conceptPool?.requestedAt ?? 0;
   if (status === "allowanceUsed") {
     const allowance = await variantAllowance(ctx, flashcard.libraryId, now);
     if (!poolView(flashcard, now, allowance).canRetry) return;
+  } else if (status === "failed") {
+    if (now - requestedAt < GENERATION_STALL_MS) return;
+  } else if (status === "generating") {
+    if (now - requestedAt <= GENERATION_STALL_MS) return;
   } else if (status !== "ready") return;
   await requestGeneration(ctx, flashcard, now);
 }

@@ -111,7 +111,7 @@ function zonedParts(ms: number, timeZone: string) {
 function timeZoneOffsetMs(ms: number, timeZone: string): number {
   const p = zonedParts(ms, timeZone);
   const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
-  return asUtc - (ms - (ms % 1000));
+  return asUtc - Math.floor(ms / 1000) * 1000;
 }
 
 export function studyDayKey(ms: number, timeZone: string): string {
@@ -119,11 +119,36 @@ export function studyDayKey(ms: number, timeZone: string): string {
   return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
 }
 
+function earliestStudyDayBoundaryMs(ms: number, timeZone: string, targetKey: string): number {
+  let low = ms - 48 * 3_600_000;
+  let high = ms;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (studyDayKey(mid, timeZone) < targetKey) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
+
 export function startOfStudyDayMs(ms: number, timeZone: string): number {
+  const targetKey = studyDayKey(ms, timeZone);
   const p = zonedParts(ms, timeZone);
   const localMidnightAsUtc = Date.UTC(p.year, p.month - 1, p.day);
   let guess = localMidnightAsUtc - timeZoneOffsetMs(ms, timeZone);
   guess = localMidnightAsUtc - timeZoneOffsetMs(guess, timeZone);
+
+  for (let i = 0; i < 4; i++) {
+    const earlier = localMidnightAsUtc - timeZoneOffsetMs(guess - 3_600_000, timeZone);
+    if (earlier >= guess || studyDayKey(earlier, timeZone) !== targetKey) break;
+    guess = earlier;
+  }
+
+  if (
+    studyDayKey(guess, timeZone) !== targetKey ||
+    studyDayKey(guess - 1, timeZone) === targetKey
+  ) {
+    return earliestStudyDayBoundaryMs(ms, timeZone, targetKey);
+  }
   return guess;
 }
 

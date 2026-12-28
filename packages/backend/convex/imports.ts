@@ -106,11 +106,16 @@ function checkSchedule(schedule: FsrsFieldsMs, now: number, label: string) {
     schedule.scheduledDays,
   ])
     if (amount < 0) bad("schedule values cannot be negative.");
+  if (schedule.state !== 0) {
+    if (!(schedule.stability > 0)) bad("stability must be greater than 0 for studied cards.");
+    if (!(schedule.difficulty >= 1 && schedule.difficulty <= 10))
+      bad("difficulty must be between 1 and 10 for studied cards.");
+  }
   if (schedule.due < 0 || schedule.due > now + 200 * 365 * DAY_MS) bad("due date is out of range.");
   if (schedule.lastReview !== null) {
     if (!Number.isFinite(schedule.lastReview) || schedule.lastReview < 0)
       bad("last review is out of range.");
-    if (schedule.lastReview > now + DAY_MS) bad("last review is in the future.");
+    if (schedule.lastReview > now + 60_000) bad("last review is in the future.");
   } else if (schedule.reps === 0 && schedule.due >= PENDING_DUE.getTime()) {
     bad("a never-reviewed card cannot be due that far ahead.");
   }
@@ -299,6 +304,9 @@ export const addCards = mutation({
         const unit = imported.get(target.subKey);
         const patch = {
           ...(unit?.schedule ? pickFsrsFieldsMs(unit.schedule) : {}),
+          ...(unit?.schedule?.lastReview != null && unit.schedule.lastReview > now
+            ? { lastReview: now }
+            : {}),
           ...(unit?.buried ? { buriedUntil } : {}),
           ...(card.frontierKey !== undefined ? { frontierKey: card.frontierKey } : {}),
         };
@@ -404,7 +412,7 @@ export const addReviewLogs = mutation({
         reviewUnitId: unit._id,
         rating: log.rating,
         state: log.before.state,
-        due: log.before.lastReview ?? log.before.due,
+        due: log.before.due,
         stability: log.before.stability,
         difficulty: log.before.difficulty,
         elapsedDays: log.after.elapsedDays,

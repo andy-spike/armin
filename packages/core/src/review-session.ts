@@ -134,9 +134,13 @@ function apply<Unit extends ReviewSessionUnit>(
             version: event.version,
           },
         ],
-        cards: state.cards.map((c) =>
-          c.turnId === event.turnId ? { ...c, version: event.version } : c,
-        ),
+        cards: state.cards.map((c) => {
+          if (c.turnId === event.turnId) return { ...c, version: event.version };
+          if (!c.reviewed && c.id === event.reviewUnitId && event.version > c.version) {
+            return { ...c, version: event.version };
+          }
+          return c;
+        }),
       };
     case "rejected":
       return {

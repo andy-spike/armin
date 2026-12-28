@@ -1,6 +1,11 @@
 import { v } from "convex/values";
-import { Rating, type Grade } from "ts-fsrs";
-import { fsrsFieldsFromMs, toFsrsCard } from "@armin/core/scheduler";
+import {
+  isPendingSchedule,
+  Rating,
+  safeReviewNow,
+  scheduleRepeat,
+  type Grade,
+} from "@armin/core/scheduler";
 import { formatInterval, startOfNextStudyDayMs } from "@armin/core/study";
 import { query } from "./_generated/server";
 import { mutation } from "./functions";
@@ -18,6 +23,7 @@ import {
 } from "./model/queue";
 import { cardDetails } from "./model/cardDetails";
 import { rateReviewUnit, type RateResult } from "./model/review";
+import { MAX_REVIEW_UNITS_PER_FLASHCARD } from "./model/limits";
 import {
   bumpRevision,
   findRequest,
@@ -91,7 +97,12 @@ async function nextDueAfter(
           );
     let scanned = 0;
     for await (const unit of rows) {
-      if (decks.has(unit.deckId) && !isBuried(unit, now) && !isWithheldConcept(unit, library))
+      if (
+        decks.has(unit.deckId) &&
+        !isBuried(unit, now) &&
+        !isWithheldConcept(unit, library) &&
+        !isPendingSchedule(unit)
+      )
         return unit.due;
       if (++scanned >= 2000) break;
     }
@@ -106,7 +117,8 @@ async function nextDueAfter(
       )
       .take(11);
     const due = units.find(
-      (unit) => !isBuried(unit, now) && !isWithheldConcept(unit, library),
+      (unit) =>
+        !isBuried(unit, now) && !isWithheldConcept(unit, library) && !isPendingSchedule(unit),
     )?.due;
     if (due != null && (earliest == null || due < earliest)) earliest = due;
   }
@@ -115,20 +127,21 @@ async function nextDueAfter(
 
 export const preview = query({
   args: { reviewUnitId: v.id("reviewUnits"), now: v.number() },
-  handler: async (ctx, { reviewUnitId }) => {
+  handler: async (ctx, { reviewUnitId, now }) => {
     const library = await readableLibrary(ctx);
     if (!library) return null;
     const unit = await owned(ctx, library, reviewUnitId);
     if (!unit) return null;
     const settings = new SettingsCache(ctx, library._id);
-    const scheduler = schedulerFor(await settings.forDeck(unit.deckId));
-    const now = Date.now();
-    const outcomes = scheduler.repeat(toFsrsCard(fsrsFieldsFromMs(unit)), new Date(now));
+    const deckSettings = await settings.forDeck(unit.deckId);
+    const scheduler = schedulerFor(deckSettings);
+    const effectiveNow = safeReviewNow(unit, now);
+    const outcomes = scheduleRepeat(scheduler, deckSettings, unit, now, unit._id);
     return {
       version: unit.version,
       options: GRADES.map((rating) => {
         const due = outcomes[rating].card.due.getTime();
-        return { rating, due, label: formatInterval(now, due) };
+        return { rating, due, label: formatInterval(effectiveNow, due) };
       }),
     };
   },
@@ -262,6 +275,12 @@ export const bury = mutation({
         previousBuriedUntil: unit.buriedUntil ?? null,
       });
     }
+    if (changed.length === 0) {
+      return {
+        status: "stale",
+        message: "This flashcard is already buried until the next study day.",
+      };
+    }
     await bumpRevision(ctx, library._id);
 
     const result: BuryResult = {
@@ -298,6 +317,13 @@ export const unbury = mutation({
 
     const flashcard = await owned(ctx, library, args.flashcardId);
     if (!flashcard) return { status: "stale", message: "This flashcard no longer exists." };
+    if (
+      args.units.length === 0 ||
+      args.units.length > MAX_REVIEW_UNITS_PER_FLASHCARD ||
+      new Set(args.units.map((expected) => expected.reviewUnitId)).size !== args.units.length
+    ) {
+      return { status: "stale", message: "This bury can't be undone." };
+    }
     const units: { unit: Doc<"reviewUnits">; previousBuriedUntil: number | null }[] = [];
     for (const expected of args.units) {
       const unit = await ctx.db.get(expected.reviewUnitId);

@@ -19,10 +19,15 @@ export const getDeck = query({
       .query("flashcards")
       .withIndex("by_deck", (q) => q.eq("deckId", deck._id))
       .collect();
-    const units = await ctx.db
-      .query("reviewUnits")
-      .withIndex("by_deck", (q) => q.eq("deckId", deck._id))
-      .collect();
+    const units = library.statsReady
+      ? await ctx.db
+          .query("unitSummaries")
+          .withIndex("by_deck", (q) => q.eq("deckId", deck._id))
+          .collect()
+      : await ctx.db
+          .query("reviewUnits")
+          .withIndex("by_deck", (q) => q.eq("deckId", deck._id))
+          .collect();
     const minState = new Map<string, number>();
     for (const unit of units) {
       const current = minState.get(unit.flashcardId);
