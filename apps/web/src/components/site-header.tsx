@@ -18,7 +18,7 @@ const NAV_LINK =
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-bg/60 backdrop-blur-lg backdrop-saturate-150">
+    <header className="sticky top-0 z-20 border-b border-border bg-bg">
       <nav
         aria-label="Main"
         className="mx-auto flex h-14 max-w-[76rem] items-center gap-1 px-5 sm:px-8"
