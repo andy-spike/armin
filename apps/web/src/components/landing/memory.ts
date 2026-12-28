@@ -1,46 +1,46 @@
-import { forgetting_curve } from "ts-fsrs";
 import { DAY } from "@/components/site/time";
-import { createScheduler, newReviewUnitFields, toFsrsCard } from "@armin/core/scheduler";
+import {
+  createScheduler,
+  fsrsFieldsToMs,
+  newReviewUnitFields,
+  scheduleNext,
+  type FsrsFieldsMs,
+} from "@armin/core/scheduler";
 import { PRESET_VALUES } from "@armin/core/scheduling-presets";
 
-export type Memory = ReturnType<typeof toFsrsCard>;
+export type Memory = FsrsFieldsMs;
 export type Rating = 1 | 2 | 3 | 4;
 
 export const GOOD: Rating = 3;
 
-const scheduler = createScheduler({
-  ...PRESET_VALUES.balanced,
-  enableFuzz: false,
-  weights: null,
-});
-
-const START = new Date(0);
-const unseen = toFsrsCard(newReviewUnitFields(START));
+const settings = { ...PRESET_VALUES.balanced, enableFuzz: false, weights: null };
+const scheduler = createScheduler(settings);
+export const START = 365 * DAY;
+const unseen = fsrsFieldsToMs(newReviewUnitFields(new Date(START)));
 
 export const review = (memory: Memory, time: number, rating: Rating) =>
-  scheduler.next(memory, new Date(time), rating).card;
+  fsrsFieldsToMs(scheduleNext(scheduler, settings, memory, time, rating).card);
 
-export const learnedOnce = review(unseen, 0, GOOD);
+export const learnedOnce = review(unseen, START, GOOD);
 
 export const chanceAfter = (memory: Memory, days: number) =>
-  forgetting_curve(scheduler.parameters.w, Math.max(0, days), memory.stability);
+  scheduler.model.forgettingCurve(memory, Math.max(0, days));
 
-export const lasts = (memory: Memory) =>
-  Math.round((memory.due.getTime() - memory.last_review!.getTime()) / DAY);
+export const lasts = (memory: Memory) => Math.round((memory.due - memory.lastReview!) / DAY);
 
 export function replay(ratings: Rating[]) {
   return ratings.reduce(
     ({ memory, time }, rating) => {
       const next = review(memory, time, rating);
-      return { memory: next, time: next.due.getTime() };
+      return { memory: next, time: next.due };
     },
-    { memory: unseen, time: 0 },
+    { memory: unseen, time: START },
   );
 }
 
 export function cycles(amount: number) {
   let memory = learnedOnce;
-  let time = 0;
+  let time = START;
   return Array.from({ length: amount }, () => {
     const cycle = { memory, days: lasts(memory) };
     time += cycle.days * DAY;
