@@ -14,7 +14,7 @@ Read a workspace's `README.md` only when you need setup or deeper subsystem deta
 - Use pnpm. Run the app with `pnpm dev` and sign in as `test@example.com` / `armin1234`.
 - Seed isolated QA states with `pnpm worktree:seed --preset <name>` (`--preset list` shows all presets).
 - Run `pnpm check` before finishing (format, lint, typecheck, and `scripts/guardrails.mjs`). Use `pnpm check:web` or `pnpm check:changed` for fast iteration, and `pnpm premerge` before merging to `master` to match CI. Don't add test suites.
-- Develop on a local feature branch (or the branch you were given). The owner's workflow is to rebase locally onto `master`, merge into `master` locally, and push directly to `master` (which runs full production-readiness CI); PRs are only used when collaborating or explicitly requested. Never push to `master` unless the user asks.
+- Develop on a local feature branch (or the branch you were given). The owner's workflow is to rebase locally onto `master`, merge into `master` locally, and push directly to `master` (which runs full production-readiness CI); PRs are only used when collaborating or explicitly requested. Never push to `master` unless the user asks. After pushing to `master`, always wait for the GitHub Actions `CI` run for that commit (`gh run list --branch master --commit <sha>`) to finish and confirm every job passes before wrapping up; if a job fails, inspect the logs (`gh run view <id> --log-failed`) and fix or report the failure.
 
 ## Code & Docs Rules
 
