@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ConvexReactClient } from "convex/react";
 import { ConvexBetterAuthProvider } from "@convex-dev/better-auth/react";
+import { AppearanceSync } from "../components/AppearanceSync";
 import { authClient, readInitialConvexToken } from "./auth-client";
 import { convexUrl, isBackendConfigured } from "./env";
 
@@ -19,6 +20,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       authClient={authClient as never}
       initialToken={initialConvexToken}
     >
+      <AppearanceSync />
       {children}
     </ConvexBetterAuthProvider>
   );

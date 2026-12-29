@@ -194,13 +194,13 @@ export function Dialog({
         aria-label={content.title ? undefined : ariaLabel}
         tabIndex={-1}
         className={cn(
-          "relative z-10 w-full max-w-md max-h-[calc(100dvh-2rem)] rounded-lg border border-border bg-surface shadow-overlay outline-none",
+          "relative z-10 w-full max-w-md max-h-[calc(100dvh-2rem)] border border-border bg-surface shadow-overlay outline-none",
           content.footer
             ? "flex flex-col overflow-hidden"
             : "overflow-y-auto overscroll-contain p-6",
           exiting ? "animate-pop-out" : "animate-pop",
           className,
-          fullscreen && "h-dvh max-h-dvh w-full max-w-none rounded-none border-0",
+          fullscreen && "h-dvh max-h-dvh w-full max-w-none border-0",
         )}
       >
         <ViewSwap view={view} fullscreen={fullscreen} panelRef={panelRef} />
@@ -210,7 +210,7 @@ export function Dialog({
               "flex items-start justify-between gap-4",
               content.footer
                 ? cn("shrink-0 pt-6 pb-4", gutter)
-                : "sticky -top-6 z-10 -mx-6 -mt-6 mb-4 rounded-t-lg bg-surface px-6 pt-6 pb-4",
+                : "sticky -top-6 z-10 -mx-6 -mt-6 mb-4 bg-surface px-6 pt-6 pb-4",
               fullscreen && "border-b border-border",
             )}
           >
@@ -227,7 +227,7 @@ export function Dialog({
               <button
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="flex h-8 w-8 shrink-0 items-center justify-center text-muted transition-colors hover:bg-surface-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <X className="h-4 w-4" />
               </button>

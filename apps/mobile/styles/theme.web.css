@@ -1,3 +1,11 @@
+html.t_light {
+  color-scheme: light;
+}
+
+html.t_dark {
+  color-scheme: dark;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -19,8 +27,8 @@ input[type="search"]::-webkit-search-cancel-button {
 }
 
 ::selection {
-  background-color: var(--accent-tint);
-  color: var(--accent-deep);
+  background-color: var(--armin-accent-tint);
+  color: var(--armin-accent-deep);
 }
 
 .armin-tab-stage {

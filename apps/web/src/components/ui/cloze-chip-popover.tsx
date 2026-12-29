@@ -9,7 +9,7 @@ export type ClozeChip = {
 };
 
 const stepClass =
-  "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-colors duration-150 hover:bg-surface-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-40";
+  "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center text-muted transition-colors duration-150 hover:bg-surface-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-40";
 
 export function ClozeChipPopover({
   chip,

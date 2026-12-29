@@ -26,7 +26,7 @@ export const PasswordInput = React.forwardRef<
         disabled={disabled}
         aria-label={visible ? "Hide password" : "Show password"}
         aria-pressed={visible}
-        className="absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-r-md text-muted transition-colors hover:text-ink focus-visible:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent disabled:pointer-events-none"
+        className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted transition-colors hover:text-ink focus-visible:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent disabled:pointer-events-none"
       >
         <Icon className="size-4" strokeWidth={1.75} aria-hidden />
       </button>

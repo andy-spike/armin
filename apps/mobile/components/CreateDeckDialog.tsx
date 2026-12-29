@@ -4,6 +4,7 @@ import { useMutation } from "convex/react";
 import { api } from "@armin/backend/api";
 import { errorMessage, newRequestId } from "../lib/format";
 import { uiStyles } from "../lib/theme";
+import { AppDialog } from "./AppDialog";
 import { Button, buttonStyle } from "./Button";
 
 export function CreateDeckDialog({
@@ -45,59 +46,54 @@ export function CreateDeckDialog({
   };
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange} presentation="adaptive">
-      <Dialog.Viewport>
-        <Dialog.Backdrop {...uiStyles.dialogBackdrop} />
-        <Dialog.Popup {...uiStyles.dialogPopup}>
-          <div>
-            <Dialog.Title {...uiStyles.sectionHeading}>New deck</Dialog.Title>
-            <Dialog.Description {...uiStyles.mutedText} style={{ marginTop: 4 }}>
-              One subject, and the ideas it builds on.
-            </Dialog.Description>
-          </div>
-          <form onSubmit={(event) => void handleSubmit(event)} {...uiStyles.form}>
-            <div {...uiStyles.field}>
-              <label htmlFor="deck-name" {...uiStyles.labelText}>
-                Name
-              </label>
-              <input
-                id="deck-name"
-                type="text"
-                {...uiStyles.input}
-                value={name}
-                placeholder="Linear algebra"
-                onChange={(event) => setName(event.target.value)}
-              />
-            </div>
+    <AppDialog open={open} onOpenChange={onOpenChange}>
+      <div>
+        <Dialog.Title {...uiStyles.sectionHeading}>New deck</Dialog.Title>
+        <Dialog.Description {...uiStyles.mutedText} style={{ marginTop: 4 }}>
+          One subject, and the ideas it builds on.
+        </Dialog.Description>
+      </div>
+      <form onSubmit={(event) => void handleSubmit(event)} {...uiStyles.form}>
+        <div {...uiStyles.field}>
+          <label htmlFor="deck-name" {...uiStyles.labelText}>
+            Name
+          </label>
+          <input
+            id="deck-name"
+            type="text"
+            {...uiStyles.input}
+            value={name}
+            placeholder="Linear algebra"
+            onChange={(event) => setName(event.target.value)}
+          />
+        </div>
 
-            <div {...uiStyles.field}>
-              <label htmlFor="deck-description" {...uiStyles.labelText}>
-                Description (optional)
-              </label>
-              <textarea
-                id="deck-description"
-                {...uiStyles.textarea}
-                value={description}
-                placeholder="Core definitions, proofs, and intuition"
-                onChange={(event) => setDescription(event.target.value)}
-              />
-            </div>
+        <div {...uiStyles.field}>
+          <label htmlFor="deck-description" {...uiStyles.labelText}>
+            Description (optional)
+          </label>
+          <textarea
+            id="deck-description"
+            {...uiStyles.textarea}
+            value={description}
+            placeholder="Core definitions, proofs, and intuition"
+            onChange={(event) => setDescription(event.target.value)}
+          />
+        </div>
 
-            {error ? (
-              <p role="alert" {...uiStyles.errorText}>
-                {error}
-              </p>
-            ) : null}
+        {error ? (
+          <p role="alert" {...uiStyles.errorText}>
+            {error}
+          </p>
+        ) : null}
 
-            <div {...uiStyles.dialogActions}>
-              <Dialog.Close {...buttonStyle("outline")}>Cancel</Dialog.Close>
-              <Button type="submit" busy={busy} disabled={!name.trim()}>
-                Create deck
-              </Button>
-            </div>
-          </form>
-        </Dialog.Popup>
-      </Dialog.Viewport>
-    </Dialog.Root>
+        <div {...uiStyles.dialogActions}>
+          <Dialog.Close {...buttonStyle("outline")}>Cancel</Dialog.Close>
+          <Button type="submit" busy={busy} disabled={!name.trim()}>
+            Create deck
+          </Button>
+        </div>
+      </form>
+    </AppDialog>
   );
 }

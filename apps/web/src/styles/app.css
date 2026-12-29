@@ -256,9 +256,9 @@
   .skeleton {
     background: linear-gradient(
       100deg,
-      var(--color-surface-sunken) 30%,
-      var(--color-border) 50%,
-      var(--color-surface-sunken) 70%
+      var(--color-border) 30%,
+      var(--color-surface-sunken) 50%,
+      var(--color-border) 70%
     );
     background-size: 200% 100%;
     animation: a-shimmer 1.4s ease-in-out infinite;
@@ -345,6 +345,7 @@
   }
 
   .markdown-content p + p,
+  .markdown-content :is(ul, ol, blockquote, pre, table) + p,
   .markdown-content ul,
   .markdown-content ol,
   .markdown-content blockquote {
@@ -364,8 +365,8 @@
   }
 
   .markdown-content mark {
-    background-color: color-mix(in oklab, var(--color-hard) 24%, transparent);
-    color: inherit;
+    background-color: color-mix(in srgb, var(--color-review-bg) 80%, var(--color-surface));
+    color: var(--color-ink);
     padding: 0 0.12em;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -447,7 +448,6 @@
   }
 
   .markdown-content code {
-    border-radius: var(--radius-sm);
     background-color: var(--color-surface-sunken);
     padding: 0.1em 0.35em;
     font-family: var(--font-mono);
@@ -457,7 +457,6 @@
   .markdown-content pre {
     margin-top: 0.5rem;
     overflow-x: auto;
-    border-radius: var(--radius-sm);
     background-color: var(--color-surface-sunken);
     padding: 0.75rem 0.9rem;
     text-align: left;
@@ -510,7 +509,6 @@
     max-width: 100%;
     height: auto;
     margin: 0.5rem 0;
-    border-radius: var(--radius-sm);
     border: 1px solid var(--color-border);
   }
 
@@ -622,6 +620,6 @@ html:is([data-site], :has(> body > .site)) body {
   }
   .skeleton {
     animation: none;
-    background: var(--color-surface-sunken);
+    background: var(--color-border);
   }
 }

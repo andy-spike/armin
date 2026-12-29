@@ -63,6 +63,7 @@ import type { UiDeck } from "@/types/view-models";
 import { ArminMark, ArminWordmark } from "@/components/brand";
 import { SelfHostedBadge } from "@/components/self-hosted-badge";
 import { Kbd } from "@/components/ui/kbd";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip } from "@/components/ui/tooltip";
 import { TruncatedLabel } from "@/components/ui/truncated-label";
 import { reviewStatusQuery } from "@/lib/data/queries";
@@ -315,12 +316,12 @@ function AiSetupItem({
                 "ml-auto flex items-center gap-1.5 text-xs font-medium text-muted tabular-nums",
               )}
             >
-              <span className="size-1.5 rounded-full bg-good" />
+              <span className="size-1.5 bg-ink" />
               {connected}
             </span>
             <span
               aria-hidden
-              className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-good opacity-0 transition-opacity duration-150 group-data-[collapsible=icon]:opacity-100 group-data-[collapsible=icon]:delay-100"
+              className="absolute top-1 right-1 size-1.5 bg-ink opacity-0 transition-opacity duration-150 group-data-[collapsible=icon]:opacity-100 group-data-[collapsible=icon]:delay-100"
             />
           </>
         )}
@@ -373,8 +374,8 @@ function ReviewItem({
             aria-hidden
             className={cn(
               fade,
-              "ml-auto flex h-5 min-w-5 items-center justify-center px-1.5 text-xs font-semibold tabular-nums",
-              dueCount > 0 ? "bg-on-due/12" : "text-accent",
+              "ml-auto flex h-5 min-w-5 items-center justify-end px-1 text-xs font-semibold tabular-nums",
+              dueCount === 0 && "text-accent",
             )}
           >
             {dueCount > 0 ? dueCount : <Check className="size-3.5" strokeWidth={2} />}
@@ -383,7 +384,7 @@ function ReviewItem({
         {dueCount > 0 && (
           <span
             aria-hidden
-            className="absolute top-1.5 right-1.5 size-1.5 bg-on-due opacity-0 transition-opacity duration-150 group-data-[collapsible=icon]:opacity-100 group-data-[collapsible=icon]:delay-100"
+            className="absolute top-1 right-1 size-1.5 bg-on-due opacity-0 transition-opacity duration-150 group-data-[collapsible=icon]:opacity-100 group-data-[collapsible=icon]:delay-100"
           />
         )}
       </SidebarMenuButton>
@@ -606,7 +607,7 @@ function AccountItem({ ready, onSettings }: { ready: boolean; onSettings: () => 
   const beside = state === "collapsed" && !isMobile;
   const email = (ready && viewer.data?.email) || "";
   const name = (ready && viewer.data?.name) || email;
-  const initial = (name || "?").charAt(0).toUpperCase();
+  const initial = name.charAt(0).toUpperCase();
 
   return (
     <SidebarMenuItem>
@@ -627,7 +628,11 @@ function AccountItem({ ready, onSettings }: { ready: boolean; onSettings: () => 
             {initial}
           </span>
           <span className={cn(fade, "grid min-w-0 flex-1 text-left leading-tight")}>
-            <span className="truncate text-sm font-medium text-ink">{name}</span>
+            {name ? (
+              <span className="truncate text-sm font-medium text-ink">{name}</span>
+            ) : (
+              <Skeleton className="h-3.5 w-24" />
+            )}
             {name !== email && <span className="truncate text-xs text-muted">{email}</span>}
           </span>
           <ChevronsUpDown className={cn(fade, "ml-auto text-muted")} strokeWidth={1.5} />

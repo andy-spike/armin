@@ -7,7 +7,7 @@ export default {
     version: "0.1.0",
     icon: {
       source: "./assets/icon.png",
-      backgroundColor: "#1C6C66",
+      backgroundColor: "#ff2e88",
     },
   },
   react: {
@@ -21,14 +21,18 @@ export default {
       splash: {
         source: "./assets/icon.png",
         width: 96,
-        backgroundColor: "#fffcf0",
-        dark: { backgroundColor: "#100f0f" },
+        backgroundColor: "#eceeed",
+        dark: { backgroundColor: "#141414" },
       },
       ios: {
         bundleId: "app.armincards.mobile",
       },
       android: {
         applicationId: "app.armincards.mobile",
+        adaptiveIcon: {
+          foreground: "./assets/adaptive-icon.png",
+          backgroundColor: "#ff2e88",
+        },
       },
     },
   },

@@ -53,7 +53,7 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
   return (
     <Dialog open={open} onClose={onClose} ariaLabel="Command palette" className="max-w-xl p-0">
       <Command items={items} aria-label="Command palette">
-        <CommandInput placeholder="Type a command…" autoFocus />
+        <CommandInput aria-label="Search commands" placeholder="Type a command…" autoFocus />
         <CommandEmpty>No commands found.</CommandEmpty>
         <CommandList>
           {(item: PaletteItem) => {
@@ -98,17 +98,15 @@ function Cheatsheet({ open, onClose }: { open: boolean; onClose: () => void }) {
             <section key={group}>
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
                 {group}
-                {!active && (
-                  <span className="ml-2 font-normal normal-case opacity-70">(inactive)</span>
-                )}
+                {!active && <span className="ml-2 font-normal normal-case">(inactive)</span>}
               </h3>
-              <ul className={active ? undefined : "opacity-50"}>
+              <ul>
                 {cmds.map((cmd) => (
                   <li
                     key={cmd.id}
                     className="flex items-center justify-between gap-4 py-1.5 text-sm"
                   >
-                    <span className="text-ink">{cmd.label}</span>
+                    <span className={active ? "text-ink" : "text-muted"}>{cmd.label}</span>
                     <KeybindingHint binding={keymap[cmd.id] ?? ""} />
                   </li>
                 ))}

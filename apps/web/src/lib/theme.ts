@@ -2,6 +2,7 @@ import {
   DEFAULT_APPEARANCE,
   appearanceProblem,
   currentAppearance,
+  resolvedTokens,
   resolveSlot,
   type Appearance,
   type ResolvedTheme,
@@ -71,11 +72,20 @@ export function subscribeSystemScheme(onChange: () => void) {
   return () => media.removeEventListener("change", onChange);
 }
 
+function themeColorMeta() {
+  const existing = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (existing) return existing;
+  const meta = document.createElement("meta");
+  meta.name = "theme-color";
+  return document.head.appendChild(meta);
+}
+
 export function applyTheme(theme: ResolvedTheme) {
   const root = document.documentElement;
   root.dataset.theme = theme.scheme;
   root.dataset.themeId = theme.id;
   root.style.colorScheme = theme.scheme;
+  themeColorMeta().content = resolvedTokens(theme).bg;
   const previous = Array.from({ length: root.style.length }, (_, i) => root.style.item(i));
   for (const name of previous) {
     if (name.startsWith("--armin-")) root.style.removeProperty(name);

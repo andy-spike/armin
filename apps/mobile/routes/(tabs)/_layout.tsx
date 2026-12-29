@@ -1,16 +1,12 @@
 import { startTransition, useEffect, useState } from "react";
-import { Link, Tabs, style, useScreen, useSystemScheme } from "one";
+import { Link, Tabs, style, useScreen } from "one";
 import { AuthGate } from "../../components/AuthGate";
-import {
-  BrowseTabIcon,
-  DecksTabIcon,
-  ReviewTabIcon,
-  StatsTabIcon,
-} from "../../components/NavIcons";
 import { tabIcons } from "../../components/tabIcons";
+import { useThemeTokens } from "../../lib/appearance";
+import { hapticSelect } from "../../lib/haptics";
 import { runInSteps } from "../../lib/idle";
 import { prewarmTabs } from "../../lib/prewarm";
-import { tabBarColors, tokens } from "../../lib/theme";
+import { tokens } from "../../lib/theme";
 
 const TABS = [
   { name: "index", title: "Review" },
@@ -19,25 +15,15 @@ const TABS = [
   { name: "stats", title: "Stats" },
 ] as const;
 
-const WEB_ICONS: Record<string, typeof ReviewTabIcon> = {
-  index: ReviewTabIcon,
-  decks: DecksTabIcon,
-  browse: BrowseTabIcon,
-  stats: StatsTabIcon,
-};
-
 const tabBar = style({
-  position: "fixed",
-  left: 0,
-  right: 0,
-  bottom: 0,
-  zIndex: 10,
-  backgroundColor: tokens.paper,
+  backgroundColor: tokens.surface,
   borderTopWidth: 1,
   borderTopStyle: "solid",
-  borderTopColor: tokens.ui2,
+  borderTopColor: tokens.border,
   paddingBottom: "env(safe-area-inset-bottom, 0px)",
 });
+
+const webTabBar = style({ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 10 });
 
 const tabRow = style({
   display: "grid",
@@ -53,10 +39,34 @@ const tabItem = style({
   justifyContent: "center",
   gap: 3,
   height: 56,
-  fontSize: 12,
+  padding: 0,
+  borderWidth: 0,
+  borderTopWidth: 3,
+  borderStyle: "solid",
+  borderColor: "transparent",
+  borderRadius: 0,
+  backgroundColor: "transparent",
+  color: tokens.muted,
+  fontSize: 13,
   fontWeight: 500,
   lineHeight: "16px",
 });
+
+const tabItemFocused = style({
+  borderTopColor: tokens.accent,
+  color: tokens.ink,
+  fontWeight: 700,
+});
+
+function TabFace({ name, title, focused }: { name: string; title: string; focused: boolean }) {
+  const Icon = tabIcons[name as keyof typeof tabIcons] ?? tabIcons.index;
+  return (
+    <>
+      <Icon color={focused ? tokens.ink : tokens.muted} size={22} focused={focused} />
+      <span>{title}</span>
+    </>
+  );
+}
 
 function WebTabBar() {
   const { screens, focused } = useScreen();
@@ -64,30 +74,54 @@ function WebTabBar() {
   return (
     <div className="armin-tab-stage">
       {focused?.element}
-      <nav aria-label="Primary" {...tabBar}>
+      <nav aria-label="Primary" {...style(tabBar, webTabBar)}>
         <div {...tabRow}>
-          {screens.map((tab) => {
-            const Icon = WEB_ICONS[tab.name] ?? ReviewTabIcon;
-            return (
-              <Link
-                key={tab.name}
-                href={tab.href}
-                aria-current={tab.isFocused ? "page" : undefined}
-                {...tabItem}
-                style={{ color: tab.isFocused ? tokens.ink : tokens.muted }}
-              >
-                <Icon
-                  color={tab.isFocused ? tokens.accent : tokens.muted}
-                  size={22}
-                  focused={tab.isFocused}
-                />
-                <span>{tab.options.title ?? tab.name}</span>
-              </Link>
-            );
-          })}
+          {screens.map((tab) => (
+            <Link
+              key={tab.name}
+              href={tab.href}
+              aria-current={tab.isFocused ? "page" : undefined}
+              {...style(tabItem, tab.isFocused && tabItemFocused)}
+            >
+              <TabFace
+                name={tab.name}
+                title={tab.options.title ?? tab.name}
+                focused={tab.isFocused}
+              />
+            </Link>
+          ))}
         </div>
       </nav>
     </div>
+  );
+}
+
+function AndroidTabBar({
+  selectedTab,
+  selectTab,
+}: {
+  selectedTab: string;
+  selectTab: (name: string) => void;
+}) {
+  return (
+    <nav aria-label="Primary" {...tabBar}>
+      <div {...tabRow}>
+        {TABS.map(({ name, title }) => (
+          <button
+            key={name}
+            type="button"
+            aria-current={selectedTab === name ? "page" : undefined}
+            {...style(tabItem, selectedTab === name && tabItemFocused)}
+            onClick={() => {
+              hapticSelect();
+              selectTab(name);
+            }}
+          >
+            <TabFace name={name} title={title} focused={selectedTab === name} />
+          </button>
+        ))}
+      </div>
+    </nav>
   );
 }
 
@@ -95,7 +129,7 @@ const WARM_DELAY_MS = 500;
 const WARM_TABS = ["decks", "browse", "stats"] as const;
 
 function TabsNavigator() {
-  const colors = tabBarColors[useSystemScheme()];
+  const colors = useThemeTokens();
   const [warmCount, setWarmCount] = useState(0);
 
   useEffect(() => {
@@ -113,14 +147,15 @@ function TabsNavigator() {
 
   return (
     <Tabs
+      {...(process.env.ONE_PLATFORM === "android"
+        ? { tabBar: (props) => <AndroidTabBar {...props} /> }
+        : {})}
       screenOptions={{
         lazy: true,
         inactive: "keep",
-        tabBarActiveTintColor: colors.accent,
+        sceneStyle: { backgroundColor: colors.bg },
+        tabBarActiveTintColor: colors.ink,
         tabBarInactiveTintColor: colors.muted,
-        ...(process.env.ONE_PLATFORM === "android"
-          ? { tabBarStyle: { backgroundColor: colors.paper } }
-          : {}),
       }}
     >
       {TABS.map(({ name, title }) => (

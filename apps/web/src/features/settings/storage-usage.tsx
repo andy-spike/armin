@@ -33,7 +33,7 @@ export function StorageUsage() {
               <span className="text-muted"> of {formatStorage(limit)} used</span>
             </p>
             <div
-              className="mt-2.5 flex h-2 overflow-hidden rounded-full bg-border"
+              className="mt-2.5 flex h-2 overflow-hidden bg-border"
               role="meter"
               aria-label="Storage used"
               aria-valuemin={0}
@@ -46,12 +46,12 @@ export function StorageUsage() {
             </div>
             <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-[0.875rem] text-muted">
               <li className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-accent" aria-hidden />
+                <span className="size-2 bg-accent" aria-hidden />
                 Images{" "}
                 <span className="tabular-nums text-ink">{formatStorage(usage.imageBytes)}</span>
               </li>
               <li className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-ink/45" aria-hidden />
+                <span className="size-2 bg-ink/45" aria-hidden />
                 Audio{" "}
                 <span className="tabular-nums text-ink">{formatStorage(usage.audioBytes)}</span>
               </li>

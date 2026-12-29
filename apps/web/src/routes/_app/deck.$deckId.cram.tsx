@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BackToDeckLink, SessionDeckNotFound } from "@/features/decks/deck-not-found";
 import { Button } from "@/components/ui/button";
+import { SessionTitle } from "@/features/review/parts";
 import { ReviewSession } from "@/features/review/review-session";
 import { armin } from "@/lib/data/client";
 import { cramFiltersFromSearch, cramSessionKey, validateCramSearch } from "@/features/review/cram";
@@ -65,7 +66,7 @@ function CramPage() {
       header={
         <div className="min-w-0">
           <BackToDeckLink deckSlug={deckSlug} />
-          <h1 className="page-title">Cram</h1>
+          <SessionTitle>Cram</SessionTitle>
         </div>
       }
       subtitle={(remaining) =>

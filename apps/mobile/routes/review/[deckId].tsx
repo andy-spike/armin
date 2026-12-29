@@ -7,6 +7,8 @@ import { ReviewSession } from "../../components/ReviewSession";
 import { useSessionUserId } from "../../lib/auth-client";
 import { queryNowBucket, readCachedDeck } from "../../lib/local-cache";
 
+export { ScreenError as ErrorBoundary } from "../../components/ScreenError";
+
 function DeckReviewContent() {
   const { deckId } = useParams<{ deckId: string }>();
   const [now] = useState(queryNowBucket);

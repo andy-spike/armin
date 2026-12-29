@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 
 const backLinkClass =
-  "inline-flex items-center gap-1 rounded-sm text-sm text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  "inline-flex min-h-6 items-center gap-1 text-sm text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 export function AllDecksLink() {
   return (
@@ -35,6 +35,15 @@ export function DeckNotFound() {
         </Link>
       }
     />
+  );
+}
+
+export function DeckRouteNotFound() {
+  return (
+    <div className="mx-auto w-full max-w-5xl in-data-fullbleed:px-4 in-data-fullbleed:py-6 sm:in-data-fullbleed:px-6 sm:in-data-fullbleed:py-8">
+      <AllDecksLink />
+      <DeckNotFound />
+    </div>
   );
 }
 

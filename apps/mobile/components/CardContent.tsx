@@ -14,8 +14,8 @@ import { VolumeIcon } from "./Icons";
 import { MathText } from "./MathText";
 
 const sizes = {
-  prompt: style({ fontSize: 20, fontWeight: 500, lineHeight: "30px" }),
-  answer: style({ fontSize: 18, fontWeight: 400, lineHeight: "28px" }),
+  prompt: style({ fontSize: 24, fontWeight: 600, lineHeight: "33px" }),
+  answer: style({ fontSize: 20, fontWeight: 400, lineHeight: "32px" }),
 };
 
 const container = style({
@@ -29,7 +29,7 @@ const container = style({
 
 const paragraph = style({ margin: 0, whiteSpace: "pre-wrap" });
 
-const heading = style({ margin: 0, fontWeight: 600, whiteSpace: "pre-wrap" });
+const heading = style({ margin: 0, fontWeight: 700, whiteSpace: "pre-wrap" });
 
 const quote = style({
   margin: 0,
@@ -60,8 +60,8 @@ const listMarker = style({
 const codeBlock = style({
   margin: 0,
   padding: 14,
-  borderRadius: 8,
-  backgroundColor: tokens.bg2,
+  borderRadius: 0,
+  backgroundColor: tokens.surfaceSunken,
   overflowX: "auto",
   fontFamily: tokens.fontMono,
   fontSize: 13,
@@ -73,8 +73,8 @@ const codeBlock = style({
 const inlineCode = style({
   paddingInline: 5,
   paddingBlock: 2,
-  borderRadius: 4,
-  backgroundColor: tokens.bg2,
+  borderRadius: 0,
+  backgroundColor: tokens.surfaceSunken,
   fontFamily: tokens.fontMono,
   fontSize: "0.86em",
   fontWeight: 400,
@@ -82,35 +82,32 @@ const inlineCode = style({
 
 const clozeBlank = style({
   paddingInline: 8,
-  borderRadius: 4,
-  backgroundColor: tokens.accentTint,
-  color: tokens.accentDeep,
+  borderRadius: 0,
+  borderWidth: 1,
+  borderStyle: "solid",
+  borderColor: tokens.ui3,
+  backgroundColor: tokens.surfaceSunken,
+  color: tokens.ink,
 });
 
 const imageFrame = style({
   alignSelf: "flex-start",
   width: "100%",
   maxWidth: "100%",
-  borderRadius: 8,
+  borderRadius: 0,
   borderWidth: 1,
   borderStyle: "solid",
-  borderColor: tokens.ui,
-  backgroundColor: tokens.bg2,
+  borderColor: tokens.borderStrong,
+  backgroundColor: tokens.surfaceSunken,
   overflow: "hidden",
-});
-
-const image = style({
-  display: "block",
-  width: "100%",
-  height: "100%",
 });
 
 const imageNote = style({
   margin: 0,
   paddingBlock: 24,
   paddingInline: 16,
-  borderRadius: 8,
-  backgroundColor: tokens.bg2,
+  borderRadius: 0,
+  backgroundColor: tokens.surfaceSunken,
   color: tokens.muted,
   fontSize: 14,
   fontWeight: 400,
@@ -203,8 +200,7 @@ function PrivateImage({ fileName, alt }: { fileName: string; alt: string }) {
         source={src}
         alt={alt}
         resizeMode="contain"
-        {...image}
-        style={ratio ? undefined : { opacity: 0 }}
+        style={{ width: "100%", height: "100%", opacity: ratio ? 1 : 0 }}
         onLoad={({ nativeEvent }) => {
           const { width, height } = nativeEvent.source;
           if (width > 0 && height > 0) setRatio(width / height);
@@ -224,11 +220,11 @@ const audioButton = style({
   minHeight: 40,
   paddingInline: 14,
   paddingBlock: 8,
-  borderRadius: 999,
+  borderRadius: 0,
   borderWidth: 1,
   borderStyle: "solid",
-  borderColor: tokens.ui3,
-  backgroundColor: { default: tokens.bg2, active: tokens.ui },
+  borderColor: tokens.borderStrong,
+  backgroundColor: { default: tokens.surface, active: tokens.surfaceSunken },
   color: tokens.ink,
   fontSize: 14,
   fontWeight: 500,

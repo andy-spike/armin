@@ -29,8 +29,6 @@ export type Appearance = {
   customThemes: CustomTheme[];
 };
 
-export type ThemeTokens = Record<string, string>;
-
 export const MAX_CUSTOM_THEMES = 20;
 export const MAX_THEME_NAME_LENGTH = 40;
 export const ARMIN_LIGHT_ID = "armin-light";
@@ -76,6 +74,108 @@ const ARMIN_THEMES: ThemeDefinition[] = [
     },
   },
 ];
+
+const ARMIN_RATING_TOKENS = {
+  "rate-again": "#ff2e88",
+  "rate-again-hover": "#ff5ca2",
+  "on-rate-again": "#141414",
+  "rate-hard": "#ffe100",
+  "rate-hard-hover": "#ffec5c",
+  "on-rate-hard": "#141414",
+  "rate-good": "#0a6cff",
+  "rate-good-hover": "#0058dc",
+  "on-rate-good": "#ffffff",
+  "rate-easy": "#c9ccca",
+  "rate-easy-hover": "#dfe2e0",
+  "on-rate-easy": "#141414",
+};
+
+export const ARMIN_LIGHT_TOKENS = {
+  bg: "#eceeed",
+  "bg-2": "#e1e4e2",
+  surface: "#ffffff",
+  "surface-sunken": "#e1e4e2",
+  border: "#cfd3d1",
+  "border-strong": "#aeb3b0",
+  "ui-3": "#7b817e",
+  ink: "#141414",
+  muted: "#4b504d",
+  faint: "#5c615e",
+  accent: "#141414",
+  "accent-deep": "#c4004f",
+  "accent-tint": "#ffdcea",
+  "on-accent": "#ffffff",
+  due: "#ff2e88",
+  "due-hover": "#ff5ca2",
+  "on-due": "#141414",
+  again: "#c4004f",
+  "again-deep": "#9c003f",
+  hard: "#6f5a00",
+  "hard-deep": "#554500",
+  good: "#0050cc",
+  "good-deep": "#003e9e",
+  easy: "#4b504d",
+  "easy-deep": "#141414",
+  new: "#0048b8",
+  "new-mark": "#0a6cff",
+  "new-bg": "#dbe7ff",
+  learning: "#141414",
+  "learning-mark": "#141414",
+  "learning-bg": "#c9ccca",
+  review: "#141414",
+  "review-mark": "#ffe100",
+  "review-bg": "#fff09a",
+  relearning: "#a80044",
+  "relearning-mark": "#ff2e88",
+  "relearning-bg": "#ffdcea",
+  "shadow-overlay": "0 0 0 1px #141414",
+  ...ARMIN_RATING_TOKENS,
+};
+
+export type ThemeTokenName = keyof typeof ARMIN_LIGHT_TOKENS;
+export type ThemeTokens = Record<ThemeTokenName, string>;
+
+export const ARMIN_DARK_TOKENS: ThemeTokens = {
+  bg: "#141414",
+  "bg-2": "#1b1d1c",
+  surface: "#222423",
+  "surface-sunken": "#2b2e2c",
+  border: "#383c3a",
+  "border-strong": "#4a4e4c",
+  "ui-3": "#6c726f",
+  ink: "#f2f4f3",
+  muted: "#a7aca9",
+  faint: "#9aa09c",
+  accent: "#f2f4f3",
+  "accent-deep": "#ff5ca2",
+  "accent-tint": "#4a1a30",
+  "on-accent": "#141414",
+  due: "#ff2e88",
+  "due-hover": "#ff5ca2",
+  "on-due": "#141414",
+  again: "#ff5ca2",
+  "again-deep": "#ff85b9",
+  hard: "#ffe100",
+  "hard-deep": "#fff09a",
+  good: "#7ab0ff",
+  "good-deep": "#a5caff",
+  easy: "#c9ccca",
+  "easy-deep": "#f2f4f3",
+  new: "#8ab9ff",
+  "new-mark": "#0a6cff",
+  "new-bg": "#16294a",
+  learning: "#f2f4f3",
+  "learning-mark": "#f2f4f3",
+  "learning-bg": "#4a4e4c",
+  review: "#ffe100",
+  "review-mark": "#ffe100",
+  "review-bg": "#3b3500",
+  relearning: "#ff8fc0",
+  "relearning-mark": "#ff2e88",
+  "relearning-bg": "#4a1a30",
+  "shadow-overlay": "0 0 0 1px #6c726f",
+  ...ARMIN_RATING_TOKENS,
+};
 
 const FLEXOKI_THEMES: ThemeDefinition[] = [
   {
@@ -471,10 +571,7 @@ export function deriveThemeTokens(theme: Pick<ThemeDefinition, "seeds" | "highCo
     relearning,
     "relearning-mark": relearning,
     "relearning-bg": relearningBg,
-    "shadow-overlay":
-      scheme === "light"
-        ? "0 12px 40px -8px rgb(0 0 0 / 0.18)"
-        : "0 12px 40px -8px rgb(0 0 0 / 0.45)",
+    "shadow-overlay": `0 0 0 1px ${scheme === "light" || hc ? ink : toward(0.4)}`,
   };
   return tokens;
 }
@@ -496,6 +593,10 @@ export function resolveSlot(appearance: Appearance, slot: ThemeScheme): Resolved
     return { id, scheme: id === ARMIN_DARK_ID ? "dark" : "light", tokens: null };
   }
   return { id: theme.id, scheme: themeScheme(theme.seeds), tokens: deriveThemeTokens(theme) };
+}
+
+export function resolvedTokens({ scheme, tokens }: ResolvedTheme): ThemeTokens {
+  return tokens ?? (scheme === "dark" ? ARMIN_DARK_TOKENS : ARMIN_LIGHT_TOKENS);
 }
 
 const CUSTOM_ID = /^custom-[a-z0-9-]{1,40}$/;

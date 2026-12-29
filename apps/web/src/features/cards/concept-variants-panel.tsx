@@ -43,7 +43,7 @@ export function ConceptVariantsPanel({ flashcardId }: { flashcardId: string }) {
 
   if (isPending || !pool) {
     return (
-      <p className="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-muted">
+      <p className="border border-border-strong bg-surface px-3 py-2 text-sm text-muted">
         {isPending ? "Loading variants…" : "Variants are unavailable."}
       </p>
     );
@@ -58,7 +58,7 @@ export function ConceptVariantsPanel({ flashcardId }: { flashcardId: string }) {
   return (
     <section
       aria-label="Variants"
-      className="overflow-hidden rounded-md border border-border-strong bg-surface"
+      className="overflow-hidden border border-border-strong bg-surface"
     >
       <div
         role="status"
@@ -346,7 +346,7 @@ function VariantItem({
             type="button"
             aria-expanded={showSolution}
             onClick={() => setShowSolution((open) => !open)}
-            className="-ml-1 mt-1.5 inline-flex items-center gap-1 rounded-sm px-1 py-0.5 text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="-ml-1 mt-1.5 inline-flex items-center gap-1 px-1 py-0.5 text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <ChevronRight
               className={cn(
@@ -369,7 +369,7 @@ function VariantItem({
       {mode === "confirmDelete" && (
         <div
           role="alert"
-          className="mt-2 flex flex-wrap items-center gap-2 rounded-md border border-again/40 bg-again/5 px-3 py-2 text-sm"
+          className="mt-2 flex flex-wrap items-center gap-2 border border-again/40 bg-again/5 px-3 py-2 text-sm"
         >
           <span className="min-w-0 flex-1">Delete this variant? Reviews won't show it again.</span>
           <Button

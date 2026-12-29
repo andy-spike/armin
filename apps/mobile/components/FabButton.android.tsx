@@ -1,23 +1,23 @@
-import { style, useSystemScheme } from "one";
-import { Android } from "one/android";
+import { style } from "one";
 import { hapticAction } from "../lib/haptics";
-import { tabBarColors } from "../lib/theme";
+import { tokens } from "../lib/theme";
+import { PlusIcon } from "./Icons";
 
-const fabAnchor = style({
+const fab = style({
   position: "absolute",
   right: 20,
-  bottom: 20,
-  zIndex: 20,
-  display: "flex",
-  whiteSpace: "nowrap",
-});
-
-const fabAnchorWithSafeArea = style({
-  position: "absolute",
-  right: 20,
-  bottom: "calc(20px + env(safe-area-inset-bottom, 0px))",
-  zIndex: 20,
-  display: "flex",
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 8,
+  height: 56,
+  paddingInline: 20,
+  borderWidth: 0,
+  borderRadius: 0,
+  backgroundColor: { default: tokens.accent, active: tokens.accentDeep },
+  color: tokens.onAccent,
+  fontSize: 17,
+  fontWeight: 600,
+  lineHeight: "20px",
   whiteSpace: "nowrap",
 });
 
@@ -30,39 +30,18 @@ export function FabButton({
   onPress: () => void;
   aboveTabBar?: boolean;
 }) {
-  const scheme = useSystemScheme();
-  const colors = tabBarColors[scheme];
-  const fabWidth = Math.max(140, 74 + label.length * 9);
-
   return (
-    <div
-      {...(aboveTabBar ? fabAnchor : fabAnchorWithSafeArea)}
-      style={{ width: fabWidth, height: 56 }}
+    <button
+      type="button"
+      {...fab}
+      style={{ bottom: aboveTabBar ? 20 : "calc(20px + env(safe-area-inset-bottom, 0px))" }}
+      onClick={() => {
+        hapticAction();
+        onPress();
+      }}
     >
-      <Android.ExtendedFloatingActionButton
-        expanded
-        containerColor={colors.accent}
-        accessibilityLabel={label}
-        style={{ width: fabWidth, height: 56 }}
-        composeStyle={{ width: fabWidth, height: 56 }}
-        onClick={() => {
-          hapticAction();
-          onPress();
-        }}
-      >
-        <Android.ExtendedFloatingActionButton.Icon>
-          <Android.Icon name="add" size={22} composeStyle={{ foregroundColor: colors.paper }} />
-        </Android.ExtendedFloatingActionButton.Icon>
-        <Android.ExtendedFloatingActionButton.Text>
-          <Android.Text
-            text={label}
-            fontSize={15}
-            fontWeight="medium"
-            maxLines={1}
-            composeStyle={{ foregroundColor: colors.paper }}
-          />
-        </Android.ExtendedFloatingActionButton.Text>
-      </Android.ExtendedFloatingActionButton>
-    </div>
+      <PlusIcon size={20} aria-hidden="true" />
+      {label}
+    </button>
   );
 }

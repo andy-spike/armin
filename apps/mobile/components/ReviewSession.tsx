@@ -1,7 +1,7 @@
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { style } from "one";
-import { Menu } from "one/ui";
 import { useMutation, useQuery } from "convex/react";
+import { ActionMenu } from "./ActionMenu";
 import { matchesTypeAnswer, renderClozeText } from "@armin/core/flashcard-rules";
 import type {
   ClozeContent,
@@ -21,7 +21,7 @@ import {
 import { hapticRate, hapticReveal, hapticSelect } from "../lib/haptics";
 import { readCached, writeCached } from "../lib/local-cache";
 import { prewarmReviewPreview, REVIEW_WINDOW_SIZE } from "../lib/prewarm";
-import { tokens, uiStyles } from "../lib/theme";
+import { uiStyles } from "../lib/theme";
 import { useLatest } from "../lib/use-latest";
 import { useStudyClock } from "../lib/use-study-clock";
 import { AnswerCheck } from "./AnswerCheck";
@@ -38,18 +38,14 @@ import {
   card,
   cardMeta,
   dock,
-  iconTrigger,
   metaRight,
   prefetchItemAssets,
   prewarmCardAst,
-  ratingButton,
-  ratingGrid,
-  RATINGS,
+  RatingButtons,
   RevealedAnswer,
   reviewScreen,
   session,
   SESSION_CLOCK_REFRESH_MS,
-  suggested,
   tabDock,
   truncated,
   utilityBar,
@@ -476,13 +472,13 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
       {...style(uiStyles.screen, reviewScreen)}
     >
       <div {...session}>
-        {deckId ? <BackButton label="Back" fallback={`/deck/${deckId}`} /> : null}
+        {deckId ? <BackButton label="Deck" fallback={`/deck/${deckId}`} /> : null}
         <header {...uiStyles.pageHeader}>
           <h1 {...style(deckId ? uiStyles.sectionHeading : uiStyles.displayHeading, truncated)}>
             {deckName ?? "Review"}
           </h1>
           {remaining > 0 ? (
-            <span {...uiStyles.monoText} style={{ flexShrink: 0, color: tokens.muted }}>
+            <span {...uiStyles.metaText} style={{ flexShrink: 0 }}>
               {remaining} left
             </span>
           ) : null}
@@ -533,34 +529,39 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
                 <div {...metaRight}>
                   {currentItem.isNew ? <StateChip state={0} /> : null}
                   {liveReady ? (
-                    <Menu.Root>
-                      <Menu.Trigger aria-label="Card options" {...iconTrigger}>
-                        <MoreVerticalIcon size={18} />
-                      </Menu.Trigger>
-                      <Menu.Popup side="bottom" align="end">
-                        <Menu.Item onClick={() => setInfoFlashcardId(currentItem.flashcardId)}>
-                          Card info
-                        </Menu.Item>
-                        {isMobileEditableType(currentItem.type) ? (
-                          <Menu.Item onClick={() => setEditFlashcardId(currentItem.flashcardId)}>
-                            Edit card
-                          </Menu.Item>
-                        ) : null}
-                        {currentItem.type === "concept" ? (
-                          <Menu.Item onClick={() => void handleFlagVariant()}>
-                            Flag exercise
-                          </Menu.Item>
-                        ) : null}
-                        <Menu.Separator />
-                        <Menu.Item onClick={() => void handleBury()}>Bury until tomorrow</Menu.Item>
-                        <Menu.Item onClick={() => void handleArchiveCurrent()}>
-                          Archive card
-                        </Menu.Item>
-                        <Menu.Item onClick={() => setDeleteFlashcardId(currentItem.flashcardId)}>
-                          Delete card
-                        </Menu.Item>
-                      </Menu.Popup>
-                    </Menu.Root>
+                    <ActionMenu
+                      label="Card options"
+                      groups={[
+                        [
+                          {
+                            label: "Card info",
+                            onSelect: () => setInfoFlashcardId(currentItem.flashcardId),
+                          },
+                          ...(isMobileEditableType(currentItem.type)
+                            ? [
+                                {
+                                  label: "Edit card",
+                                  onSelect: () => setEditFlashcardId(currentItem.flashcardId),
+                                },
+                              ]
+                            : []),
+                          ...(currentItem.type === "concept"
+                            ? [{ label: "Flag exercise", onSelect: () => void handleFlagVariant() }]
+                            : []),
+                        ],
+                        [
+                          { label: "Bury until tomorrow", onSelect: () => void handleBury() },
+                          { label: "Archive card", onSelect: () => void handleArchiveCurrent() },
+                          {
+                            label: "Delete card",
+                            destructive: true,
+                            onSelect: () => setDeleteFlashcardId(currentItem.flashcardId),
+                          },
+                        ],
+                      ]}
+                    >
+                      <MoreVerticalIcon size={18} />
+                    </ActionMenu>
                   ) : null}
                 </div>
               </div>
@@ -641,25 +642,14 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
               </div>
 
               {revealed ? (
-                <div role="group" aria-label="Rate your recall" {...ratingGrid}>
-                  {RATINGS.map(({ rating, label, color }) => (
-                    <button
-                      key={rating}
-                      type="button"
-                      {...style(ratingButton, rating === suggestedRating && suggested)}
-                      style={{ backgroundColor: color }}
-                      disabled={!liveReady || actionBusy}
-                      onClick={() => handleRate(rating)}
-                    >
-                      <span style={{ fontSize: 15, fontWeight: 600, lineHeight: "20px" }}>
-                        {label}
-                      </span>
-                      <span {...uiStyles.monoText}>{intervalByRating.get(rating) ?? "…"}</span>
-                    </button>
-                  ))}
-                </div>
+                <RatingButtons
+                  suggestedRating={suggestedRating}
+                  intervals={intervalByRating}
+                  disabled={!liveReady || actionBusy}
+                  onRate={handleRate}
+                />
               ) : (
-                <Button large onClick={handleReveal}>
+                <Button large action onClick={handleReveal}>
                   {isTypeAnswer ? "Check answer" : "Show answer"}
                 </Button>
               )}

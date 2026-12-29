@@ -23,7 +23,7 @@ Every file here is generated. Change the scripts, not the SVGs.
 
 ## Rules
 
-- Never set "armin" in a font as the logo. Use `armin-wordmark.svg`, a lockup, or the web app's `<ArminWordmark>`.
+- Never set "armin" in a font as the logo. Use `armin-wordmark.svg`, a lockup, or `<ArminWordmark>` in the web or mobile app.
 - Pick the icon drawing for its rendered size. Don't scale the primary icon down to a favicon.
 - The bare symbol is one color, so the ground shows through the eye. Use ink on light grounds and white on dark ones.
 - Keep clear space of at least a quarter of the icon side.
@@ -36,16 +36,20 @@ Every file here is generated. Change the scripts, not the SVGs.
 | `apps/web/public/favicon.ico` (16, 32, 48 px)          | `armin-icon-16/32/64.svg`        |
 | `apps/web/public/apple-touch-icon.png` (180 px)        | `armin-icon.svg`                 |
 | `apps/web/src/components/brand-paths.ts` → `brand.tsx` | small mark and wordmark geometry |
+| `apps/mobile/components/brand-paths.ts` → `Brand.tsx`  | small mark and wordmark geometry |
+| `apps/mobile/assets/icon.png` (1024 px)                | `armin-icon.svg`                 |
+| `apps/mobile/assets/adaptive-icon.png` (1024 px)       | `armin-adaptive-foreground.svg`  |
+| `apps/mobile/assets/favicon.png` (48 px)               | `armin-icon-64.svg`              |
 | `plugins/armin/assets/logo.png` (512 px)               | `armin-icon.svg`                 |
 
-The mobile app still ships the previous icon, mark, and wordmark. `armin-icon.svg` and `armin-adaptive-foreground.svg` are ready for it.
+`apps/mobile/one.config.ts` puts `icon.png` on the iOS home screen and the splash screen, and `adaptive-icon.png` over magenta on Android.
 
 ## Regenerating
 
 From the repository root:
 
 ```bash
-# 1. All SVGs and brand-paths.ts (needs uv):
+# 1. All SVGs and both brand-paths.ts files (needs uv):
 uv run --with shapely python design/logo/scripts/generate.py
 
 # 2. PNG and ICO files (needs rsvg-convert and ImageMagick):

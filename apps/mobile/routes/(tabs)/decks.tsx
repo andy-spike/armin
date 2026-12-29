@@ -15,15 +15,23 @@ import { prewarmDeck } from "../../lib/prewarm";
 import { tokens, uiStyles } from "../../lib/theme";
 import { useStudyClock } from "../../lib/use-study-clock";
 
-const deckRow = style({
+export { ScreenError as ErrorBoundary } from "../../components/ScreenError";
+
+const deckStack = style({
   display: "flex",
   flexDirection: "column",
   gap: 10,
-  paddingBlock: 16,
-  borderBottomWidth: 1,
-  borderBottomStyle: "solid",
-  borderBottomColor: tokens.ui,
-  backgroundColor: { default: "transparent", active: tokens.bg2 },
+});
+
+const deckTile = style({
+  display: "flex",
+  flexDirection: "column",
+  gap: 12,
+  padding: 16,
+  borderWidth: 1,
+  borderStyle: "solid",
+  borderColor: tokens.border,
+  backgroundColor: { default: tokens.surface, active: tokens.surfaceSunken },
 });
 
 const deckTop = style({
@@ -45,9 +53,8 @@ const deckName = style({
   WebkitBoxOrient: "vertical",
   WebkitLineClamp: 2,
   overflow: "hidden",
-  fontFamily: tokens.fontSerif,
   fontSize: 19,
-  fontWeight: 600,
+  fontWeight: 700,
   lineHeight: "26px",
   letterSpacing: "-0.01em",
   color: tokens.ink,
@@ -58,82 +65,121 @@ const deckDescription = style({
   WebkitBoxOrient: "vertical",
   WebkitLineClamp: 1,
   overflow: "hidden",
-  fontSize: 14,
+  fontSize: 15,
   lineHeight: "20px",
   color: tokens.muted,
 });
 
-const duePill = style({
-  flexShrink: 0,
-  paddingBlock: 3,
-  paddingInline: 10,
-  borderRadius: 999,
-  backgroundColor: tokens.accentTint,
-  color: tokens.accentDeep,
-  fontSize: 13,
-  fontWeight: 600,
-  lineHeight: "20px",
-  fontVariantNumeric: "tabular-nums",
-});
-
-const deckMeta = style({
+const deckLearned = style({
   display: "flex",
-  alignItems: "center",
-  gap: 12,
+  flexDirection: "column",
+  gap: 6,
 });
 
-const masteryTrack = style({
-  flex: 1,
-  height: 3,
-  borderRadius: 999,
-  backgroundColor: tokens.ui,
+const learnedTrack = style({
+  display: "block",
+  height: 6,
+  backgroundColor: tokens.border,
   overflow: "hidden",
 });
 
-const masteryFill = style({
-  height: 3,
-  borderRadius: 999,
+const learnedFill = style({
+  display: "block",
+  height: 6,
   backgroundColor: tokens.accent,
 });
 
-function DeckRow({ deck }: { deck: DeckWithStats }) {
+const deckCounts = style({
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  columnGap: 12,
+  rowGap: 4,
+});
+
+const countMark = style({
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 6,
+});
+
+const countDot = style({
+  flexShrink: 0,
+  width: 8,
+  height: 8,
+});
+
+function DeckCount({
+  color,
+  label,
+  emphatic = false,
+}: {
+  color: string;
+  label: string;
+  emphatic?: boolean;
+}) {
+  return (
+    <span {...countMark}>
+      <span aria-hidden="true" {...countDot} style={{ backgroundColor: color }} />
+      <span
+        {...uiStyles.metaText}
+        style={emphatic ? { color: tokens.ink, fontWeight: 600 } : undefined}
+      >
+        {label}
+      </span>
+    </span>
+  );
+}
+
+function DeckTile({ deck }: { deck: DeckWithStats }) {
   const warm = () => prewarmDeck(deck.id);
+  const learned = deck.total > 0 ? Math.min(100, (deck.learned / deck.total) * 100) : 0;
 
   return (
-    <Link href={`/deck/${deck.id}`} {...deckRow} onPointerDown={warm} onTouchStart={warm}>
+    <Link href={`/deck/${deck.id}`} {...deckTile} onPointerDown={warm} onTouchStart={warm}>
       <span {...deckTop}>
         <span {...deckText}>
           <span {...deckName}>{deck.name}</span>
           {deck.description ? <span {...deckDescription}>{deck.description}</span> : null}
         </span>
-        {deck.due > 0 ? <span {...duePill}>{deck.due} due</span> : null}
-      </span>
-      <span {...deckMeta}>
         {deck.pinnedAt ? (
-          <span role="img" aria-label="Pinned" style={{ display: "flex", color: tokens.muted }}>
+          <span
+            role="img"
+            aria-label="Pinned"
+            style={{ display: "flex", flexShrink: 0, marginTop: 6, color: tokens.muted }}
+          >
             <PinIcon size={14} aria-hidden="true" />
           </span>
         ) : null}
-        {deck.total > 0 ? (
-          <>
+      </span>
+      {deck.total > 0 ? (
+        <>
+          <span {...deckLearned}>
             <span {...uiStyles.metaText}>
               {deck.learned} of {deck.total} learned
-              {deck.newCount > 0 ? ` · ${deck.newCount} new` : ""}
             </span>
-            <span aria-hidden="true" {...masteryTrack}>
-              <span
-                {...masteryFill}
-                style={{
-                  display: "block",
-                  width: `${Math.min(100, (deck.learned / deck.total) * 100)}%`,
-                }}
-              />
+            <span aria-hidden="true" {...learnedTrack}>
+              <span {...learnedFill} style={{ width: `${learned}%` }} />
             </span>
-          </>
-        ) : (
-          <span {...uiStyles.metaText}>No cards yet</span>
-        )}
-      </span>
+          </span>
+          <span {...deckCounts}>
+            {deck.due > 0 ? (
+              <DeckCount color={tokens.due} label={`${deck.due} due`} emphatic />
+            ) : null}
+            {deck.newCount > 0 ? (
+              <DeckCount color={tokens.newMark} label={`${deck.newCount} new`} />
+            ) : null}
+            {deck.learning > 0 ? (
+              <DeckCount color={tokens.learningMark} label={`${deck.learning} learning`} />
+            ) : null}
+            {deck.due === 0 && deck.newCount === 0 ? (
+              <span {...uiStyles.metaText}>All caught up</span>
+            ) : null}
+          </span>
+        </>
+      ) : (
+        <span {...uiStyles.metaText}>No cards yet</span>
+      )}
     </Link>
   );
 }
@@ -199,11 +245,11 @@ export default function DecksTabScreen() {
                 {totalDue > 0 ? `${totalDue} due today` : "nothing due"}
               </p>
               <div
-                {...uiStyles.ruledList}
+                {...deckStack}
                 style={{ paddingBottom: process.env.ONE_PLATFORM === "android" ? 80 : 0 }}
               >
                 {sortedDecks.map((deck) => (
-                  <DeckRow key={deck.id} deck={deck} />
+                  <DeckTile key={deck.id} deck={deck} />
                 ))}
               </div>
             </>

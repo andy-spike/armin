@@ -1,18 +1,19 @@
 import { MarkerType, Position, type Edge, type XYPosition } from "@xyflow/react";
+import { stripMarkdownForPreview } from "@/lib/markdown-preview";
 import type { UiDeckGraph } from "@/types/view-models";
 import { CARD_NODE_HEIGHT, CARD_NODE_WIDTH } from "@/features/graph/graph-dimensions";
 import type { CardFlowNode } from "@/features/graph/flashcard-node";
 
 const CARD_PREVIEW_LIMIT = 240;
 
-export const EDGE_STROKE = "var(--color-border-strong)";
+export const EDGE_STROKE = "var(--color-faint)";
 export const EDGE_STROKE_ACCENT = "var(--color-accent)";
 
 export const EDGE_MARKER_END = {
   type: MarkerType.ArrowClosed,
   width: 14,
   height: 14,
-  color: "var(--color-border-strong)",
+  color: EDGE_STROKE,
 } as const;
 
 export const EDGE_MARKER_END_ACCENT = {
@@ -88,7 +89,7 @@ function fallbackPositionFor(index: number) {
 }
 
 export function graphNodePreview(value: string) {
-  const compact = value.replace(/\s+/g, " ").trim();
+  const compact = stripMarkdownForPreview(value) || value.replace(/\s+/g, " ").trim();
   if (compact.length <= CARD_PREVIEW_LIMIT) return compact;
   return `${compact.slice(0, CARD_PREVIEW_LIMIT - 1).trimEnd()}…`;
 }

@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { style, useParams, useSearchParams } from "one";
-import { Values, useValue } from "one/values";
 import { useMutation, useQuery } from "convex/react";
 import { matchesTypeAnswer, renderClozeText } from "@armin/core/flashcard-rules";
 import type {
@@ -19,6 +18,16 @@ import { CardInfoDialog } from "../../components/CardInfoDialog";
 import { UndoIcon } from "../../components/Icons";
 import { ImageOcclusionReview } from "../../components/ImageOcclusionReview";
 import { ProgressBar } from "../../components/ProgressBar";
+import {
+  card,
+  cardMeta,
+  dock,
+  RatingButtons,
+  RevealedAnswer,
+  session,
+  truncated,
+  utilityBar,
+} from "../../components/review-session-styles";
 import { StateChip } from "../../components/StateChip";
 import { EmptyState, LoadingState } from "../../components/States";
 import { useSessionUserId } from "../../lib/auth-client";
@@ -26,116 +35,14 @@ import { cardTypeLabel, errorMessage, newRequestId, plural } from "../../lib/for
 import { hapticRate, hapticReveal, hapticSelect } from "../../lib/haptics";
 import { queryNowBucket, readCachedDeck } from "../../lib/local-cache";
 import { fetchPrivateMediaDataUrl, prefetchCardMedia } from "../../lib/media";
-import { bottomInset, tokens, uiStyles } from "../../lib/theme";
+import { uiStyles } from "../../lib/theme";
 
-const RATINGS = [
-  { rating: 1 as const, label: "Again", color: tokens.again },
-  { rating: 2 as const, label: "Hard", color: tokens.hard },
-  { rating: 3 as const, label: "Good", color: tokens.good },
-  { rating: 4 as const, label: "Easy", color: tokens.easy },
-];
+export { ScreenError as ErrorBoundary } from "../../components/ScreenError";
 
 type CramUndo = {
   cramLogId: Id<"cramLogs">;
   reviewUnitId: Id<"reviewUnits">;
 };
-
-const session = style({
-  display: "flex",
-  flexDirection: "column",
-  flex: "1 0 auto",
-  width: "100%",
-  maxWidth: 600,
-  marginInline: "auto",
-  paddingInline: 20,
-  paddingTop: 20,
-});
-
-const card = style({
-  display: "flex",
-  flexDirection: "column",
-  flex: "1 0 auto",
-  gap: 20,
-  minHeight: 240,
-  marginTop: 20,
-  padding: 24,
-  borderRadius: 16,
-  borderWidth: 1,
-  borderStyle: "solid",
-  borderColor: tokens.ui2,
-  backgroundColor: tokens.paper,
-});
-
-const cardMeta = style({
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: 8,
-  minHeight: 24,
-});
-
-const truncated = style({
-  minWidth: 0,
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
-});
-
-const answer = style({
-  display: "flex",
-  flexDirection: "column",
-  gap: 20,
-  paddingTop: 20,
-  borderTopWidth: 1,
-  borderTopStyle: "solid",
-  borderTopColor: tokens.ui2,
-});
-
-const dock = style({
-  position: "sticky",
-  bottom: 0,
-  backgroundColor: tokens.paper,
-  paddingTop: 4,
-  paddingBottom: `calc(16px + ${bottomInset})`,
-});
-
-const utilityBar = style({
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: 8,
-  minHeight: 44,
-  marginBottom: 4,
-});
-
-const ratingGrid = style({
-  display: "grid",
-  gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-  gap: 8,
-});
-
-const ratingButton = style({
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center",
-  justifyContent: "center",
-  minHeight: 56,
-  paddingBlock: 8,
-  paddingInline: 4,
-  borderRadius: 8,
-  borderWidth: 0,
-  color: tokens.onAccent,
-  opacity: { default: 1, active: 0.85, disabled: 0.6 },
-  transitionProperty: "opacity",
-  transitionDuration: "80ms",
-});
-
-const suggested = style({
-  outlineWidth: 2,
-  outlineStyle: "solid",
-  outlineColor: tokens.ink,
-  outlineOffset: 2,
-});
 
 function parseStatesParam(raw: string | null) {
   if (!raw) return [0, 1, 2, 3];
@@ -331,7 +238,7 @@ function CramSessionContent() {
             <p {...uiStyles.metaText}>Practice only · doesn’t change schedule</p>
           </div>
           {remaining > 0 ? (
-            <span {...uiStyles.monoText} style={{ flexShrink: 0, color: tokens.muted }}>
+            <span {...uiStyles.metaText} style={{ flexShrink: 0 }}>
               {remaining} left
             </span>
           ) : null}
@@ -459,23 +366,12 @@ function CramSessionContent() {
               </div>
 
               {revealed ? (
-                <div role="group" aria-label="Rate your recall" {...ratingGrid}>
-                  {RATINGS.map(({ rating, label, color }) => (
-                    <button
-                      key={rating}
-                      type="button"
-                      {...style(ratingButton, rating === suggestedRating && suggested)}
-                      style={{ backgroundColor: color }}
-                      onClick={() => void handleRate(rating)}
-                    >
-                      <span style={{ fontSize: 15, fontWeight: 600, lineHeight: "20px" }}>
-                        {label}
-                      </span>
-                    </button>
-                  ))}
-                </div>
+                <RatingButtons
+                  suggestedRating={suggestedRating}
+                  onRate={(rating) => void handleRate(rating)}
+                />
               ) : (
-                <Button large onClick={handleReveal}>
+                <Button large action onClick={handleReveal}>
                   {isTypeAnswer ? "Check answer" : "Show answer"}
                 </Button>
               )}
@@ -492,22 +388,6 @@ function CramSessionContent() {
         }}
       />
     </main>
-  );
-}
-
-function RevealedAnswer({ children }: { children: ReactNode }) {
-  const opacity = useValue(0);
-  const translateY = useValue(5);
-
-  useEffect(() => {
-    void opacity.setSource(Values.timing(1, { duration: 110 }));
-    void translateY.setSource(Values.timing(0, { duration: 110 }));
-  }, [opacity, translateY]);
-
-  return (
-    <div {...answer} motion={{ opacity, translateY }}>
-      {children}
-    </div>
   );
 }
 

@@ -4,7 +4,8 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@armin/backend/api";
 import type { Id } from "@armin/backend/types";
 import { errorMessage, plural } from "../lib/format";
-import { tokens, uiStyles } from "../lib/theme";
+import { uiStyles } from "../lib/theme";
+import { AppDialog } from "./AppDialog";
 import { Button, buttonStyle } from "./Button";
 
 export function DeleteCardDialog({
@@ -58,48 +59,43 @@ export function DeleteCardDialog({
   };
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange} presentation="adaptive">
-      <Dialog.Viewport>
-        <Dialog.Backdrop {...uiStyles.dialogBackdrop} />
-        <Dialog.Popup {...uiStyles.dialogPopup}>
-          <Dialog.Title {...uiStyles.sectionHeading}>Delete flashcard?</Dialog.Title>
-          <Dialog.Description {...uiStyles.mutedText}>
-            This permanently removes the card and its review history.
-          </Dialog.Description>
+    <AppDialog open={open} onOpenChange={onOpenChange}>
+      <Dialog.Title {...uiStyles.sectionHeading}>Delete flashcard?</Dialog.Title>
+      <Dialog.Description {...uiStyles.mutedText}>
+        This permanently removes the card and its review history.
+      </Dialog.Description>
 
-          {consequences ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              {consequences.reviewLogCount > 0 ? (
-                <p {...uiStyles.metaText}>
-                  • Deletes {plural(consequences.reviewLogCount, "past review")}.
-                </p>
-              ) : null}
-              {consequences.dependentCount > 0 ? (
-                <p {...uiStyles.metaText}>
-                  • Unlinks {plural(consequences.dependentCount, "dependent card")} that use this as
-                  a prerequisite.
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-
-          {error ? (
-            <p role="alert" {...uiStyles.errorText}>
-              {error}
+      {consequences ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          {consequences.reviewLogCount > 0 ? (
+            <p {...uiStyles.metaText}>
+              • Deletes {plural(consequences.reviewLogCount, "past review")}.
             </p>
           ) : null}
+          {consequences.dependentCount > 0 ? (
+            <p {...uiStyles.metaText}>
+              • Unlinks {plural(consequences.dependentCount, "dependent card")} that use this as a
+              prerequisite.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
-          <div {...uiStyles.dialogActions} style={{ flexWrap: "wrap" }}>
-            <Dialog.Close {...buttonStyle("outline")}>Cancel</Dialog.Close>
-            <Button variant="outline" disabled={busy} onClick={() => void handleArchive()}>
-              Archive instead
-            </Button>
-            <Button variant="outline" busy={busy} onClick={() => void handleDelete()}>
-              <span style={{ color: tokens.danger }}>Delete</span>
-            </Button>
-          </div>
-        </Dialog.Popup>
-      </Dialog.Viewport>
-    </Dialog.Root>
+      {error ? (
+        <p role="alert" {...uiStyles.errorText}>
+          {error}
+        </p>
+      ) : null}
+
+      <div {...uiStyles.dialogActions} style={{ flexWrap: "wrap" }}>
+        <Dialog.Close {...buttonStyle("outline")}>Cancel</Dialog.Close>
+        <Button variant="outline" disabled={busy} onClick={() => void handleArchive()}>
+          Archive instead
+        </Button>
+        <Button variant="destructive" busy={busy} onClick={() => void handleDelete()}>
+          Delete
+        </Button>
+      </div>
+    </AppDialog>
   );
 }

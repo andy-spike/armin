@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Dialog } from "one/ui";
 import { useMutation, useQuery } from "convex/react";
+import { AppDialog } from "./AppDialog";
 import { api } from "@armin/backend/api";
 import type { Id } from "@armin/backend/types";
 import { errorMessage, plural } from "../lib/format";
-import { tokens, uiStyles } from "../lib/theme";
+import { uiStyles } from "../lib/theme";
 import { Button, buttonStyle } from "./Button";
 
 export function EditDeckDialog({
@@ -22,20 +23,15 @@ export function EditDeckDialog({
   onOpenChange: (next: boolean) => void;
 }) {
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange} presentation="adaptive">
-      <Dialog.Viewport>
-        <Dialog.Backdrop {...uiStyles.dialogBackdrop} />
-        <Dialog.Popup {...uiStyles.dialogPopup}>
-          {open ? (
-            <EditDeckForm
-              key={`${deck.id}-${deck.version}`}
-              deck={deck}
-              onClose={() => onOpenChange(false)}
-            />
-          ) : null}
-        </Dialog.Popup>
-      </Dialog.Viewport>
-    </Dialog.Root>
+    <AppDialog open={open} onOpenChange={onOpenChange}>
+      {open ? (
+        <EditDeckForm
+          key={`${deck.id}-${deck.version}`}
+          deck={deck}
+          onClose={() => onOpenChange(false)}
+        />
+      ) : null}
+    </AppDialog>
   );
 }
 
@@ -159,30 +155,25 @@ export function DeleteDeckDialog({
   };
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange} presentation="adaptive">
-      <Dialog.Viewport>
-        <Dialog.Backdrop {...uiStyles.dialogBackdrop} />
-        <Dialog.Popup {...uiStyles.dialogPopup}>
-          <Dialog.Title {...uiStyles.sectionHeading}>Delete “{deckName}”?</Dialog.Title>
-          <Dialog.Description {...uiStyles.mutedText}>
-            {cardCount > 0
-              ? `This permanently deletes the deck, ${plural(cardCount, "flashcard")}, and their review history.`
-              : "This permanently deletes the deck."}
-          </Dialog.Description>
-          {error ? (
-            <p role="alert" {...uiStyles.errorText}>
-              {error}
-            </p>
-          ) : null}
-          <div {...uiStyles.dialogActions}>
-            <Dialog.Close {...buttonStyle("outline")}>Cancel</Dialog.Close>
-            <Button variant="outline" busy={busy} onClick={() => void handleDelete()}>
-              <span style={{ color: tokens.danger }}>Delete deck</span>
-            </Button>
-          </div>
-        </Dialog.Popup>
-      </Dialog.Viewport>
-    </Dialog.Root>
+    <AppDialog open={open} onOpenChange={onOpenChange}>
+      <Dialog.Title {...uiStyles.sectionHeading}>Delete “{deckName}”?</Dialog.Title>
+      <Dialog.Description {...uiStyles.mutedText}>
+        {cardCount > 0
+          ? `This permanently deletes the deck, ${plural(cardCount, "flashcard")}, and their review history.`
+          : "This permanently deletes the deck."}
+      </Dialog.Description>
+      {error ? (
+        <p role="alert" {...uiStyles.errorText}>
+          {error}
+        </p>
+      ) : null}
+      <div {...uiStyles.dialogActions}>
+        <Dialog.Close {...buttonStyle("outline")}>Cancel</Dialog.Close>
+        <Button variant="destructive" busy={busy} onClick={() => void handleDelete()}>
+          Delete deck
+        </Button>
+      </div>
+    </AppDialog>
   );
 }
 
@@ -198,33 +189,28 @@ export function DeckSchedulingDialog({
   const data = useQuery(api.settings.getDeck, open ? { deckId } : "skip");
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange} presentation="adaptive">
-      <Dialog.Viewport>
-        <Dialog.Backdrop {...uiStyles.dialogBackdrop} />
-        <Dialog.Popup {...uiStyles.dialogPopup}>
-          <Dialog.Title {...uiStyles.sectionHeading}>Deck scheduling</Dialog.Title>
-          {data ? (
-            <DeckSchedulingForm
-              key={`${deckId}-${data.overrides.requestRetention ?? "g"}-${data.overrides.maximumInterval ?? "g"}`}
-              deckId={deckId}
-              globalRetention={Math.round(data.global.requestRetention * 100)}
-              globalMaxInterval={data.global.maximumInterval}
-              initialRetention={
-                data.overrides.requestRetention != null
-                  ? String(Math.round(data.overrides.requestRetention * 100))
-                  : ""
-              }
-              initialMaxInterval={
-                data.overrides.maximumInterval != null ? String(data.overrides.maximumInterval) : ""
-              }
-              onClose={() => onOpenChange(false)}
-            />
-          ) : (
-            <p {...uiStyles.mutedText}>Loading deck settings…</p>
-          )}
-        </Dialog.Popup>
-      </Dialog.Viewport>
-    </Dialog.Root>
+    <AppDialog open={open} onOpenChange={onOpenChange}>
+      <Dialog.Title {...uiStyles.sectionHeading}>Deck scheduling</Dialog.Title>
+      {data ? (
+        <DeckSchedulingForm
+          key={`${deckId}-${data.overrides.requestRetention ?? "g"}-${data.overrides.maximumInterval ?? "g"}`}
+          deckId={deckId}
+          globalRetention={Math.round(data.global.requestRetention * 100)}
+          globalMaxInterval={data.global.maximumInterval}
+          initialRetention={
+            data.overrides.requestRetention != null
+              ? String(Math.round(data.overrides.requestRetention * 100))
+              : ""
+          }
+          initialMaxInterval={
+            data.overrides.maximumInterval != null ? String(data.overrides.maximumInterval) : ""
+          }
+          onClose={() => onOpenChange(false)}
+        />
+      ) : (
+        <p {...uiStyles.mutedText}>Loading deck settings…</p>
+      )}
+    </AppDialog>
   );
 }
 

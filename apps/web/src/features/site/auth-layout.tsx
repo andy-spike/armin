@@ -104,6 +104,9 @@ export function authErrorMessage(
   }
   if (error.code === "EMAIL_UNAVAILABLE") return EMAIL_UNAVAILABLE_MESSAGE;
   if (error.code === "INVALID_EMAIL_OR_PASSWORD") return "Email or password is incorrect.";
+  if (error.code === "INVALID_EMAIL" || error.message?.startsWith("[body.email]")) {
+    return "Enter a valid email address.";
+  }
   return error.message || "Something went wrong. Try again.";
 }
 

@@ -7,10 +7,13 @@ import { CheckIcon, XIcon } from "./Icons";
 const verdict = style({
   display: "flex",
   alignItems: "center",
+  alignSelf: "flex-start",
   gap: 6,
   margin: 0,
+  paddingBlock: 4,
+  paddingInline: 8,
   fontSize: 15,
-  fontWeight: 500,
+  fontWeight: 600,
   lineHeight: "22px",
 });
 
@@ -31,15 +34,13 @@ const answerLine = style({
 });
 
 const wrong = style({
-  borderRadius: 3,
-  backgroundColor: tokens.relearningSoft,
+  backgroundColor: tokens.relearningBg,
   color: tokens.relearning,
   textDecorationLine: "line-through",
 });
 
 const missed = style({
-  borderRadius: 3,
-  backgroundColor: tokens.reviewSoft,
+  backgroundColor: tokens.reviewBg,
   color: tokens.review,
   textDecorationLine: "underline",
 });
@@ -80,7 +81,11 @@ export function AnswerCheck({
 
   if (correct) {
     return (
-      <p role="status" {...verdict} style={{ color: tokens.review }}>
+      <p
+        role="status"
+        {...verdict}
+        style={{ backgroundColor: tokens.reviewBg, color: tokens.review }}
+      >
         <CheckIcon size={18} aria-hidden="true" />
         Correct
       </p>
@@ -89,7 +94,11 @@ export function AnswerCheck({
 
   return (
     <div {...comparison}>
-      <p role="status" {...verdict} style={{ color: tokens.relearning }}>
+      <p
+        role="status"
+        {...verdict}
+        style={{ backgroundColor: tokens.relearningBg, color: tokens.relearning }}
+      >
         <XIcon size={18} aria-hidden="true" />
         {typed.trim() ? "Not quite" : "No answer typed"}
       </p>

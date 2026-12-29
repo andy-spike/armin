@@ -232,6 +232,9 @@ html:is([data-site], :has(> body > .site)) body {
 .site-prompt {
   color: var(--site-muted);
 }
+.site-prompt + .site-table {
+  margin-top: 0.75rem;
+}
 .site-prompt strong {
   color: var(--site-text);
 }
@@ -609,6 +612,11 @@ html:is([data-site], :has(> body > .site)) body {
   }
   .site-logo {
     font-size: 1.625rem;
+  }
+  .site-top nav .site-source {
+    justify-content: center;
+    width: 2.75rem;
+    margin-inline: -0.875rem;
   }
   .site-top nav .site-source:has(+ a) {
     display: none;

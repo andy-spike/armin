@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { SearchableSelect } from "@/components/ui/combobox";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -31,7 +32,7 @@ function timeZoneOptions(current: string) {
   }
   if (!zones.includes("UTC")) zones = ["UTC", ...zones];
   if (current && !zones.includes(current)) zones = [current, ...zones];
-  return zones;
+  return zones.map((zone) => ({ value: zone, label: zone }));
 }
 
 export function AccountSettings() {
@@ -52,7 +53,7 @@ export function AccountSettings() {
   const googleAvailable = features.data?.google === true;
 
   const timeZone = viewer.data?.library?.timeZone ?? "UTC";
-  const zones = useMemo(() => timeZoneOptions(timeZone), [timeZone]);
+  const zoneOptions = useMemo(() => timeZoneOptions(timeZone), [timeZone]);
   const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   const setTimeZone = useArminMutation({
@@ -161,19 +162,17 @@ export function AccountSettings() {
           hint={detected && detected !== timeZone ? `This device is in ${detected}.` : undefined}
           last
         >
-          <select
+          <SearchableSelect
             aria-label="Time zone"
-            className="h-8 max-w-[12rem] rounded-md border border-border-strong bg-surface px-2 text-sm text-ink focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tint"
+            className="w-56"
             value={timeZone}
-            disabled={setTimeZone.isPending}
-            onChange={(event) => setTimeZone.mutate(event.target.value)}
-          >
-            {zones.map((zone) => (
-              <option key={zone} value={zone}>
-                {zone}
-              </option>
-            ))}
-          </select>
+            options={zoneOptions}
+            searchPlaceholder="Search time zones…"
+            emptyText="No time zones found."
+            onValueChange={(zone) => {
+              if (zone && zone !== timeZone) setTimeZone.mutate(zone);
+            }}
+          />
         </Row>
       </Section>
 

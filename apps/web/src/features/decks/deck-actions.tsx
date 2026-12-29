@@ -106,6 +106,7 @@ export function useDeckActions({ onDeleted }: { onDeleted?: (deck: UiDeck) => vo
         onSubmit={submitRename}
       >
         <Input
+          aria-label="Deck name"
           placeholder="Deck name"
           value={renameName}
           autoFocus

@@ -25,9 +25,8 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { Progress } from "@/components/ui/progress";
-import { DeckGridSkeleton } from "@/components/page-skeletons";
+import { DeckGridSkeleton, StudyActivitySkeleton } from "@/components/page-skeletons";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Skeleton } from "@/components/ui/skeleton";
 import { ReviewHeatmap } from "@/features/review/review-heatmap";
 import { SortControl } from "@/features/decks/sort-control";
 import { DeckActionItems, useDeckActions } from "@/features/decks/deck-actions";
@@ -97,14 +96,16 @@ function DecksPage() {
         <div>
           <h1 className="page-title">Decks</h1>
           <p className="mt-1.5 text-sm text-muted">
-            {!isLoading
-              ? `${decks.length} ${decks.length === 1 ? "deck" : "decks"}, building toward what's next.`
+            {decks.length > 0
+              ? `${plural(decks.length, "deck")}, building toward what's next.`
               : "Your study decks live here."}
           </p>
         </div>
-        <Button data-testid="new-deck-button" onClick={() => setOpen(true)}>
-          <Plus className="h-4 w-4" /> New deck
-        </Button>
+        {(isLoading || decks.length > 0) && (
+          <Button data-testid="new-deck-button" onClick={() => setOpen(true)}>
+            <Plus className="h-4 w-4" /> New deck
+          </Button>
+        )}
       </header>
 
       {decks.length > 0 && (
@@ -213,7 +214,7 @@ function StudyActivity({
         </div>
         <Link
           to="/stats"
-          className="inline-flex shrink-0 items-center gap-1.5 link text-sm focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+          className="inline-flex min-h-6 shrink-0 items-center gap-1.5 link text-sm focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
         >
           View stats
           <ArrowRight className="size-3.5" aria-hidden />
@@ -221,15 +222,7 @@ function StudyActivity({
       </div>
       <div className="px-4 py-3">
         {loading ? (
-          <div className="flex flex-col gap-6 md:flex-row" role="status" aria-busy>
-            <span className="sr-only">Loading study activity</span>
-            <div className="grid grid-cols-3 gap-4 md:w-40 md:grid-cols-1">
-              {Array.from({ length: 3 }).map((_, index) => (
-                <Skeleton key={index} className="h-10 w-full rounded-none" />
-              ))}
-            </div>
-            <Skeleton className="h-[130px] w-full max-w-[420px] rounded-none" />
-          </div>
+          <StudyActivitySkeleton />
         ) : heatmap ? (
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
             <ActivitySummary heatmap={heatmap} />
@@ -259,9 +252,9 @@ function ActivitySummary({ heatmap }: { heatmap: StatsHeatmap }) {
       {items.map((item) => (
         <div key={item.label} className="min-w-0">
           <dt className="text-xs text-muted">{item.label}</dt>
-          <dd className="mt-0.5 flex items-baseline gap-1.5">
+          <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5">
             <span className="font-display text-3xl leading-none font-extrabold tabular-nums text-ink">
-              {item.value}
+              {item.value.toLocaleString()}
             </span>
             <span className="text-xs text-muted">{item.unit}</span>
           </dd>
@@ -300,7 +293,7 @@ function DeckTile({
           params={{ deckId: deck.slug }}
           data-testid="deck-card"
           aria-label={`Open deck: ${deck.name}`}
-          className="absolute inset-0 z-10 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="absolute inset-0 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         />
         <div className="pointer-events-none relative z-20 flex flex-1 flex-col">
           <div className="flex items-start justify-between gap-2">
@@ -366,7 +359,9 @@ function DeckTile({
                   <Stat color="bg-learning-mark" label={`${deck.learning} learning`} />
                 )}
                 {deck.due === 0 && deck.newCount === 0 && (
-                  <span className="text-muted">All caught up</span>
+                  <span className="text-muted">
+                    {deck.total === 0 ? "No flashcards yet" : "All caught up"}
+                  </span>
                 )}
               </div>
             </div>

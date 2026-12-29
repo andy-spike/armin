@@ -1,9 +1,8 @@
-import { useSystemScheme } from "one";
 import { Android } from "one/android";
-import { tabBarColors } from "../lib/theme";
+import { useThemeTokens } from "../lib/appearance";
 
 export function LoadingSpinner() {
-  const colors = tabBarColors[useSystemScheme()];
+  const colors = useThemeTokens();
 
   return (
     <Android.CircularProgressIndicator

@@ -22,22 +22,21 @@ const frame = style({
   position: "relative",
   width: "100%",
   maxWidth: "100%",
-  borderRadius: 10,
+  marginInline: "auto",
+  borderRadius: 0,
   borderWidth: 1,
   borderStyle: "solid",
-  borderColor: tokens.ui2,
-  backgroundColor: tokens.bg2,
+  borderColor: tokens.borderStrong,
+  backgroundColor: tokens.surfaceSunken,
   overflow: "hidden",
 });
 
-const imgStyle = style({
+const fill = {
   position: "absolute",
   inset: 0,
-  display: "block",
   width: "100%",
   height: "100%",
-  objectFit: "contain",
-});
+} as const;
 
 const placeholder = style({
   display: "flex",
@@ -55,7 +54,7 @@ const maskBase = style({
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  borderRadius: 4,
+  borderRadius: 0,
   pointerEvents: "none",
   fontWeight: 700,
   fontSize: 14,
@@ -71,10 +70,10 @@ const maskLooks = {
     color: tokens.onAccent,
   }),
   hidden: style({
-    backgroundColor: tokens.ui3,
+    backgroundColor: tokens.border,
     borderWidth: 1,
     borderStyle: "solid",
-    borderColor: tokens.muted,
+    borderColor: tokens.ui3,
     color: tokens.ink,
   }),
   revealed: style({
@@ -82,15 +81,28 @@ const maskLooks = {
     borderWidth: 3,
     borderStyle: "solid",
     borderColor: tokens.accent,
+    boxShadow: `0 0 0 2px ${tokens.surface}`,
   }),
   outline: style({
-    backgroundColor: tokens.accentTint,
+    alignItems: "flex-start",
+    justifyContent: "flex-start",
+    backgroundColor: `color-mix(in srgb, ${tokens.accent} 15%, transparent)`,
     borderWidth: 2,
     borderStyle: "solid",
     borderColor: tokens.accent,
-    color: tokens.accentDeep,
+    boxShadow: `0 0 0 2px ${tokens.surface}`,
   }),
 };
+
+const maskNumber = style({
+  paddingInline: 4,
+  paddingBottom: 2,
+  backgroundColor: tokens.accent,
+  color: tokens.onAccent,
+  fontSize: 12,
+  lineHeight: "14px",
+  fontVariantNumeric: "tabular-nums",
+});
 
 const revealedMeta = style({
   display: "flex",
@@ -175,8 +187,7 @@ function OcclusionCanvas({
         source={src}
         alt="Occlusion diagram"
         resizeMode="contain"
-        {...imgStyle}
-        style={ratio ? undefined : { opacity: 0 }}
+        style={{ ...fill, opacity: ratio ? 1 : 0 }}
         onLoad={({ nativeEvent }) => {
           const { width, height } = nativeEvent.source;
           if (width > 0 && height > 0) {
@@ -204,7 +215,9 @@ function OcclusionCanvas({
                   height: pct(box.h),
                 }}
               >
-                {badge && index === 0 ? <span>{badge}</span> : null}
+                {badge && index === 0 ? (
+                  <span {...(look === "outline" ? maskNumber : {})}>{badge}</span>
+                ) : null}
               </div>
             ));
           })

@@ -110,7 +110,7 @@ export function MoveFlashcardDialog({
           </Select>
 
           {hasLinks && (
-            <div className="rounded-md border border-border bg-surface-sunken p-3 text-sm text-muted">
+            <div className="border border-border bg-surface-sunken p-3 text-sm text-muted">
               <p>
                 Prerequisites only connect cards in the same deck, so moving this flashcard will
                 remove{" "}

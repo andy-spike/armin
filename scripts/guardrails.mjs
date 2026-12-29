@@ -444,6 +444,58 @@ function checkSurfaceIndex() {
   }
 }
 
+function cssTokens(text) {
+  return Object.fromEntries(
+    [...text.matchAll(/--armin-([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]),
+  );
+}
+
+function coreTokens(source, constant) {
+  const body = new RegExp(`const ${constant}\\b[^{]*\\{([^}]*)\\}`).exec(source)?.[1] ?? "";
+  return Object.fromEntries(
+    [...body.matchAll(/"?([\w-]+)"?: "([^"]+)"/g)].map(([, name, value]) => [name, value]),
+  );
+}
+
+function checkThemeTokenSync() {
+  const source = readFileSync(join(root, "packages/core/src/themes.ts"), "utf8");
+  const ratings = coreTokens(source, "ARMIN_RATING_TOKENS");
+  const lightTokens = { ...coreTokens(source, "ARMIN_LIGHT_TOKENS"), ...ratings };
+  const darkTokens = { ...coreTokens(source, "ARMIN_DARK_TOKENS"), ...ratings };
+  const webPath = "apps/web/src/styles/app-theme.css";
+  const mobilePath = "apps/mobile/styles/theme.css";
+  const [light = "", dark = "", shared = ""] =
+    readFileSync(join(root, webPath), "utf8").match(/\{[^}]*\}/g) ?? [];
+  const web = { light: cssTokens(light + shared), dark: cssTokens(dark + shared) };
+  const mobile = cssTokens(readFileSync(join(root, mobilePath), "utf8"));
+  const expect = (file, name, actual, expected) => {
+    if (actual === expected) return;
+    fail(
+      "theme-tokens",
+      file,
+      `--armin-${name} is ${actual ?? "missing"}, but packages/core/src/themes.ts says ${expected}.`,
+    );
+  };
+
+  for (const name of Object.keys(lightTokens)) {
+    const lightValue = lightTokens[name];
+    const darkValue = darkTokens[name];
+    expect(webPath, name, web.light[name], lightValue);
+    expect(webPath, name, web.dark[name], darkValue);
+    const outline = name === "shadow-overlay";
+    const mobileName = outline ? "outline" : name;
+    const [day, night] = [lightValue, darkValue].map((value) =>
+      outline ? value.split(" ").at(-1) : value,
+    );
+    expect(
+      mobilePath,
+      mobileName,
+      mobile[mobileName],
+      day === night ? day : `light-dark(${day}, ${night})`,
+    );
+  }
+}
+
 const updateExceptions = process.argv.includes("--update-exceptions");
 const files = trackedFiles();
 
@@ -452,6 +504,7 @@ checkFolderBreadth(files);
 checkCssAndShellComments(files);
 checkBackendAuthz();
 checkDesignTokens(files);
+checkThemeTokenSync();
 checkAgentsFiles();
 checkMarkdownLinks(files);
 checkDocsAndMcpSync(files);

@@ -11,7 +11,7 @@ import type { StatsOverview } from "@armin/backend/types";
 import { QueryError } from "@/components/route-status";
 import { Button } from "@/components/ui/button";
 import { SearchableSelect } from "@/components/ui/combobox";
-import { Skeleton } from "@/components/ui/skeleton";
+import { StatsSkeleton } from "@/components/page-skeletons";
 import { formatStudyDay, ReviewHeatmap } from "@/features/review/review-heatmap";
 import { buildDeckFilterOptions } from "@/features/cards/browse";
 import { deckNamesQuery, prefetchStatsPage, statsOverviewQuery } from "@/lib/data/queries";
@@ -81,7 +81,7 @@ function StatsPage() {
 }
 
 function StatsContent({ stats, deckLabel }: { stats: StatsOverview; deckLabel: string }) {
-  const weeks = Math.round(stats.heatmap.days.length / 7);
+  const weeks = Math.ceil(stats.heatmap.days.length / 7);
   const activeDays = stats.heatmap.days.filter((day) => day.count > 0).length;
   return (
     <div className="space-y-5">
@@ -233,7 +233,6 @@ function DayBarChart({
           y: "count",
           fill: "var(--color-accent)",
           fillOpacity: opacity,
-          radius: { end: 1 },
           states: [
             {
               when: { focus: "primary" },
@@ -256,6 +255,7 @@ function DayBarChart({
               padding: 10,
             },
             tickLabels: {
+              fontSize: 12,
               anchor: ({ index }) => (index === 0 ? "start" : index === 2 ? "end" : "middle"),
             },
           },
@@ -267,6 +267,7 @@ function DayBarChart({
           grid: { stroke: "var(--color-border)", strokeDasharray: "2 3" },
           axis: {
             line: false,
+            tickLabels: { fontSize: 12 },
             ticks: {
               count: 3,
               line: false,
@@ -443,36 +444,6 @@ function StateCounts({ states }: { states: StatsOverview["states"] }) {
           );
         })}
       </dl>
-    </div>
-  );
-}
-
-function StatsSkeleton() {
-  return (
-    <div className="space-y-4" role="status" aria-busy>
-      <span className="sr-only">Loading stats</span>
-      <div className="border border-border bg-surface p-4 sm:p-5">
-        <Skeleton className="h-5 w-32 rounded-none" />
-        <Skeleton className="mt-4 h-[74px] w-full rounded-none" />
-      </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        {Array.from({ length: 2 }).map((_, index) => (
-          <div key={index} className="border border-border bg-surface p-4 sm:p-5">
-            <Skeleton className="h-5 w-28 rounded-none" />
-            <Skeleton className="mt-4 h-32 w-full rounded-none" />
-          </div>
-        ))}
-      </div>
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="border border-border bg-surface p-4 sm:p-5 lg:col-span-2">
-          <Skeleton className="h-5 w-28 rounded-none" />
-          <Skeleton className="mt-4 h-20 w-full rounded-none" />
-        </div>
-        <div className="border border-border bg-surface p-4 sm:p-5">
-          <Skeleton className="h-5 w-20 rounded-none" />
-          <Skeleton className="mt-4 h-20 w-full rounded-none" />
-        </div>
-      </div>
     </div>
   );
 }

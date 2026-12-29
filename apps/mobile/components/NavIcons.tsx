@@ -12,8 +12,8 @@ function iconProps({ color, size }: TabIconProps) {
     fill: "none",
     stroke: typeof color === "string" ? color : "currentColor",
     strokeWidth: 1.75,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
+    strokeLinecap: "square" as const,
+    strokeLinejoin: "miter" as const,
   };
 }
 
@@ -26,7 +26,7 @@ export function ReviewTabIcon(props: TabIconProps) {
   return (
     <svg {...iconProps(props)}>
       <path d="M7 4h10" />
-      <rect x="4" y="8" width="16" height="12" rx="2" {...tint(props)} />
+      <rect x="4" y="8" width="16" height="12" {...tint(props)} />
       <path d="M8 12.5h8" />
       <path d="M8 16h5" />
     </svg>
@@ -55,9 +55,9 @@ export function BrowseTabIcon(props: TabIconProps) {
 export function StatsTabIcon(props: TabIconProps) {
   return (
     <svg {...iconProps(props)}>
-      <rect x="4" y="12" width="4" height="8" rx="1" {...tint(props)} />
-      <rect x="10" y="4" width="4" height="16" rx="1" {...tint(props)} />
-      <rect x="16" y="9" width="4" height="11" rx="1" {...tint(props)} />
+      <rect x="4" y="12" width="4" height="8" {...tint(props)} />
+      <rect x="10" y="4" width="4" height="16" {...tint(props)} />
+      <rect x="16" y="9" width="4" height="11" {...tint(props)} />
     </svg>
   );
 }

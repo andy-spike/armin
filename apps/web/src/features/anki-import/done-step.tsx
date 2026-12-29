@@ -29,15 +29,11 @@ export function DoneStep({
   const only = summary.decks.length === 1 ? summary.decks[0] : null;
 
   return (
-    <section
-      aria-labelledby="anki-done"
-      data-narrow
-      className="border border-border bg-surface shadow-overlay"
-    >
+    <section aria-labelledby="anki-done" data-narrow className="border border-border bg-surface">
       <div role="status" className="flex items-start gap-4 px-6 pt-6">
         <span
           aria-hidden
-          className="flex h-10 w-10 shrink-0 items-center justify-center border border-good/40 bg-good/10 text-good"
+          className="flex h-10 w-10 shrink-0 items-center justify-center border border-border bg-bg-2 text-ink"
         >
           <Check className="h-5 w-5" />
         </span>

@@ -2,6 +2,7 @@ import { startTransition, useCallback, useEffect, useState } from "react";
 import { style } from "one";
 import { Dialog, VirtualList } from "one/ui";
 import { usePaginatedQuery, useQuery } from "convex/react";
+import { AppDialog } from "../../components/AppDialog";
 import { api } from "@armin/backend/api";
 import { Button, buttonStyle } from "../../components/Button";
 import {
@@ -15,7 +16,9 @@ import { EmptyState, LoadingState } from "../../components/States";
 import { useSessionUserId } from "../../lib/auth-client";
 import { hapticSelect } from "../../lib/haptics";
 import { readCached, writeCached } from "../../lib/local-cache";
-import { tokens, uiStyles } from "../../lib/theme";
+import { chipStyle, tokens, uiStyles } from "../../lib/theme";
+
+export { ScreenError as ErrorBoundary } from "../../components/ScreenError";
 
 const PAGE_SIZE = 30;
 const SEARCH_DEBOUNCE_MS = 220;
@@ -77,7 +80,7 @@ const clearButton = style({
   width: 46,
   padding: 0,
   borderWidth: 0,
-  borderRadius: 8,
+  borderRadius: 0,
   backgroundColor: "transparent",
   color: tokens.muted,
 });
@@ -89,11 +92,14 @@ const searchInput = style({
 });
 
 const listHost = style({
+  display: "flex",
+  flexDirection: "column",
   flex: 1,
   minHeight: 0,
-  borderTopWidth: 1,
-  borderTopStyle: "solid",
-  borderTopColor: tokens.ui2,
+  borderWidth: 1,
+  borderBottomWidth: 0,
+  borderStyle: "solid",
+  borderColor: tokens.border,
 });
 
 const filterBadge = style({
@@ -103,10 +109,10 @@ const filterBadge = style({
   minWidth: 18,
   height: 18,
   paddingInline: 5,
-  borderRadius: 999,
+  borderRadius: 0,
   backgroundColor: tokens.accent,
   color: tokens.onAccent,
-  fontSize: 11,
+  fontSize: 12,
   fontWeight: 700,
 });
 
@@ -117,33 +123,6 @@ const sheetBody = style({
   maxHeight: "62vh",
   overflowX: "hidden",
   overflowY: "auto",
-});
-
-const chipGrid = style({
-  display: "flex",
-  flexWrap: "wrap",
-  gap: 8,
-});
-
-const chip = style({
-  display: "inline-flex",
-  alignItems: "center",
-  minHeight: 36,
-  paddingInline: 12,
-  borderRadius: 999,
-  borderWidth: 1,
-  borderStyle: "solid",
-  borderColor: tokens.ui3,
-  backgroundColor: tokens.paper,
-  color: tokens.muted,
-  fontSize: 14,
-  fontWeight: 500,
-});
-
-const chipSelected = style({
-  borderColor: tokens.accent,
-  backgroundColor: tokens.accentTint,
-  color: tokens.accentDeep,
 });
 
 export default function BrowseTabScreen() {
@@ -270,27 +249,29 @@ export default function BrowseTabScreen() {
         {showLoading ? (
           <LoadingState label="Loading flashcards…" />
         ) : displayResults.length > 0 ? (
-          <VirtualList
-            items={displayResults}
-            itemKey={(card) => card.id}
-            itemType={(card) => card.type}
-            estimatedRowHeight={92}
-            initialRowCount={7}
-            overscan={6}
-            keyboardDismissMode="on-drag"
-            onEndReached={handleEndReached}
-            renderItem={renderCard}
-            footer={
-              status === "LoadingMore" ? (
-                <p {...uiStyles.metaText} style={{ paddingBlock: 16, textAlign: "center" }}>
-                  Loading more…
-                </p>
-              ) : (
-                <div style={{ height: 32 }} />
-              )
-            }
-            {...listHost}
-          />
+          <div {...listHost}>
+            <VirtualList
+              items={displayResults}
+              itemKey={(card) => card.id}
+              itemType={(card) => card.type}
+              estimatedRowHeight={92}
+              initialRowCount={7}
+              overscan={6}
+              keyboardDismissMode="on-drag"
+              onEndReached={handleEndReached}
+              renderItem={renderCard}
+              footer={
+                status === "LoadingMore" ? (
+                  <p {...uiStyles.metaText} style={{ paddingBlock: 16, textAlign: "center" }}>
+                    Loading more…
+                  </p>
+                ) : (
+                  <div style={{ height: 32 }} />
+                )
+              }
+              style={{ flex: 1, minHeight: 0 }}
+            />
+          </div>
         ) : filtered ? (
           <EmptyState
             title="No matches"
@@ -310,128 +291,121 @@ export default function BrowseTabScreen() {
 
         <FlashcardDetailDialog card={selected} open={detailOpen} onOpenChange={setDetailOpen} />
 
-        <Dialog.Root open={filtersOpen} onOpenChange={setFiltersOpen} presentation="adaptive">
-          <Dialog.Viewport>
-            <Dialog.Backdrop {...uiStyles.dialogBackdrop} />
-            <Dialog.Popup {...uiStyles.dialogPopup}>
-              <Dialog.Title {...uiStyles.sectionHeading}>Filters & sort</Dialog.Title>
-              <div {...sheetBody}>
-                <div {...uiStyles.field}>
-                  <span {...uiStyles.labelText}>Sort by</span>
-                  <div {...chipGrid}>
-                    {SORT_OPTIONS.map((option) => {
-                      const selectedSort = sort === option.value;
-                      return (
-                        <button
-                          key={option.value}
-                          type="button"
-                          aria-pressed={selectedSort}
-                          {...style(chip, selectedSort && chipSelected)}
-                          onClick={() => {
-                            hapticSelect();
-                            startTransition(() => setSort(option.value));
-                          }}
-                        >
-                          {option.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {deckNames && deckNames.length > 0 ? (
-                  <div {...uiStyles.field}>
-                    <span {...uiStyles.labelText}>Deck</span>
-                    <div {...chipGrid}>
-                      <button
-                        type="button"
-                        aria-pressed={!deckFilter}
-                        {...style(chip, !deckFilter && chipSelected)}
-                        onClick={() => {
-                          hapticSelect();
-                          startTransition(() => setDeckFilter(undefined));
-                        }}
-                      >
-                        All decks
-                      </button>
-                      {deckNames.map((deck) => {
-                        const isSelected = deckFilter === deck.id;
-                        return (
-                          <button
-                            key={deck.id}
-                            type="button"
-                            aria-pressed={isSelected}
-                            {...style(chip, isSelected && chipSelected)}
-                            onClick={() => {
-                              hapticSelect();
-                              startTransition(() =>
-                                setDeckFilter(isSelected ? undefined : deck.id),
-                              );
-                            }}
-                          >
-                            {deck.name}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : null}
-
-                {allTags && allTags.length > 0 ? (
-                  <div {...uiStyles.field}>
-                    <span {...uiStyles.labelText}>Tag</span>
-                    <div {...chipGrid}>
-                      <button
-                        type="button"
-                        aria-pressed={!tagFilter}
-                        {...style(chip, !tagFilter && chipSelected)}
-                        onClick={() => {
-                          hapticSelect();
-                          startTransition(() => setTagFilter(undefined));
-                        }}
-                      >
-                        Any tag
-                      </button>
-                      {allTags.map((tag) => {
-                        const isSelected = tagFilter === tag;
-                        return (
-                          <button
-                            key={tag}
-                            type="button"
-                            aria-pressed={isSelected}
-                            {...style(chip, isSelected && chipSelected)}
-                            onClick={() => {
-                              hapticSelect();
-                              startTransition(() => setTagFilter(isSelected ? undefined : tag));
-                            }}
-                          >
-                            #{tag}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : null}
+        <AppDialog open={filtersOpen} onOpenChange={setFiltersOpen}>
+          <Dialog.Title {...uiStyles.sectionHeading}>Filters & sort</Dialog.Title>
+          <div {...sheetBody}>
+            <div {...uiStyles.field}>
+              <span {...uiStyles.labelText}>Sort by</span>
+              <div {...uiStyles.chipGrid}>
+                {SORT_OPTIONS.map((option) => {
+                  const selectedSort = sort === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      aria-pressed={selectedSort}
+                      {...style(uiStyles.chip, selectedSort && uiStyles.chipSelected)}
+                      onClick={() => {
+                        hapticSelect();
+                        startTransition(() => setSort(option.value));
+                      }}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
               </div>
+            </div>
 
-              <div {...uiStyles.dialogActions}>
-                {extraFilterCount > 0 ? (
-                  <Button
-                    variant="ghost"
+            {deckNames && deckNames.length > 0 ? (
+              <div {...uiStyles.field}>
+                <span {...uiStyles.labelText}>Deck</span>
+                <div {...uiStyles.chipGrid}>
+                  <button
+                    type="button"
+                    aria-pressed={!deckFilter}
+                    {...style(uiStyles.chip, !deckFilter && uiStyles.chipSelected)}
                     onClick={() => {
-                      setSort("created-new");
-                      setDeckFilter(undefined);
-                      setTagFilter(undefined);
+                      hapticSelect();
+                      startTransition(() => setDeckFilter(undefined));
                     }}
                   >
-                    Reset
-                  </Button>
-                ) : null}
-                <Dialog.Close {...buttonStyle("primary")}>Done</Dialog.Close>
+                    All decks
+                  </button>
+                  {deckNames.map((deck) => {
+                    const isSelected = deckFilter === deck.id;
+                    return (
+                      <button
+                        key={deck.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        {...chipStyle(deck.name, isSelected)}
+                        onClick={() => {
+                          hapticSelect();
+                          startTransition(() => setDeckFilter(isSelected ? undefined : deck.id));
+                        }}
+                      >
+                        {deck.name}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </Dialog.Popup>
-          </Dialog.Viewport>
-        </Dialog.Root>
+            ) : null}
+
+            {allTags && allTags.length > 0 ? (
+              <div {...uiStyles.field}>
+                <span {...uiStyles.labelText}>Tag</span>
+                <div {...uiStyles.chipGrid}>
+                  <button
+                    type="button"
+                    aria-pressed={!tagFilter}
+                    {...style(uiStyles.chip, !tagFilter && uiStyles.chipSelected)}
+                    onClick={() => {
+                      hapticSelect();
+                      startTransition(() => setTagFilter(undefined));
+                    }}
+                  >
+                    Any tag
+                  </button>
+                  {allTags.map((tag) => {
+                    const isSelected = tagFilter === tag;
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        aria-pressed={isSelected}
+                        {...chipStyle(tag, isSelected)}
+                        onClick={() => {
+                          hapticSelect();
+                          startTransition(() => setTagFilter(isSelected ? undefined : tag));
+                        }}
+                      >
+                        #{tag}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          <div {...uiStyles.dialogActions}>
+            {extraFilterCount > 0 ? (
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setSort("created-new");
+                  setDeckFilter(undefined);
+                  setTagFilter(undefined);
+                }}
+              >
+                Reset
+              </Button>
+            ) : null}
+            <Dialog.Close {...buttonStyle("primary")}>Done</Dialog.Close>
+          </div>
+        </AppDialog>
       </section>
     </main>
   );

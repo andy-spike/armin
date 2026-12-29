@@ -48,7 +48,7 @@ export function VariantUsage() {
               <span className="text-muted"> of {number.format(limit)} used this month</span>
             </p>
             <div
-              className="mt-2.5 flex h-2 overflow-hidden rounded-full bg-border"
+              className="mt-2.5 flex h-2 overflow-hidden bg-border"
               role="meter"
               aria-label="Practice variants used this month"
               aria-valuemin={0}

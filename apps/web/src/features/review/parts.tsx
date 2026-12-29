@@ -58,6 +58,10 @@ export function MenuShortcut({ binding }: { binding?: string }) {
   );
 }
 
+export function SessionTitle({ children }: { children: ReactNode }) {
+  return <h1 className="font-display text-3xl leading-none font-black">{children}</h1>;
+}
+
 export function ReviewStatePanel({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto py-6 sm:pb-16">
@@ -76,7 +80,7 @@ export function DeckLink({ deckId, name }: { deckId: string; name: string }) {
         ref={ref}
         to="/deck/$deckId"
         params={{ deckId }}
-        className="min-w-0 truncate rounded-sm transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="min-w-0 truncate leading-6 transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         {name}
       </Link>

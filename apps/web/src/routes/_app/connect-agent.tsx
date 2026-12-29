@@ -91,7 +91,7 @@ function Consent({ requestId }: { requestId: string }) {
           <span className="sr-only">Loading the connection request</span>
           <h1 className="page-title">Connect an AI assistant</h1>
           <Skeleton className="mt-4 h-5 w-2/3" />
-          <Skeleton className="mt-8 h-72 w-full rounded-none" />
+          <Skeleton className="mt-8 h-72 w-full" />
         </div>
       </PageShell>
     );
@@ -139,7 +139,7 @@ function Consent({ requestId }: { requestId: string }) {
             <h2 id="requester" className="truncate text-lg font-bold text-ink">
               {request.clientName}
             </h2>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-border-strong bg-bg-2 px-1.5 py-0.5 text-xs font-medium text-ink">
+            <span className="inline-flex shrink-0 items-center gap-1 border border-border-strong bg-bg-2 px-1.5 py-0.5 text-xs font-medium text-ink">
               <ShieldQuestion className="size-3" aria-hidden />
               Unverified
             </span>

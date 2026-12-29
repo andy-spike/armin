@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export type GraphMenuItem = {
@@ -7,6 +7,8 @@ export type GraphMenuItem = {
   onClick: () => void;
   variant?: "default" | "destructive";
 };
+
+const EDGE_GAP = 8;
 
 type GraphContextMenuProps = {
   open: boolean;
@@ -18,6 +20,14 @@ type GraphContextMenuProps = {
 
 export function GraphContextMenu({ open, x, y, items, onClose }: GraphContextMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const menu = ref.current;
+    if (!open || !menu) return;
+    const { width, height } = menu.getBoundingClientRect();
+    menu.style.left = `${Math.max(EDGE_GAP, Math.min(x, window.innerWidth - width - EDGE_GAP))}px`;
+    menu.style.top = `${Math.max(EDGE_GAP, Math.min(y, window.innerHeight - height - EDGE_GAP))}px`;
+  }, [open, x, y]);
 
   useEffect(() => {
     if (!open) return;
@@ -67,7 +77,7 @@ export function GraphContextMenu({ open, x, y, items, onClose }: GraphContextMen
     <div
       ref={ref}
       role="menu"
-      className="fixed z-50 min-w-40 border border-border bg-surface p-1 shadow-overlay"
+      className="fixed z-50 w-max min-w-40 border border-border bg-surface p-1 shadow-overlay"
       style={{ left: x, top: y }}
     >
       {items.map((item) => (

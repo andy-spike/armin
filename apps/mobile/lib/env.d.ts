@@ -6,3 +6,8 @@ declare namespace NodeJS {
     ONE_PUBLIC_CONVEX_SITE_URL?: string;
   }
 }
+
+declare module "*.png" {
+  const source: string;
+  export default source;
+}

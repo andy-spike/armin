@@ -272,9 +272,8 @@ function FlashcardTileBody({
     <div
       className={cn(
         "group relative flex h-[15rem] w-full cursor-pointer flex-col overflow-hidden p-4 transition-[border-color,background-color,box-shadow] duration-150",
-        "border border-border bg-surface",
-        "hover:border-border-strong hover:bg-surface-sunken",
-        card.locked && "opacity-65",
+        "border border-border hover:border-border-strong hover:bg-surface-sunken",
+        card.locked ? "bg-bg" : "bg-surface",
       )}
     >
       <button
@@ -315,7 +314,7 @@ function FlashcardTileBody({
             <FlashcardTypeBadge type={card.type} />
             {card.type === "concept" && conceptNeedsPro && (
               <Tooltip content="Concept cards are a Pro feature. This card keeps its data and returns to your reviews when you upgrade.">
-                <Badge className="pointer-events-auto min-w-0 shrink-0 bg-accent/15 text-accent-deep">
+                <Badge className="pointer-events-auto min-w-0 shrink-0 bg-surface-sunken text-ink">
                   <Sparkles className="h-3 w-3" aria-hidden />
                   Requires Pro
                 </Badge>
@@ -339,11 +338,14 @@ function FlashcardTileBody({
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <CardPreviewText
                   content={card.front}
-                  className="line-clamp-3 text-sm font-medium text-ink"
+                  className={cn(
+                    "line-clamp-3 text-sm font-medium break-words",
+                    card.locked ? "text-muted" : "text-ink",
+                  )}
                 />
                 <CardPreviewText
                   content={card.back}
-                  className="line-clamp-2 text-[0.875rem] leading-relaxed text-muted"
+                  className="line-clamp-2 text-[0.875rem] leading-relaxed break-words text-muted"
                 />
               </div>
               <ImageOcclusionPreview
@@ -357,11 +359,17 @@ function FlashcardTileBody({
             <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-hidden [mask-image:linear-gradient(to_bottom,black_calc(100%-1rem),transparent)]">
               <CardPreviewText
                 content={card.front}
-                className="line-clamp-2 text-sm font-medium text-ink"
+                className={cn(
+                  "line-clamp-2 text-sm font-medium break-words",
+                  card.locked ? "text-muted" : "text-ink",
+                )}
               />
               <CardPreviewText
                 content={card.back}
-                className="line-clamp-3 text-[0.875rem] leading-relaxed text-muted"
+                className={cn(
+                  "text-[0.875rem] leading-relaxed break-words text-muted",
+                  deckName ? "line-clamp-2" : "line-clamp-3",
+                )}
               />
             </div>
           )}
@@ -378,13 +386,13 @@ function FlashcardTileBody({
                   {card.tags.slice(0, MAX_TILE_TAGS).map((tag) => (
                     <li
                       key={tag}
-                      className="min-w-0 max-w-40 shrink rounded-sm bg-surface-sunken text-[0.75rem] font-medium text-muted"
+                      className="min-w-0 max-w-40 shrink bg-surface-sunken text-[0.75rem] font-medium text-muted"
                     >
                       <TruncatedLabel label={tag} className="px-1.5 py-0.5" />
                     </li>
                   ))}
                   {card.tags.length > MAX_TILE_TAGS && (
-                    <li className="shrink-0 rounded-sm px-1 py-0.5 text-[0.75rem] font-medium whitespace-nowrap text-muted">
+                    <li className="shrink-0 px-1 py-0.5 text-[0.75rem] font-medium whitespace-nowrap text-muted">
                       +{card.tags.length - MAX_TILE_TAGS}
                     </li>
                   )}

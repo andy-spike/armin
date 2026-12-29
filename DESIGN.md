@@ -277,7 +277,7 @@ Same inks, same type, less volume. People spend an hour here, so the app is most
 
 ## 1. Color
 
-Tokens live in `styles/app-theme.css` as `--armin-*` and reach Tailwind through `styles/app.css`. Use the token, never the hex.
+This part covers the web app and the mobile app. The values live in `ARMIN_LIGHT_TOKENS` and `ARMIN_DARK_TOKENS` in `packages/core/src/themes.ts`. The web app repeats them as `--armin-*` in `apps/web/src/styles/app-theme.css`, which reaches Tailwind through `styles/tokens.css`. The mobile app repeats them in `apps/mobile/styles/theme.css` and uses them through `tokens` in `apps/mobile/lib/theme.ts`. `pnpm check` fails when a copy differs. Use the token, never the hex.
 
 | Role                                | Token            | Light     | Dark      |
 | ----------------------------------- | ---------------- | --------- | --------- |
@@ -315,7 +315,9 @@ All text meets WCAG AA on every surface it can sit on. Check again when a token 
 
 ## 2. Themes
 
-Armin Light and Armin Dark are the defaults. Their tokens come from the stylesheet. Every other theme, built in or custom, is seven seed colors that `deriveThemeTokens` in `packages/core/src/themes.ts` turns into the full set. A new token needs a value in both places.
+Armin Light and Armin Dark are the defaults. Their tokens come from the stylesheets. Every other theme, built in or custom, is seven seed colors that `deriveThemeTokens` in `packages/core/src/themes.ts` turns into the full set. A new token needs a value in both Armin tables, in `deriveThemeTokens`, and in both stylesheets.
+
+The account stores the choice, so web and mobile show the same theme. Both can switch the mode and the theme; custom themes are made on the web.
 
 Flexoki was the default before the rebrand. Accounts that stored `flexoki-light` or `flexoki-dark` get Armin (`currentAppearance`); people who want Flexoki back can pick it from the list, where its ids are `flexoki-paper` and `flexoki-ink`.
 
@@ -325,6 +327,8 @@ Flexoki was the default before the rebrand. Accounts that stored `flexoki-light`
 - **Rating buttons and "Show answer":** condensed, uppercase (`action-label`). They're the only uppercase buttons.
 - **Everything else:** Sofia Sans. Headings inside a page are 700.
 - **JetBrains Mono:** keys, code, and card source. Not counts, dates, or intervals.
+
+The mobile app ships the same three families as variable fonts in `apps/mobile/assets/fonts/`.
 
 Sofia Sans runs small, so `text-xs`, `text-sm`, `text-base`, and `text-lg` are one step larger than Tailwind's. Nothing goes below 0.75rem. In review, the question is 1.5rem and the answer 1.25rem.
 
@@ -351,6 +355,8 @@ Flat. Paper on ground, split by hairlines, with square corners. Menus, dialogs, 
 - Motion: width takes 240ms with ease-out-quart. Labels fade over 150ms, 75ms late when expanding and at once when collapsing.
 - The account menu opens above its row, or beside the avatar in the rail. Right-click the theme row to pick Light, Dark, or System.
 - Below 768px, a 48px top bar holds the menu button and the wordmark, and the sidebar slides in from the left.
+
+On mobile, a tab bar replaces the sidebar: Review, Decks, Browse, and Stats on paper, with the current tab in ink. Settings opens from Stats.
 
 ### Decks
 

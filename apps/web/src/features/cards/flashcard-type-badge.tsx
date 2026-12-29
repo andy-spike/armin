@@ -21,7 +21,7 @@ export function FlashcardTypeBadge({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center rounded-sm bg-surface-sunken px-1.5 py-0.5 text-[0.75rem] font-medium uppercase tracking-wide text-muted",
+        "inline-flex shrink-0 items-center bg-surface-sunken px-1.5 py-0.5 text-[0.75rem] font-medium uppercase tracking-wide text-muted",
         className,
       )}
     >

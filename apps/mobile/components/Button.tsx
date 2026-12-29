@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, style, type Href } from "one";
-import { tokens } from "../lib/theme";
+import { tokens, uiStyles } from "../lib/theme";
 
 const base = style({
   position: "relative",
@@ -11,10 +11,10 @@ const base = style({
   minHeight: 44,
   paddingInline: 16,
   paddingBlock: 10,
-  borderRadius: 8,
+  borderRadius: 0,
   borderWidth: 1,
   borderStyle: "solid",
-  fontSize: 15,
+  fontSize: 16,
   fontWeight: 500,
   lineHeight: "20px",
   textAlign: "center",
@@ -24,35 +24,50 @@ const base = style({
 
 const variants = {
   primary: style({
-    borderColor: { default: tokens.accent, active: tokens.accentDeep },
-    backgroundColor: { default: tokens.accent, active: tokens.accentDeep },
+    borderColor: { default: tokens.accent, hover: tokens.accentDeep, active: tokens.accentDeep },
+    backgroundColor: {
+      default: tokens.accent,
+      hover: tokens.accentDeep,
+      active: tokens.accentDeep,
+    },
     color: tokens.onAccent,
   }),
   outline: style({
-    borderColor: tokens.ui3,
-    backgroundColor: { default: tokens.paper, active: tokens.bg2 },
+    borderColor: tokens.borderStrong,
+    backgroundColor: {
+      default: tokens.surface,
+      hover: tokens.surfaceSunken,
+      active: tokens.surfaceSunken,
+    },
     color: tokens.ink,
+  }),
+  destructive: style({
+    borderColor: { default: tokens.again, active: tokens.accentDeep },
+    backgroundColor: { default: tokens.again, active: tokens.accentDeep },
+    color: tokens.onAccent,
   }),
   ghost: style({
     borderColor: "transparent",
     backgroundColor: "transparent",
-    color: { default: tokens.muted, active: tokens.ink },
+    color: { default: tokens.muted, hover: tokens.ink, active: tokens.ink },
     minWidth: 44,
     paddingInline: 0,
   }),
 };
 
 const disabledStyle = style({
-  borderColor: tokens.ui,
-  backgroundColor: tokens.ui,
+  borderColor: tokens.border,
+  backgroundColor: tokens.surfaceSunken,
   color: tokens.muted,
 });
 
-const disabledQuiet = style({ color: tokens.markRest });
+const disabledQuiet = style({ color: tokens.faint });
 
 const alignEnd = style({ justifyContent: "flex-end" });
 
-const largeStyle = style({ minHeight: 52, fontSize: 16, width: "100%" });
+const largeStyle = style({ minHeight: 52, fontSize: 17, width: "100%" });
+
+const actionStyle = style(uiStyles.actionLabel, { minHeight: 60 });
 
 const spinnerSlot = style({
   position: "absolute",
@@ -73,6 +88,7 @@ export function Button({
   variant = "primary",
   type = "button",
   large = false,
+  action = false,
   align = "center",
   busy = false,
   disabled = false,
@@ -83,6 +99,7 @@ export function Button({
   variant?: Variant;
   type?: "button" | "submit";
   large?: boolean;
+  action?: boolean;
   align?: "center" | "end";
   busy?: boolean;
   disabled?: boolean;
@@ -102,6 +119,7 @@ export function Button({
         base,
         variants[variant],
         large && largeStyle,
+        action && actionStyle,
         align === "end" && alignEnd,
         muted && (variant === "primary" ? disabledStyle : disabledQuiet),
       )}

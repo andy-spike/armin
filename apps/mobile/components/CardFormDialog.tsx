@@ -7,6 +7,7 @@ import { api } from "@armin/backend/api";
 import type { Id } from "@armin/backend/types";
 import { errorMessage, newRequestId } from "../lib/format";
 import { uiStyles } from "../lib/theme";
+import { AppDialog } from "./AppDialog";
 import { Button, buttonStyle } from "./Button";
 import { CardTypeSelector } from "./CardTypeSelector";
 
@@ -124,22 +125,17 @@ export function CardFormDialog({
 }) {
   const formKey = editCard ? `edit-${editCard.id}-${editCard.version}` : `create-${open}`;
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange} presentation="adaptive">
-      <Dialog.Viewport>
-        <Dialog.Backdrop {...uiStyles.dialogBackdrop} />
-        <Dialog.Popup {...uiStyles.dialogPopup}>
-          {open ? (
-            <CardFormBody
-              key={formKey}
-              deckId={deckId}
-              editCard={editCard}
-              onClose={() => onOpenChange(false)}
-              onSaved={onSaved}
-            />
-          ) : null}
-        </Dialog.Popup>
-      </Dialog.Viewport>
-    </Dialog.Root>
+    <AppDialog open={open} onOpenChange={onOpenChange}>
+      {open ? (
+        <CardFormBody
+          key={formKey}
+          deckId={deckId}
+          editCard={editCard}
+          onClose={() => onOpenChange(false)}
+          onSaved={onSaved}
+        />
+      ) : null}
+    </AppDialog>
   );
 }
 

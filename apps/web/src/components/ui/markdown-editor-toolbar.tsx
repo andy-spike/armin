@@ -217,7 +217,7 @@ const GROUPS: Action[][] = [
 ];
 
 const toolClass =
-  "inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-colors duration-150 hover:bg-surface-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50 group-focus-within/editor:aria-pressed:bg-accent-tint group-focus-within/editor:aria-pressed:text-accent-deep";
+  "inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center text-muted transition-colors duration-150 hover:bg-surface-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50 group-focus-within/editor:aria-pressed:bg-accent-tint group-focus-within/editor:aria-pressed:text-accent-deep";
 
 function ToolTip({
   label,
@@ -297,7 +297,7 @@ export function MarkdownEditorToolbar({
                   type="button"
                   aria-pressed={formats.cloze}
                   disabled={disabled}
-                  className="inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 text-xs font-medium text-accent-deep transition-colors duration-150 hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50 group-focus-within/editor:aria-pressed:bg-accent-tint"
+                  className="inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 px-1.5 text-xs font-medium text-accent-deep transition-colors duration-150 hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50 group-focus-within/editor:aria-pressed:bg-accent-tint"
                   onMouseDown={keepSelection}
                   onClick={onCloze}
                 >

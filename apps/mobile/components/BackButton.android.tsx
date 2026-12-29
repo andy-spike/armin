@@ -1,7 +1,8 @@
-import { style, useRouter, useSystemScheme, type Href } from "one";
+import { style, useRouter, type Href } from "one";
 import { Android } from "one/android";
+import { useThemeTokens } from "../lib/appearance";
 import { hapticSelect } from "../lib/haptics";
-import { tabBarColors, tokens } from "../lib/theme";
+import { tokens } from "../lib/theme";
 
 const bar = style({
   display: "flex",
@@ -12,7 +13,7 @@ const bar = style({
 });
 
 const labelStyle = style({
-  fontSize: 15,
+  fontSize: 16,
   fontWeight: 500,
   lineHeight: "20px",
   color: tokens.muted,
@@ -20,7 +21,7 @@ const labelStyle = style({
 
 export function BackButton({ label, fallback }: { label: string; fallback: Href }) {
   const router = useRouter();
-  const colors = tabBarColors[useSystemScheme()];
+  const colors = useThemeTokens();
 
   const goBack = () => {
     hapticSelect();

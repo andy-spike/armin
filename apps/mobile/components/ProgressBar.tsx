@@ -2,14 +2,14 @@ import { style } from "one";
 import { tokens } from "../lib/theme";
 
 const progressTrack = style({
-  height: 2,
+  height: 4,
   marginTop: 12,
-  backgroundColor: tokens.ui2,
+  backgroundColor: tokens.border,
   overflow: "hidden",
 });
 
 const progressFill = style({
-  height: 2,
+  height: 4,
   backgroundColor: tokens.accent,
   transitionProperty: "width",
   transitionDuration: { default: "240ms", "reduced-motion": "0ms" },

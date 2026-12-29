@@ -141,7 +141,7 @@ export function ImageZoomDialog({
   };
 
   const controlClass =
-    "flex h-8 w-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+    "flex h-8 w-8 items-center justify-center text-muted transition-colors hover:bg-surface-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
@@ -157,7 +157,7 @@ export function ImageZoomDialog({
         aria-label="Image preview"
         className="relative z-10 flex max-h-[92vh] max-w-[92vw] flex-col items-center animate-pop"
       >
-        <div className="absolute right-2 top-2 z-20 flex items-center gap-0.5 rounded-md border border-border bg-surface/90 p-1 shadow-overlay backdrop-blur">
+        <div className="mb-2 flex items-center gap-0.5 self-end border border-border bg-surface p-1 shadow-overlay">
           <button
             type="button"
             className={controlClass}
@@ -168,7 +168,7 @@ export function ImageZoomDialog({
           </button>
           <button
             type="button"
-            className="flex h-8 min-w-[3rem] items-center justify-center gap-1 rounded-md px-1.5 text-xs font-medium text-muted transition-colors hover:bg-surface-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex h-8 min-w-[3rem] items-center justify-center gap-1 px-1.5 text-xs font-medium text-muted transition-colors hover:bg-surface-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             onClick={reset}
             aria-label="Reset zoom"
           >
@@ -194,7 +194,7 @@ export function ImageZoomDialog({
         </div>
         <div
           ref={viewportRef}
-          className="overflow-hidden rounded-lg border border-border bg-surface shadow-overlay"
+          className="overflow-hidden border border-border bg-surface shadow-overlay"
           style={{ cursor: scale > 1 ? "grab" : "default", touchAction: "none" }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -208,7 +208,7 @@ export function ImageZoomDialog({
             style={{
               display: "block",
               maxWidth: "92vw",
-              maxHeight: "85vh",
+              maxHeight: "calc(92vh - 3.5rem)",
               transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
               transformOrigin: "center",
               transition: dragging ? "none" : "transform 0.1s ease-out",

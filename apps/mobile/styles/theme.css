@@ -1,47 +1,86 @@
 @font-face {
-  font-family: "Source Serif 4";
-  src: url("../assets/fonts/SourceSerif4-SemiBold.ttf") format("truetype");
-  font-weight: 600;
+  font-family: "Sofia Sans";
+  src: url("../assets/fonts/SofiaSans-Variable.ttf") format("truetype");
+  font-weight: 1 1000;
   font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Sofia Sans Extra Condensed";
+  src: url("../assets/fonts/SofiaSansExtraCondensed-Variable.ttf") format("truetype");
+  font-weight: 1 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/JetBrainsMono-Variable.ttf") format("truetype");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
 }
 
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#fffcf0, #100f0f);
-  --bg-2: light-dark(#f2f0e5, #1c1b1a);
-  --ui: light-dark(#e6e4d9, #282726);
-  --ui-2: light-dark(#dad8ce, #343331);
-  --ui-3: light-dark(#cecdc3, #403e3c);
-  --field: light-dark(#b7b5ac, #575653);
-  --ink: light-dark(#100f0f, #cecdc3);
-  --muted: light-dark(#575653, #878580);
-  --placeholder: light-dark(#6f6e69, #878580);
-  --accent: light-dark(#1c6c66, #3aa99f);
-  --accent-deep: light-dark(#1a5b56, #5abdac);
-  --accent-tint: light-dark(#ddf1e4, #101f1d);
-  --on-accent: light-dark(#fffcf0, #100f0f);
-  --again: light-dark(#af3029, #d35347);
-  --hard: light-dark(#bc5215, #da702c);
-  --good: light-dark(#637b0a, #879a39);
-  --easy: light-dark(#205ea6, #4385be);
-  --new: light-dark(#205ea6, #4a8ac2);
-  --new-soft: light-dark(#e1eceb, #101a24);
-  --learning: light-dark(#7d6100, #d0a215);
-  --learning-soft: light-dark(#faeec6, #241e08);
-  --review: light-dark(#4f650a, #879a39);
-  --review-soft: light-dark(#edeecf, #1a1e0c);
-  --relearning: light-dark(#9d4310, #da702c);
-  --relearning-soft: light-dark(#ffe7ce, #27180e);
-  --mark-new: light-dark(#205ea6, #4385be);
-  --mark-learning: #ad8301;
-  --mark-review: light-dark(#66800b, #879a39);
-  --mark-rest: light-dark(#9f9d96, #6f6e69);
-  --danger: light-dark(#af3029, #d95f54);
-  --scrim: light-dark(rgba(16, 15, 15, 0.4), rgba(0, 0, 0, 0.6));
-  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --font-math: "STIX Two Text", "Times New Roman", Georgia, serif;
-  --font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --armin-bg: light-dark(#eceeed, #141414);
+  --armin-bg-2: light-dark(#e1e4e2, #1b1d1c);
+  --armin-surface: light-dark(#ffffff, #222423);
+  --armin-surface-sunken: light-dark(#e1e4e2, #2b2e2c);
+  --armin-border: light-dark(#cfd3d1, #383c3a);
+  --armin-border-strong: light-dark(#aeb3b0, #4a4e4c);
+  --armin-ui-3: light-dark(#7b817e, #6c726f);
+  --armin-ink: light-dark(#141414, #f2f4f3);
+  --armin-muted: light-dark(#4b504d, #a7aca9);
+  --armin-faint: light-dark(#5c615e, #9aa09c);
+  --armin-accent: light-dark(#141414, #f2f4f3);
+  --armin-accent-deep: light-dark(#c4004f, #ff5ca2);
+  --armin-accent-tint: light-dark(#ffdcea, #4a1a30);
+  --armin-on-accent: light-dark(#ffffff, #141414);
+  --armin-due: #ff2e88;
+  --armin-due-hover: #ff5ca2;
+  --armin-on-due: #141414;
+  --armin-again: light-dark(#c4004f, #ff5ca2);
+  --armin-again-deep: light-dark(#9c003f, #ff85b9);
+  --armin-hard: light-dark(#6f5a00, #ffe100);
+  --armin-hard-deep: light-dark(#554500, #fff09a);
+  --armin-good: light-dark(#0050cc, #7ab0ff);
+  --armin-good-deep: light-dark(#003e9e, #a5caff);
+  --armin-easy: light-dark(#4b504d, #c9ccca);
+  --armin-easy-deep: light-dark(#141414, #f2f4f3);
+  --armin-new: light-dark(#0048b8, #8ab9ff);
+  --armin-new-mark: #0a6cff;
+  --armin-new-bg: light-dark(#dbe7ff, #16294a);
+  --armin-learning: light-dark(#141414, #f2f4f3);
+  --armin-learning-mark: light-dark(#141414, #f2f4f3);
+  --armin-learning-bg: light-dark(#c9ccca, #4a4e4c);
+  --armin-review: light-dark(#141414, #ffe100);
+  --armin-review-mark: #ffe100;
+  --armin-review-bg: light-dark(#fff09a, #3b3500);
+  --armin-relearning: light-dark(#a80044, #ff8fc0);
+  --armin-relearning-mark: #ff2e88;
+  --armin-relearning-bg: light-dark(#ffdcea, #4a1a30);
+  --armin-outline: light-dark(#141414, #6c726f);
+  --armin-rate-again: #ff2e88;
+  --armin-rate-again-hover: #ff5ca2;
+  --armin-on-rate-again: #141414;
+  --armin-rate-hard: #ffe100;
+  --armin-rate-hard-hover: #ffec5c;
+  --armin-on-rate-hard: #141414;
+  --armin-rate-good: #0a6cff;
+  --armin-rate-good-hover: #0058dc;
+  --armin-on-rate-good: #ffffff;
+  --armin-rate-easy: #c9ccca;
+  --armin-rate-easy-hover: #dfe2e0;
+  --armin-on-rate-easy: #141414;
+  --armin-scrim: light-dark(rgba(20, 20, 20, 0.4), rgba(0, 0, 0, 0.6));
+  --font-sans: "Sofia Sans", system-ui, sans-serif;
+  --font-display: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-math: "STIX Two Text", "Times New Roman", Georgia, serif;
+  color: var(--armin-ink);
+  font-family: var(--font-sans);
 }
 
 * {
@@ -52,8 +91,8 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--paper);
-  color: var(--ink);
+  background-color: var(--armin-bg);
+  color: var(--armin-ink);
   font-family: var(--font-sans);
 }
 
@@ -66,23 +105,23 @@ button,
 input,
 textarea {
   margin: 0;
-  font-family: inherit;
+  font-family: var(--font-sans);
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: var(--placeholder);
+  color: var(--armin-muted);
   opacity: 1;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--armin-accent);
   outline-offset: 2px;
 }
 
 input:focus-visible,
 textarea:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--armin-accent);
   outline-offset: -1px;
 }
 
@@ -106,6 +145,15 @@ textarea:focus-visible {
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes armin-sheet {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
   }
 }
 

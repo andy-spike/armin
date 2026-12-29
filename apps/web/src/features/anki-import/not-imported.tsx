@@ -3,14 +3,14 @@ import type { ImportOmitted, ImportOmittedReason } from "@armin/core/anki";
 import { plural } from "./format";
 
 const REASONS: Record<ImportOmittedReason, string> = {
-  missing_notetype: "their note type is missing from the file.",
-  empty_content: "they have no content Armin can use.",
-  missing_image: "the image they need is missing from the file.",
-  unsupported_image: "the image they need is in a format Armin can't store.",
-  audio_only: "their cards only play audio.",
-  unusable_template: "their card templates produce no usable card.",
-  unreadable_masks: "their occlusion masks are missing from the file or can't be read.",
-  unsupported_occlusion: "this occlusion format isn't supported yet.",
+  missing_notetype: "note type missing from the file.",
+  empty_content: "no content Armin can use.",
+  missing_image: "needs an image that's missing from the file.",
+  unsupported_image: "needs an image in a format Armin can't store.",
+  audio_only: "cards that only play audio.",
+  unusable_template: "card templates that produce no usable card.",
+  unreadable_masks: "occlusion masks missing from the file or unreadable.",
+  unsupported_occlusion: "an occlusion format that isn't supported yet.",
 };
 
 export function NotImported({ omitted, stale }: { omitted: ImportOmitted[]; stale: boolean }) {

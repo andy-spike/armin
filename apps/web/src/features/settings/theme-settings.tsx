@@ -114,7 +114,7 @@ function ThemeSelect({
   }));
   return (
     <Select value={value} items={items} onValueChange={(next) => onChange(next as string)}>
-      <SelectTrigger className="w-60 max-sm:w-full" aria-labelledby={labelId}>
+      <SelectTrigger className="w-60 @max-md:w-full" aria-labelledby={labelId}>
         <SelectValue>
           {() =>
             selected && (
@@ -261,7 +261,7 @@ export function ThemeSection() {
         )}
       </Row>
       <div className="px-4 py-3.5">
-        <div className="flex items-start justify-between gap-6 max-sm:flex-col max-sm:gap-2">
+        <div className="flex items-start justify-between gap-6 @max-md:flex-col @max-md:gap-2">
           <div className="min-w-0">
             <p className="text-sm font-medium text-ink">Your themes</p>
             <p className="mt-0.5 text-[0.875rem] text-muted">
@@ -454,16 +454,18 @@ function ThemePreview({ seeds }: { seeds: ThemeSeeds }) {
           Knowledge to learn before studying the dependent card.
         </p>
         <p className="mt-3 text-xs">
-          <span className="text-accent underline underline-offset-2">Edit card</span>
+          <span className="link">Edit card</span>
         </p>
       </div>
       <div className="mt-2 grid grid-cols-4 gap-1">
         {ratings.map(([label, classes, interval]) => (
           <span
             key={label}
-            className={`flex flex-col items-center py-1.5 text-xs leading-tight font-medium ${classes}`}
+            className={`flex flex-col items-center gap-0.5 py-1.5 text-xs leading-tight font-medium ${classes}`}
           >
-            {label}
+            <span className="font-display text-base leading-none font-extrabold uppercase">
+              {label}
+            </span>
             <span className="tabular-nums">{interval}</span>
           </span>
         ))}

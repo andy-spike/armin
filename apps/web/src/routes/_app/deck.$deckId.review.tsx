@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BackToDeckLink, SessionDeckNotFound } from "@/features/decks/deck-not-found";
 import { Button } from "@/components/ui/button";
+import { SessionTitle } from "@/features/review/parts";
 import { ReviewSession } from "@/features/review/review-session";
 import { useReviewActions } from "@/features/review/use-review-actions";
 import { useStudyClock } from "@/features/review/study-clock";
@@ -44,7 +45,7 @@ function ReviewPage() {
       header={
         <div className="min-w-0">
           <BackToDeckLink deckSlug={deckSlug} />
-          <h1 className="page-title">Review</h1>
+          <SessionTitle>Review</SessionTitle>
         </div>
       }
       doneAction={

@@ -1,5 +1,6 @@
 import { style } from "one";
-import { tokens } from "../lib/theme";
+import { hapticSelect } from "../lib/haptics";
+import { uiStyles } from "../lib/theme";
 
 export type StateFilterOption = {
   value: number | undefined;
@@ -27,26 +28,6 @@ const filterButton = style({
   backgroundColor: "transparent",
 });
 
-const filterPill = style({
-  paddingInline: 12,
-  paddingBlock: 6,
-  borderRadius: 999,
-  borderWidth: 1,
-  borderStyle: "solid",
-  borderColor: tokens.ui3,
-  color: tokens.muted,
-  fontSize: 14,
-  fontWeight: 500,
-  lineHeight: "20px",
-  whiteSpace: "nowrap",
-});
-
-const filterPillActive = style({
-  borderColor: tokens.accent,
-  backgroundColor: tokens.accentTint,
-  color: tokens.accentDeep,
-});
-
 export function StateFilterRow({
   options,
   value,
@@ -66,9 +47,12 @@ export function StateFilterRow({
             type="button"
             aria-pressed={active}
             {...filterButton}
-            onClick={() => onChange(filter.value)}
+            onClick={() => {
+              hapticSelect();
+              onChange(filter.value);
+            }}
           >
-            <span {...style(filterPill, active && filterPillActive)}>{filter.label}</span>
+            <span {...style(uiStyles.chip, active && uiStyles.chipSelected)}>{filter.label}</span>
           </button>
         );
       })}

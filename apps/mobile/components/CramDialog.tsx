@@ -2,10 +2,11 @@ import { useMemo, useState } from "react";
 import { style, useRouter } from "one";
 import { Dialog } from "one/ui";
 import { useQuery } from "convex/react";
+import { AppDialog } from "./AppDialog";
 import { api } from "@armin/backend/api";
 import { plural } from "../lib/format";
 import { hapticSelect } from "../lib/haptics";
-import { tokens, uiStyles } from "../lib/theme";
+import { chipStyle, uiStyles } from "../lib/theme";
 import { Button, buttonStyle } from "./Button";
 
 const CRAM_STATES = [
@@ -24,70 +25,6 @@ const body = style({
   maxHeight: "65vh",
   overflowX: "hidden",
   overflowY: "auto",
-});
-
-const chipGrid = style({
-  display: "flex",
-  flexWrap: "wrap",
-  gap: 8,
-});
-
-const chip = style({
-  display: "inline-flex",
-  alignItems: "center",
-  minHeight: 38,
-  paddingInline: 14,
-  borderRadius: 999,
-  borderWidth: 1,
-  borderStyle: "solid",
-  borderColor: tokens.ui3,
-  backgroundColor: tokens.paper,
-  color: tokens.muted,
-  fontSize: 14,
-  fontWeight: 500,
-});
-
-const chipSelected = style({
-  borderColor: tokens.accent,
-  backgroundColor: tokens.accentTint,
-  color: tokens.accentDeep,
-});
-
-const toggleRow = style({
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: 12,
-  minHeight: 44,
-  paddingBlock: 6,
-  borderWidth: 0,
-  backgroundColor: "transparent",
-  color: tokens.ink,
-  textAlign: "left",
-});
-
-const pillSwitch = style({
-  flexShrink: 0,
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  minWidth: 52,
-  height: 30,
-  paddingInline: 10,
-  borderRadius: 999,
-  borderWidth: 1,
-  borderStyle: "solid",
-  borderColor: tokens.ui3,
-  backgroundColor: tokens.bg2,
-  color: tokens.muted,
-  fontSize: 12,
-  fontWeight: 600,
-});
-
-const pillSwitchOn = style({
-  borderColor: tokens.accent,
-  backgroundColor: tokens.accent,
-  color: tokens.onAccent,
 });
 
 export function CramDialog({
@@ -154,158 +91,153 @@ export function CramDialog({
   };
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange} presentation="adaptive">
-      <Dialog.Viewport>
-        <Dialog.Backdrop {...uiStyles.dialogBackdrop} />
-        <Dialog.Popup {...uiStyles.dialogPopup}>
-          <Dialog.Title {...uiStyles.sectionHeading}>Practice this deck</Dialog.Title>
-          <Dialog.Description {...uiStyles.metaText} style={{ marginTop: -12 }}>
-            Cram matching cards without changing their FSRS schedule.
-          </Dialog.Description>
+    <AppDialog open={open} onOpenChange={onOpenChange}>
+      <Dialog.Title {...uiStyles.sectionHeading}>Practice this deck</Dialog.Title>
+      <Dialog.Description {...uiStyles.metaText} style={{ marginTop: -12 }}>
+        Cram matching cards without changing their FSRS schedule.
+      </Dialog.Description>
 
-          <div {...body}>
-            <div {...uiStyles.field}>
-              <span {...uiStyles.labelText}>Card states</span>
-              <div {...chipGrid}>
-                {CRAM_STATES.map((option) => {
-                  const selected = states.includes(option.value);
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      aria-pressed={selected}
-                      {...style(chip, selected && chipSelected)}
-                      onClick={() => toggleState(option.value)}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+      <div {...body}>
+        <div {...uiStyles.field}>
+          <span {...uiStyles.labelText}>Card states</span>
+          <div {...uiStyles.chipGrid}>
+            {CRAM_STATES.map((option) => {
+              const selected = states.includes(option.value);
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={selected}
+                  {...style(uiStyles.chip, selected && uiStyles.chipSelected)}
+                  onClick={() => toggleState(option.value)}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-            {deckTags && deckTags.length > 0 ? (
-              <div {...uiStyles.field}>
-                <span {...uiStyles.labelText}>Tag</span>
-                <div {...chipGrid}>
+        {deckTags && deckTags.length > 0 ? (
+          <div {...uiStyles.field}>
+            <span {...uiStyles.labelText}>Tag</span>
+            <div {...uiStyles.chipGrid}>
+              <button
+                type="button"
+                aria-pressed={tag === null}
+                {...style(uiStyles.chip, tag === null && uiStyles.chipSelected)}
+                onClick={() => {
+                  hapticSelect();
+                  setTag(null);
+                }}
+              >
+                Any tag
+              </button>
+              {deckTags.map((name) => {
+                const selected = tag === name;
+                return (
                   <button
+                    key={name}
                     type="button"
-                    aria-pressed={tag === null}
-                    {...style(chip, tag === null && chipSelected)}
+                    aria-pressed={selected}
+                    {...chipStyle(name, selected)}
                     onClick={() => {
                       hapticSelect();
-                      setTag(null);
+                      setTag(selected ? null : name);
                     }}
                   >
-                    Any tag
+                    #{name}
                   </button>
-                  {deckTags.map((name) => {
-                    const selected = tag === name;
-                    return (
-                      <button
-                        key={name}
-                        type="button"
-                        aria-pressed={selected}
-                        {...style(chip, selected && chipSelected)}
-                        onClick={() => {
-                          hapticSelect();
-                          setTag(selected ? null : name);
-                        }}
-                      >
-                        #{name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-
-            <div {...uiStyles.field}>
-              <label htmlFor="cram-max" {...uiStyles.labelText}>
-                Max cards (optional)
-              </label>
-              <input
-                id="cram-max"
-                type="number"
-                inputMode="numeric"
-                {...uiStyles.input}
-                value={maxInput}
-                placeholder="All matching"
-                onChange={(event) => setMaxInput(event.target.value)}
-              />
+                );
+              })}
             </div>
-
-            <button
-              type="button"
-              role="switch"
-              aria-checked={forgotten}
-              {...toggleRow}
-              onClick={() => {
-                hapticSelect();
-                setForgotten((prev) => !prev);
-              }}
-            >
-              <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                <span style={{ fontSize: 15, fontWeight: 500 }}>Forgotten recently</span>
-                <span {...uiStyles.metaText}>Only cards rated Again lately</span>
-              </span>
-              <span {...style(pillSwitch, forgotten && pillSwitchOn)}>
-                {forgotten ? "On" : "Off"}
-              </span>
-            </button>
-
-            {forgotten ? (
-              <div {...uiStyles.field}>
-                <label htmlFor="cram-days" {...uiStyles.labelText}>
-                  Within the last (days)
-                </label>
-                <input
-                  id="cram-days"
-                  type="number"
-                  inputMode="numeric"
-                  {...uiStyles.input}
-                  value={forgottenDaysInput}
-                  onChange={(event) => setForgottenDaysInput(event.target.value)}
-                />
-              </div>
-            ) : null}
-
-            <button
-              type="button"
-              role="switch"
-              aria-checked={includeLocked}
-              {...toggleRow}
-              onClick={() => {
-                hapticSelect();
-                setIncludeLocked((prev) => !prev);
-              }}
-            >
-              <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                <span style={{ fontSize: 15, fontWeight: 500 }}>Include locked cards</span>
-                <span {...uiStyles.metaText}>Cards whose prerequisites aren’t learned yet</span>
-              </span>
-              <span {...style(pillSwitch, includeLocked && pillSwitchOn)}>
-                {includeLocked ? "On" : "Off"}
-              </span>
-            </button>
           </div>
+        ) : null}
 
-          <p {...uiStyles.metaText}>
-            {countResult === undefined
-              ? "Counting matching cards…"
-              : count === 0
-                ? "No cards match these filters."
-                : `${plural(count, "card")} ready to practice.`}
-          </p>
+        <div {...uiStyles.field}>
+          <label htmlFor="cram-max" {...uiStyles.labelText}>
+            Max cards (optional)
+          </label>
+          <input
+            id="cram-max"
+            type="number"
+            inputMode="numeric"
+            {...uiStyles.input}
+            value={maxInput}
+            placeholder="All matching"
+            onChange={(event) => setMaxInput(event.target.value)}
+          />
+        </div>
 
-          <div {...uiStyles.dialogActions}>
-            <Dialog.Close {...buttonStyle("outline")}>Cancel</Dialog.Close>
-            <Button disabled={!canStart} onClick={handleStart}>
-              Start practice
-            </Button>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={forgotten}
+          {...uiStyles.toggleRow}
+          onClick={() => {
+            hapticSelect();
+            setForgotten((prev) => !prev);
+          }}
+        >
+          <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <span style={{ fontSize: 15, fontWeight: 500 }}>Forgotten recently</span>
+            <span {...uiStyles.metaText}>Only cards rated Again lately</span>
+          </span>
+          <span {...style(uiStyles.toggle, forgotten && uiStyles.toggleOn)}>
+            {forgotten ? "On" : "Off"}
+          </span>
+        </button>
+
+        {forgotten ? (
+          <div {...uiStyles.field}>
+            <label htmlFor="cram-days" {...uiStyles.labelText}>
+              Within the last (days)
+            </label>
+            <input
+              id="cram-days"
+              type="number"
+              inputMode="numeric"
+              {...uiStyles.input}
+              value={forgottenDaysInput}
+              onChange={(event) => setForgottenDaysInput(event.target.value)}
+            />
           </div>
-        </Dialog.Popup>
-      </Dialog.Viewport>
-    </Dialog.Root>
+        ) : null}
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={includeLocked}
+          {...uiStyles.toggleRow}
+          onClick={() => {
+            hapticSelect();
+            setIncludeLocked((prev) => !prev);
+          }}
+        >
+          <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <span style={{ fontSize: 15, fontWeight: 500 }}>Include locked cards</span>
+            <span {...uiStyles.metaText}>Cards whose prerequisites aren’t learned yet</span>
+          </span>
+          <span {...style(uiStyles.toggle, includeLocked && uiStyles.toggleOn)}>
+            {includeLocked ? "On" : "Off"}
+          </span>
+        </button>
+      </div>
+
+      <p {...uiStyles.metaText}>
+        {countResult === undefined
+          ? "Counting matching cards…"
+          : count === 0
+            ? "No cards match these filters."
+            : `${plural(count, "card")} ready to practice.`}
+      </p>
+
+      <div {...uiStyles.dialogActions}>
+        <Dialog.Close {...buttonStyle("outline")}>Cancel</Dialog.Close>
+        <Button disabled={!canStart} onClick={handleStart}>
+          Start practice
+        </Button>
+      </div>
+    </AppDialog>
   );
 }

@@ -68,11 +68,11 @@ export function AnswerBar({
           {!flipped ? (
             <Button
               size="lg"
-              className="action-label h-full w-full"
+              className="h-full w-full"
               data-testid="review-reveal"
               onClick={onReveal}
             >
-              {isTypeAnswer ? "Check answer" : "Show answer"}
+              <span className="action-label">{isTypeAnswer ? "Check answer" : "Show answer"}</span>
               <Kbd className={cn("ml-1", barKbd)}>
                 {isTypeAnswer ? "Enter" : keyLabel("review.flip")}
               </Kbd>
@@ -86,7 +86,7 @@ export function AnswerBar({
                   onClick={() => onRate(r.grade)}
                   disabled={rateDisabled}
                   className={cn(
-                    "flex h-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-md px-1 transition-[background-color,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-default disabled:opacity-60 sm:px-3",
+                    "flex h-full min-w-0 flex-col items-center justify-center gap-0.5 px-1 transition-[background-color,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-default disabled:opacity-60 sm:px-3",
                     r.bg,
                     isTypeAnswer && ((isCorrect && r.grade === 3) || (!isCorrect && r.grade === 1))
                       ? "ring-2 ring-ink ring-offset-2 ring-offset-bg"

@@ -76,6 +76,7 @@ export function SearchableSelect({
             <div className="flex items-center gap-2 border-b border-border px-2.5">
               <Search className="size-4 shrink-0 text-muted" aria-hidden />
               <Combobox.Input
+                aria-label={searchPlaceholder.replace("…", "")}
                 placeholder={searchPlaceholder}
                 className="h-9 w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted"
               />
@@ -88,7 +89,7 @@ export function SearchableSelect({
                 <Combobox.Item
                   key={item.value}
                   value={item}
-                  className="relative flex w-full cursor-pointer items-center gap-1.5 rounded-sm px-2 py-1.5 text-sm outline-none select-none data-[highlighted]:bg-surface-sunken data-[highlighted]:text-ink"
+                  className="relative flex w-full cursor-pointer items-center gap-1.5 px-2 py-1.5 text-sm outline-none select-none data-[highlighted]:bg-surface-sunken data-[highlighted]:text-ink"
                 >
                   <TruncatedLabel label={item.label} side="right" />
                   <Combobox.ItemIndicator className="flex size-4 shrink-0 items-center justify-center">
@@ -178,6 +179,7 @@ export function SearchableMultiSelect({
             <div className="flex items-center gap-2 border-b border-border px-2.5">
               <Search className="size-4 shrink-0 text-muted" aria-hidden />
               <Combobox.Input
+                aria-label={searchPlaceholder.replace("…", "")}
                 placeholder={searchPlaceholder}
                 className="h-9 w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted"
               />
@@ -190,7 +192,7 @@ export function SearchableMultiSelect({
                 <Combobox.Item
                   key={item.value}
                   value={item}
-                  className="relative flex w-full cursor-pointer items-center gap-1.5 rounded-sm px-2 py-1.5 text-sm outline-none select-none data-[highlighted]:bg-surface-sunken data-[highlighted]:text-ink"
+                  className="relative flex w-full cursor-pointer items-center gap-1.5 px-2 py-1.5 text-sm outline-none select-none data-[highlighted]:bg-surface-sunken data-[highlighted]:text-ink"
                 >
                   <TruncatedLabel label={item.label} side="right" />
                   <Combobox.ItemIndicator className="flex size-4 shrink-0 items-center justify-center">

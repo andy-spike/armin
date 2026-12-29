@@ -462,9 +462,20 @@
   width: 2.75rem;
   height: 2.75rem;
 }
+.docs-drawer .docs-nav-group {
+  padding-block: 0.5rem;
+}
 .docs-drawer .docs-nav-group:first-child {
-  padding-top: 1rem;
+  padding-top: 0.5rem;
   border-top: 1px solid var(--site-line);
+}
+.docs-drawer .docs-nav-group > p {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.docs-drawer .docs-nav-group ul {
+  margin-top: 0;
 }
 .docs-drawer .docs-nav a {
   min-height: 2.75rem;

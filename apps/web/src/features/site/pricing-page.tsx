@@ -284,7 +284,7 @@ export function PricingPage() {
         <p>
           {conceptsAvailable
             ? "Pro raises the limits and adds concept cards."
-            : "Every feature is on both plans. Pro raises the limits."}
+            : "Pro raises the limits."}
         </p>
       </div>
 

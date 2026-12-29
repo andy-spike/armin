@@ -1,8 +1,7 @@
 .card-markdown-editor .cloze-chip {
   padding: 0.1em 0.2em;
-  border-radius: 3px;
   background: color-mix(in oklch, var(--color-accent) 16%, transparent);
-  color: var(--color-accent-deep);
+  color: var(--color-ink);
   font-weight: 500;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -10,7 +9,7 @@
 .card-markdown-editor .cloze-answer::after {
   content: attr(data-cluster);
   margin-left: 0.12em;
-  color: var(--color-accent);
+  color: var(--color-ink);
   font-family: var(--font-mono);
   font-size: 0.68em;
   font-weight: 600;
@@ -85,6 +84,9 @@
   line-height: inherit;
   overflow-wrap: anywhere;
 }
+.card-markdown-editor .milkdown .crepe-placeholder::before {
+  color: var(--color-muted);
+}
 .card-markdown-editor[data-tall] .milkdown > .ProseMirror {
   min-height: 10rem;
 }
@@ -151,7 +153,6 @@
 .card-editor-image img {
   max-width: 100%;
   height: auto;
-  border-radius: var(--radius-sm);
 }
 .card-editor-image-controls {
   display: flex;

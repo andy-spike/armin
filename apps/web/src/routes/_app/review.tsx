@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { SessionTitle } from "@/features/review/parts";
 import { ReviewSession } from "@/features/review/review-session";
 import { toUiReviewUnit } from "@/types/view-models";
 import { useReviewActions } from "@/features/review/use-review-actions";
@@ -84,7 +85,7 @@ function ReviewsPage() {
           </SelectContent>
         </Select>
       }
-      header={<h1 className="font-display text-3xl leading-none font-black">Review</h1>}
+      header={<SessionTitle>Review</SessionTitle>}
       doneAction={
         <Link to="/">
           <Button variant="outline">Back to decks</Button>

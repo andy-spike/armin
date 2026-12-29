@@ -60,7 +60,7 @@ const defaultEdgeOptions = {
   markerEnd: EDGE_MARKER_END,
 };
 
-const DEFAULT_VIEWPORT: Viewport = { x: 48, y: 48, zoom: 1 };
+const DEFAULT_VIEWPORT: Viewport = { x: 48, y: 72, zoom: 1 };
 
 type NodePlacement = { flashcardId: string; x: number; y: number };
 

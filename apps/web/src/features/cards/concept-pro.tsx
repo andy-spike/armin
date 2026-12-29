@@ -27,7 +27,7 @@ export function ProMarker({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-sm bg-accent/15 px-1 text-[0.75rem] font-semibold leading-4 text-accent-deep",
+        "inline-flex items-center gap-0.5 bg-surface-sunken px-1 text-[0.75rem] font-semibold leading-4 text-ink",
         className,
       )}
     >
@@ -41,9 +41,9 @@ export function ConceptProNotice({ variant }: { variant: "create" | "lapsed" }) 
   return (
     <div
       role="note"
-      className="flex items-start gap-3 rounded-md border border-accent/30 bg-accent/5 px-3 py-2.5 text-sm"
+      className="flex items-start gap-3 border border-border bg-surface-sunken px-3 py-2.5 text-sm"
     >
-      <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent-deep" aria-hidden />
+      <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-ink" aria-hidden />
       <div className="min-w-0 space-y-1">
         <p className="font-medium text-ink">
           {variant === "create" ? "Concept cards are a Pro feature" : "This concept card needs Pro"}

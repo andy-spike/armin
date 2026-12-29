@@ -1,48 +1,11 @@
 import { useState } from "react";
 import { Link, Redirect, style, useRouter, useSearchParams } from "one";
-import { useQuery } from "convex/react";
-import { api } from "@armin/backend/api";
-import { ArminMark, ArminWordmark } from "../components/Brand";
+import { AuthSheet, authStyles, PasswordInput } from "../components/AuthSheet";
 import { Button } from "../components/Button";
 import { authClient } from "../lib/auth-client";
+import { INVALID_EMAIL_MESSAGE, isEmailAddress, useAuthFeatures } from "../lib/auth-features";
 import { isBackendConfigured } from "../lib/env";
 import { tokens, uiStyles } from "../lib/theme";
-
-const panel = style({
-  display: "flex",
-  flexDirection: "column",
-  width: "100%",
-  maxWidth: 380,
-  marginInline: "auto",
-  marginBlock: "auto",
-  paddingBlock: 24,
-});
-
-const brand = style({
-  display: "flex",
-  alignItems: "center",
-  gap: 12,
-  marginBottom: 40,
-});
-
-const passwordBox = style({ position: "relative" });
-
-const revealButton = style({
-  position: "absolute",
-  top: 0,
-  right: 0,
-  bottom: 0,
-  display: "flex",
-  alignItems: "center",
-  minWidth: 44,
-  paddingInline: 14,
-  borderWidth: 0,
-  borderRadius: 8,
-  backgroundColor: "transparent",
-  color: tokens.muted,
-  fontSize: 14,
-  fontWeight: 500,
-});
 
 const divider = style({
   display: "flex",
@@ -56,7 +19,7 @@ const divider = style({
 const dividerLine = style({
   flex: 1,
   height: 1,
-  backgroundColor: tokens.ui2,
+  backgroundColor: tokens.borderStrong,
 });
 
 const footerLinks = style({
@@ -69,23 +32,17 @@ const footerLinks = style({
   color: tokens.muted,
 });
 
-const accentLink = style({
-  color: tokens.accent,
-  fontWeight: 500,
-});
-
 export default function SignInScreen() {
   const session = authClient.useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
   const passwordResetDone = searchParams.get("reset") === "1";
-  const features = useQuery(api.account.authFeatures, isBackendConfigured ? {} : "skip");
+  const features = useAuthFeatures();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
-  const [passwordVisible, setPasswordVisible] = useState(false);
 
   if (session.data) {
     return <Redirect href="/" />;
@@ -94,6 +51,10 @@ export default function SignInScreen() {
   const handleSubmit = async (event: { preventDefault: () => void }) => {
     event.preventDefault();
     if (!isBackendConfigured || busy || googleBusy) return;
+    if (!isEmailAddress(email)) {
+      setError(INVALID_EMAIL_MESSAGE);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -139,130 +100,105 @@ export default function SignInScreen() {
   };
 
   return (
-    <main {...uiStyles.screen}>
-      <div {...uiStyles.content}>
-        <div {...panel}>
-          <div {...brand}>
-            <ArminMark size={44} />
-            <ArminWordmark height={27} />
+    <AuthSheet>
+      <h1 {...uiStyles.displayHeading}>Sign in</h1>
+      <p {...uiStyles.mutedText} style={{ marginTop: 6, marginBottom: 24 }}>
+        {passwordResetDone
+          ? "Your password was updated. Sign in with your new password."
+          : "Use the same account as on the web."}
+      </p>
+
+      {features?.google ? (
+        <>
+          <Button
+            variant="outline"
+            large
+            busy={googleBusy}
+            disabled={busy}
+            onClick={() => void handleGoogle()}
+          >
+            Continue with Google
+          </Button>
+          <div {...divider} aria-hidden="true">
+            <span {...dividerLine} />
+            <span>or</span>
+            <span {...dividerLine} />
           </div>
+        </>
+      ) : null}
 
-          <h1 {...uiStyles.displayHeading}>Sign in</h1>
-          <p {...uiStyles.mutedText} style={{ marginTop: 6, marginBottom: 24 }}>
-            {passwordResetDone
-              ? "Your password was updated. Sign in with your new password."
-              : "Use the same account as on the web."}
-          </p>
-
-          {features?.google ? (
-            <>
-              <Button
-                variant="outline"
-                large
-                busy={googleBusy}
-                disabled={busy}
-                onClick={() => void handleGoogle()}
-              >
-                Continue with Google
-              </Button>
-              <div {...divider} aria-hidden="true">
-                <span {...dividerLine} />
-                <span>or</span>
-                <span {...dividerLine} />
-              </div>
-            </>
-          ) : null}
-
-          <form onSubmit={(event) => void handleSubmit(event)} {...uiStyles.form}>
-            <div {...uiStyles.field}>
-              <label htmlFor="signin-email" {...uiStyles.labelText}>
-                Email
-              </label>
-              <input
-                id="signin-email"
-                type="email"
-                autoComplete="email"
-                autoCapitalize="none"
-                {...uiStyles.input}
-                value={email}
-                placeholder="you@example.com"
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </div>
-
-            <div {...uiStyles.field}>
-              <div
-                style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
-              >
-                <label htmlFor="signin-password" {...uiStyles.labelText}>
-                  Password
-                </label>
-                {features?.email !== false ? (
-                  <Link href="/forgot-password" {...accentLink} style={{ fontSize: 13 }}>
-                    Forgot password?
-                  </Link>
-                ) : null}
-              </div>
-              <div {...passwordBox}>
-                <input
-                  id="signin-password"
-                  type={passwordVisible ? "text" : "password"}
-                  autoComplete="current-password"
-                  autoCapitalize="none"
-                  {...uiStyles.input}
-                  style={{ paddingInlineEnd: 68 }}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                />
-                <button
-                  type="button"
-                  aria-label={passwordVisible ? "Hide password" : "Show password"}
-                  {...revealButton}
-                  onClick={() => setPasswordVisible((visible) => !visible)}
-                >
-                  {passwordVisible ? "Hide" : "Show"}
-                </button>
-              </div>
-            </div>
-
-            {error ? (
-              <p role="alert" {...uiStyles.errorText}>
-                {error}
-              </p>
-            ) : null}
-
-            <div style={{ marginTop: 8 }}>
-              <Button
-                type="submit"
-                large
-                busy={busy}
-                disabled={!isBackendConfigured || !email.trim() || !password || googleBusy}
-              >
-                Sign in
-              </Button>
-            </div>
-          </form>
-
-          {features?.signUpOpen !== false ? (
-            <div {...footerLinks}>
-              <p style={{ margin: 0 }}>
-                New to Armin?{" "}
-                <Link href="/sign-up" {...accentLink}>
-                  Create account
-                </Link>
-              </p>
-            </div>
-          ) : null}
-
-          {isBackendConfigured ? null : (
-            <p {...uiStyles.metaText} style={{ marginTop: 16 }}>
-              Armin isn’t connected yet. Run{" "}
-              <code style={{ fontFamily: tokens.fontMono }}>pnpm dev:setup</code> from the
-              repository root, then restart the app.
-            </p>
-          )}
+      <form onSubmit={(event) => void handleSubmit(event)} {...uiStyles.form}>
+        <div {...uiStyles.field}>
+          <label htmlFor="signin-email" {...authStyles.label}>
+            Email
+          </label>
+          <input
+            id="signin-email"
+            type="text"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            {...authStyles.input}
+            value={email}
+            placeholder="you@example.com"
+            onChange={(event) => setEmail(event.target.value)}
+          />
         </div>
-      </div>
-    </main>
+
+        <div {...uiStyles.field}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <label htmlFor="signin-password" {...authStyles.label}>
+              Password
+            </label>
+            {features?.email !== false ? (
+              <Link href="/forgot-password" {...uiStyles.link} style={{ fontSize: 15 }}>
+                Forgot password?
+              </Link>
+            ) : null}
+          </div>
+          <PasswordInput
+            id="signin-password"
+            autoComplete="current-password"
+            value={password}
+            onChange={setPassword}
+          />
+        </div>
+
+        {error ? (
+          <p role="alert" {...authStyles.error}>
+            {error}
+          </p>
+        ) : null}
+
+        <div style={{ marginTop: 8 }}>
+          <Button
+            type="submit"
+            large
+            busy={busy}
+            disabled={!isBackendConfigured || !email.trim() || !password || googleBusy}
+          >
+            Sign in
+          </Button>
+        </div>
+      </form>
+
+      {features?.signUpOpen !== false ? (
+        <div {...footerLinks}>
+          <p style={{ margin: 0 }}>
+            New to Armin?{" "}
+            <Link href="/sign-up" {...uiStyles.link}>
+              Create account
+            </Link>
+          </p>
+        </div>
+      ) : null}
+
+      {isBackendConfigured ? null : (
+        <p {...uiStyles.metaText} style={{ marginTop: 16 }}>
+          Armin isn’t connected yet. Run <code {...authStyles.code}>pnpm dev:setup</code> from the
+          repository root, then restart the app.
+        </p>
+      )}
+    </AuthSheet>
   );
 }

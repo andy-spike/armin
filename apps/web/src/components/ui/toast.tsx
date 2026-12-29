@@ -163,7 +163,7 @@ function ToastNotice({
       ref={panelRef}
       role="status"
       className={cn(
-        "pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border border-border bg-surface p-3.5 shadow-overlay transition-[opacity,translate] duration-250 ease-(--ease-out) starting:translate-y-2 starting:opacity-0",
+        "pointer-events-auto flex w-full max-w-sm items-start gap-3 border border-border bg-surface p-3.5 shadow-overlay transition-[opacity,translate] duration-250 ease-(--ease-out) starting:translate-y-2 starting:opacity-0",
         exiting && "pointer-events-none translate-y-2 opacity-0",
       )}
     >
@@ -175,7 +175,7 @@ function ToastNotice({
       <button
         onClick={onDismiss}
         aria-label="Dismiss"
-        className="-mr-1 -mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted transition-colors hover:text-ink"
+        className="-mr-1 -mt-1 flex h-6 w-6 shrink-0 items-center justify-center text-muted transition-colors hover:text-ink"
       >
         <X className="h-3.5 w-3.5" />
       </button>

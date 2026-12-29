@@ -285,7 +285,7 @@ export function PreviewStep({
             <RadioGroup value={mode} onValueChange={(value) => onMode(value as ProgressMode)}>
               <label
                 htmlFor="anki-progress-keep"
-                className="flex cursor-pointer items-center gap-3 border border-border px-3 py-2 hover:bg-surface-sunken has-data-checked:border-accent has-data-checked:bg-accent-tint"
+                className="flex cursor-pointer items-center gap-3 border border-border px-3 py-2 hover:bg-surface-sunken has-data-checked:border-accent has-data-checked:bg-surface"
               >
                 <RadioGroupItem id="anki-progress-keep" value="keep" />
                 <span className="text-sm text-ink">
@@ -297,7 +297,7 @@ export function PreviewStep({
               </label>
               <label
                 htmlFor="anki-progress-fresh"
-                className="flex cursor-pointer items-center gap-3 border border-border px-3 py-2 hover:bg-surface-sunken has-data-checked:border-accent has-data-checked:bg-accent-tint"
+                className="flex cursor-pointer items-center gap-3 border border-border px-3 py-2 hover:bg-surface-sunken has-data-checked:border-accent has-data-checked:bg-surface"
               >
                 <RadioGroupItem id="anki-progress-fresh" value="fresh" />
                 <span className="text-sm text-ink">Start every card as new</span>

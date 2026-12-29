@@ -21,11 +21,11 @@ export function EmptyState({
     <div
       className={cn(
         "flex flex-col items-center px-6 text-center",
-        bare ? "py-10" : "rounded-xl border border-dashed border-border-strong bg-bg-2 py-14",
+        bare ? "py-10" : "border border-dashed border-border-strong bg-bg-2 py-14",
         className,
       )}
     >
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-accent-tint text-accent-deep">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center border border-border bg-surface text-ink">
         <Icon className="h-6 w-6" strokeWidth={1.5} aria-hidden />
       </div>
       <h3 className="text-base font-semibold text-ink">{title}</h3>

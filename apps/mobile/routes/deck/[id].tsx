@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { style, useParams, useRouter } from "one";
-import { Menu } from "one/ui";
 import { useMutation, useQuery } from "convex/react";
+import { ActionMenu } from "../../components/ActionMenu";
 import { api } from "@armin/backend/api";
 import { AuthGate } from "../../components/AuthGate";
 import { BackButton } from "../../components/BackButton";
@@ -24,6 +24,8 @@ import { prewarmDeckReview } from "../../lib/prewarm";
 import { tokens, uiStyles } from "../../lib/theme";
 import { useStudyClock } from "../../lib/use-study-clock";
 
+export { ScreenError as ErrorBoundary } from "../../components/ScreenError";
+
 const PAGE_SIZE = 50;
 const REVIEW_PREWARM_DELAY_MS = 400;
 
@@ -32,19 +34,6 @@ const topBar = style({
   alignItems: "center",
   justifyContent: "space-between",
   gap: 8,
-});
-
-const iconTrigger = style({
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  width: 40,
-  height: 40,
-  marginInlineEnd: -8,
-  borderWidth: 0,
-  borderRadius: 999,
-  backgroundColor: { default: "transparent", active: tokens.bg2 },
-  color: tokens.muted,
 });
 
 const deckHeader = style({
@@ -60,19 +49,32 @@ const statRow = style({
   marginTop: 20,
   marginBottom: 0,
   marginInline: 0,
-  paddingBlock: 12,
-  borderBlockWidth: 1,
-  borderBlockStyle: "solid",
-  borderBlockColor: tokens.ui2,
+  padding: 16,
+  borderWidth: 1,
+  borderStyle: "solid",
+  borderColor: tokens.border,
+  backgroundColor: tokens.surface,
 });
 
 const statValue = style({
+  display: "flex",
+  alignItems: "center",
+  gap: 6,
   margin: 0,
-  fontSize: 18,
-  fontWeight: 500,
-  lineHeight: "26px",
+  marginTop: 4,
+  fontFamily: tokens.fontDisplay,
+  fontSize: 32,
+  fontWeight: 800,
+  lineHeight: "32px",
   color: tokens.ink,
   fontVariantNumeric: "tabular-nums",
+});
+
+const dueDot = style({
+  flexShrink: 0,
+  width: 8,
+  height: 8,
+  backgroundColor: tokens.due,
 });
 
 const actionRow = style({
@@ -129,23 +131,31 @@ function DeckDetailContent() {
           <div {...topBar}>
             <BackButton label="Decks" fallback="/decks" />
             {deck ? (
-              <Menu.Root>
-                <Menu.Trigger aria-label="Deck options" {...iconTrigger}>
-                  <MoreVerticalIcon size={20} />
-                </Menu.Trigger>
-                <Menu.Popup side="bottom" align="end">
-                  {deck.total > 0 ? (
-                    <Menu.Item onClick={() => setCramOpen(true)}>Practice / Cram</Menu.Item>
-                  ) : null}
-                  <Menu.Item onClick={() => setEditOpen(true)}>Edit deck</Menu.Item>
-                  <Menu.Item onClick={() => void handleTogglePin()}>
-                    {deck.pinnedAt ? "Unpin deck" : "Pin deck"}
-                  </Menu.Item>
-                  <Menu.Item onClick={() => setScheduleOpen(true)}>Deck scheduling</Menu.Item>
-                  <Menu.Separator />
-                  <Menu.Item onClick={() => setDeleteOpen(true)}>Delete deck</Menu.Item>
-                </Menu.Popup>
-              </Menu.Root>
+              <ActionMenu
+                label="Deck options"
+                groups={[
+                  [
+                    ...(deck.total > 0
+                      ? [{ label: "Practice", onSelect: () => setCramOpen(true) }]
+                      : []),
+                    { label: "Edit deck", onSelect: () => setEditOpen(true) },
+                    {
+                      label: deck.pinnedAt ? "Unpin deck" : "Pin deck",
+                      onSelect: () => void handleTogglePin(),
+                    },
+                    { label: "Deck scheduling", onSelect: () => setScheduleOpen(true) },
+                  ],
+                  [
+                    {
+                      label: "Delete deck",
+                      destructive: true,
+                      onSelect: () => setDeleteOpen(true),
+                    },
+                  ],
+                ]}
+              >
+                <MoreVerticalIcon size={20} />
+              </ActionMenu>
             ) : null}
           </div>
 
@@ -173,14 +183,10 @@ function DeckDetailContent() {
                     ].map((stat) => (
                       <div key={stat.label}>
                         <dt {...uiStyles.labelText}>{stat.label}</dt>
-                        <dd
-                          {...statValue}
-                          style={
-                            stat.label === "Due" && stat.value > 0
-                              ? { color: tokens.accent }
-                              : undefined
-                          }
-                        >
+                        <dd {...statValue}>
+                          {stat.label === "Due" && stat.value > 0 ? (
+                            <span aria-hidden="true" {...dueDot} />
+                          ) : null}
                           {stat.value}
                         </dd>
                       </div>

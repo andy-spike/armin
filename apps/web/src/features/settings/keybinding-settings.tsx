@@ -116,7 +116,7 @@ function KeybindingRecorderDialog({
       <div className="space-y-4">
         <div
           className={cn(
-            "flex min-h-[3.5rem] items-center justify-center gap-1.5 rounded-md border px-4 py-3",
+            "flex min-h-[3.5rem] items-center justify-center gap-1.5 border px-4 py-3",
             error ? "border-danger/40 bg-danger/5" : "border-border bg-surface-sunken",
           )}
         >
@@ -225,7 +225,7 @@ export function KeybindingSettings() {
                   <div className="flex h-8 shrink-0 items-center gap-1.5">
                     <button
                       type="button"
-                      className="flex items-center gap-1.5 rounded-sm border border-transparent px-2 py-1 hover:border-border hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      className="flex items-center gap-1.5 border border-transparent px-2 py-1 hover:border-border hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                       aria-label={`Change shortcut for ${cmd.label}`}
                       onClick={() => openRecorder(cmd)}
                     >

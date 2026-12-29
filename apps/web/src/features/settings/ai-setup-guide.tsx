@@ -1,7 +1,7 @@
 import type { AiSetupPlatform } from "@/features/settings/ai-setup-platforms";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Check, Copy } from "lucide-react";
+import { Check, ChevronRight, Copy } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
@@ -303,7 +303,7 @@ function Steps({ steps }: { steps: ReactNode[] }) {
         <li key={index} className="flex gap-3 text-sm leading-6 text-ink">
           <span
             aria-hidden
-            className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-bg tabular-nums"
+            className="flex size-6 shrink-0 items-center justify-center bg-ink text-xs font-bold text-bg tabular-nums"
           >
             {index + 1}
           </span>
@@ -357,7 +357,13 @@ function AgentPanel({ guide }: { guide: AgentGuide }) {
       </p>
       <CodeBlock text={guide.prompt(MCP_ENDPOINT)} label={`Copy the ${guide.label} setup prompt`} />
       <details className="details-reveal group text-sm">
-        <summary className="cursor-pointer text-muted hover:text-ink">Or run it yourself</summary>
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-muted hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+          <ChevronRight
+            className="size-3.5 transition-transform duration-150 group-open:rotate-90"
+            aria-hidden
+          />
+          Or run it yourself
+        </summary>
         <div className="mt-3 space-y-2">
           {guide.commands(MCP_ENDPOINT).map((command) => (
             <CodeLine key={command} text={command} label={`Copy command: ${command}`} />

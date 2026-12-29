@@ -79,7 +79,7 @@ export function ReviewCardPrompt({
             }}
             placeholder="Type your answer…"
             aria-label="Your answer"
-            className="text-center"
+            className="text-center disabled:cursor-default disabled:opacity-100"
           />
         </div>
       )}
@@ -90,7 +90,7 @@ export function ReviewCardPrompt({
           {isTypeAnswer && (
             <div
               className={cn(
-                "mb-3 inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-sm font-medium",
+                "mb-3 inline-flex items-center gap-1.5 px-2 py-1 text-sm font-medium",
                 isCorrect ? "bg-review-bg text-review" : "bg-relearning-bg text-relearning",
               )}
             >

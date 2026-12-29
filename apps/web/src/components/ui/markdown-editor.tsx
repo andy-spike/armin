@@ -458,7 +458,7 @@ export function MarkdownEditor({
   return (
     <div
       className={cn(
-        "card-markdown-editor group/editor relative rounded-md border border-border-strong bg-surface focus-within:border-accent",
+        "card-markdown-editor group/editor relative border border-border-strong bg-surface focus-within:border-accent",
         className,
       )}
       ref={rootRef}

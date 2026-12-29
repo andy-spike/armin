@@ -117,9 +117,9 @@ export function ExportSettings() {
               Cancel
             </Button>
           </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
+          <div className="mt-2 h-1.5 overflow-hidden bg-border">
             <div
-              className="h-full rounded-full bg-accent transition-[width]"
+              className="h-full bg-accent transition-[width]"
               style={{
                 width: progress?.total ? `${(progress.done / progress.total) * 100}%` : "0%",
               }}

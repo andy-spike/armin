@@ -22,8 +22,9 @@ function ResetPasswordPage() {
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [expired, setExpired] = useState(false);
 
-  if (!token || linkError) {
+  if (!token || linkError || expired) {
     return (
       <SiteMessage
         title="This link has expired."
@@ -47,7 +48,8 @@ function ResetPasswordPage() {
     setError(null);
     const { error } = await authClient.resetPassword({ newPassword: password, token });
     if (error) {
-      setError(authErrorMessage(error));
+      if (error.code === "INVALID_TOKEN") setExpired(true);
+      else setError(authErrorMessage(error));
       setBusy(false);
       return;
     }

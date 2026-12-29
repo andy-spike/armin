@@ -6,7 +6,7 @@ import type { BuryUnit, Id, ReviewQueueItem } from "@armin/backend/types";
 import { parseCard } from "../lib/markdown";
 import { ensureMathReady, mathTree } from "../lib/mathml";
 import { fetchPrivateMediaDataUrl, prefetchCardMedia } from "../lib/media";
-import { bottomInset, tokens } from "../lib/theme";
+import { bottomInset, tokens, uiStyles } from "../lib/theme";
 
 export type UndoAction =
   | {
@@ -29,11 +29,55 @@ export type CachedReviewSnapshot = {
 
 export const SESSION_CLOCK_REFRESH_MS = 30_000;
 
-export const RATINGS = [
-  { rating: 1 as const, label: "Again", color: tokens.again },
-  { rating: 2 as const, label: "Hard", color: tokens.hard },
-  { rating: 3 as const, label: "Good", color: tokens.good },
-  { rating: 4 as const, label: "Easy", color: tokens.easy },
+const RATINGS = [
+  {
+    rating: 1 as const,
+    label: "Again",
+    tone: style({
+      backgroundColor: {
+        default: tokens.rateAgain,
+        hover: tokens.rateAgainHover,
+        active: tokens.rateAgainHover,
+      },
+      color: tokens.onRateAgain,
+    }),
+  },
+  {
+    rating: 2 as const,
+    label: "Hard",
+    tone: style({
+      backgroundColor: {
+        default: tokens.rateHard,
+        hover: tokens.rateHardHover,
+        active: tokens.rateHardHover,
+      },
+      color: tokens.onRateHard,
+    }),
+  },
+  {
+    rating: 3 as const,
+    label: "Good",
+    tone: style({
+      backgroundColor: {
+        default: tokens.rateGood,
+        hover: tokens.rateGoodHover,
+        active: tokens.rateGoodHover,
+      },
+      color: tokens.onRateGood,
+    }),
+  },
+  {
+    rating: 4 as const,
+    label: "Easy",
+    tone: style({
+      backgroundColor: {
+        default: tokens.rateEasy,
+        hover: tokens.rateEasyHover,
+        active: tokens.rateEasyHover,
+      },
+      color: tokens.onRateEasy,
+    }),
+  },
 ];
 
 export const session = style({
@@ -55,11 +99,11 @@ export const card = style({
   minHeight: 240,
   marginTop: 20,
   padding: 24,
-  borderRadius: 16,
+  borderRadius: 0,
   borderWidth: 1,
   borderStyle: "solid",
-  borderColor: tokens.ui2,
-  backgroundColor: tokens.paper,
+  borderColor: tokens.borderStrong,
+  backgroundColor: tokens.surface,
 });
 
 export const cardMeta = style({
@@ -77,19 +121,6 @@ export const metaRight = style({
   flexShrink: 0,
 });
 
-export const iconTrigger = style({
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  width: 36,
-  height: 36,
-  marginInlineEnd: -8,
-  borderWidth: 0,
-  borderRadius: 999,
-  backgroundColor: { default: "transparent", active: tokens.bg2 },
-  color: tokens.muted,
-});
-
 export const truncated = style({
   minWidth: 0,
   overflow: "hidden",
@@ -104,13 +135,13 @@ const answer = style({
   paddingTop: 20,
   borderTopWidth: 1,
   borderTopStyle: "solid",
-  borderTopColor: tokens.ui2,
+  borderTopColor: tokens.borderStrong,
 });
 
 export const dock = style({
   position: "sticky",
   bottom: 0,
-  backgroundColor: tokens.paper,
+  backgroundColor: tokens.bg,
   paddingTop: 4,
   paddingBottom: `calc(16px + ${bottomInset})`,
 });
@@ -130,35 +161,70 @@ export const utilityBar = style({
   marginBottom: 4,
 });
 
-export const ratingGrid = style({
+const ratingGrid = style({
   display: "grid",
   gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
   gap: 8,
 });
 
-export const ratingButton = style({
+const ratingButton = style({
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
   justifyContent: "center",
-  gap: 1,
+  gap: 4,
   minHeight: 60,
   paddingBlock: 8,
   paddingInline: 4,
-  borderRadius: 8,
+  borderRadius: 0,
   borderWidth: 0,
-  color: tokens.onAccent,
-  opacity: { default: 1, active: 0.85, disabled: 0.6 },
-  transitionProperty: "opacity",
+  opacity: { default: 1, disabled: 0.6 },
+  transitionProperty: "background-color, opacity",
   transitionDuration: "80ms",
 });
 
-export const suggested = style({
+const suggested = style({
   outlineWidth: 2,
   outlineStyle: "solid",
   outlineColor: tokens.ink,
   outlineOffset: 2,
 });
+
+const intervalText = style({
+  fontSize: 13,
+  fontWeight: 500,
+  lineHeight: "16px",
+  fontVariantNumeric: "tabular-nums",
+});
+
+export function RatingButtons({
+  suggestedRating,
+  intervals,
+  disabled = false,
+  onRate,
+}: {
+  suggestedRating: number | null;
+  intervals?: ReadonlyMap<number, string>;
+  disabled?: boolean;
+  onRate: (rating: 1 | 2 | 3 | 4) => void;
+}) {
+  return (
+    <div role="group" aria-label="Rate your recall" {...ratingGrid}>
+      {RATINGS.map(({ rating, label, tone }) => (
+        <button
+          key={rating}
+          type="button"
+          {...style(ratingButton, tone, rating === suggestedRating && suggested)}
+          disabled={disabled}
+          onClick={() => onRate(rating)}
+        >
+          <span {...uiStyles.actionLabel}>{label}</span>
+          {intervals ? <span {...intervalText}>{intervals.get(rating) ?? "…"}</span> : null}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function prewarmCardAst(source: string) {
   const parsed = parseCard(source);

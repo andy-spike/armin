@@ -7,7 +7,7 @@ import { ReviewStatePanel, UndoButton } from "./parts";
 export function SessionErrorPanel({ onRetry }: { onRetry?: () => void }) {
   return (
     <ReviewStatePanel>
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-relearning-bg text-relearning">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center bg-relearning-bg text-relearning">
         <AlertTriangle className="h-6 w-6" strokeWidth={1.5} />
       </div>
       <h2 className="text-xl font-semibold">Review couldn&apos;t start</h2>
@@ -43,7 +43,7 @@ export function SessionEndPanel({
     <ReviewStatePanel>
       <div
         className={cn(
-          "mb-4 flex h-14 w-14 items-center justify-center rounded-full",
+          "mb-4 flex h-14 w-14 items-center justify-center",
           unlocked ? "bg-accent-tint text-accent-deep" : "bg-review-bg text-review",
           done && "animate-settle",
         )}
@@ -83,10 +83,10 @@ export function SessionEndPanel({
           {undo && <UndoButton {...undo} variant="ghost" size="sm" className="mt-3" />}
         </>
       ) : (
-        <>
-          {undo && <UndoButton {...undo} variant="outline" className="mt-5" />}
-          <div className="mt-6">{action}</div>
-        </>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+          {undo && <UndoButton {...undo} variant="ghost" />}
+          {action}
+        </div>
       )}
     </ReviewStatePanel>
   );

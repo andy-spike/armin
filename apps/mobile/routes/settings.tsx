@@ -5,10 +5,13 @@ import { api } from "@armin/backend/api";
 import { AuthGate } from "../components/AuthGate";
 import { BackButton } from "../components/BackButton";
 import { Button } from "../components/Button";
+import { ThemeSettings } from "../components/ThemeSettings";
 import { authClient } from "../lib/auth-client";
 import { deviceTimeZone, errorMessage } from "../lib/format";
 import { hapticSelect } from "../lib/haptics";
 import { tokens, uiStyles } from "../lib/theme";
+
+export { ScreenError as ErrorBoundary } from "../components/ScreenError";
 
 const section = style({
   display: "flex",
@@ -32,53 +35,20 @@ const fieldGrid = style({
   gap: 12,
 });
 
-const toggleRow = style({
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: 12,
-  minHeight: 44,
-  paddingBlock: 6,
-  borderWidth: 0,
-  backgroundColor: "transparent",
-  color: tokens.ink,
-  textAlign: "left",
-});
-
-const pillSwitch = style({
-  flexShrink: 0,
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  minWidth: 52,
-  height: 30,
-  paddingInline: 10,
-  borderRadius: 999,
-  borderWidth: 1,
-  borderStyle: "solid",
-  borderColor: tokens.ui3,
-  backgroundColor: tokens.bg2,
-  color: tokens.muted,
-  fontSize: 12,
-  fontWeight: 600,
-});
-
-const pillSwitchOn = style({
-  borderColor: tokens.accent,
-  backgroundColor: tokens.accent,
-  color: tokens.onAccent,
-});
-
 function SchedulingEditor({
   initialRetention,
   initialNewPerDay,
   initialReviewsPerDay,
   initialAutoplay,
+  saved,
+  onSavedChange: setSaved,
 }: {
   initialRetention: number;
   initialNewPerDay: number;
   initialReviewsPerDay: number | null;
   initialAutoplay: boolean;
+  saved: boolean;
+  onSavedChange: (saved: boolean) => void;
 }) {
   const [retention, setRetention] = useState(String(initialRetention));
   const [newPerDay, setNewPerDay] = useState(String(initialNewPerDay));
@@ -87,7 +57,6 @@ function SchedulingEditor({
   );
   const [autoplay, setAutoplay] = useState(initialAutoplay);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const updateSettings = useMutation(api.settings.update);
 
@@ -194,7 +163,7 @@ function SchedulingEditor({
         type="button"
         role="switch"
         aria-checked={autoplay}
-        {...toggleRow}
+        {...uiStyles.toggleRow}
         onClick={() => {
           hapticSelect();
           setAutoplay((prev) => !prev);
@@ -205,7 +174,9 @@ function SchedulingEditor({
           <span style={{ fontSize: 15, fontWeight: 500 }}>Autoplay audio</span>
           <span {...uiStyles.metaText}>Play audio clips when a card appears</span>
         </span>
-        <span {...style(pillSwitch, autoplay && pillSwitchOn)}>{autoplay ? "On" : "Off"}</span>
+        <span {...style(uiStyles.toggle, autoplay && uiStyles.toggleOn)}>
+          {autoplay ? "On" : "Off"}
+        </span>
       </button>
 
       {error ? (
@@ -232,6 +203,7 @@ function SettingsContent() {
   const settings = useQuery(api.settings.get);
   const setTimeZone = useMutation(api.account.setTimeZone);
   const [signingOut, setSigningOut] = useState(false);
+  const [schedulingSaved, setSchedulingSaved] = useState(false);
   const [syncingTz, setSyncingTz] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -300,6 +272,11 @@ function SettingsContent() {
         </section>
 
         <section {...section}>
+          <h2 {...uiStyles.sectionHeading}>Appearance</h2>
+          <ThemeSettings />
+        </section>
+
+        <section {...section}>
           <h2 {...uiStyles.sectionHeading}>Scheduling</h2>
           {settings ? (
             <SchedulingEditor
@@ -308,6 +285,8 @@ function SettingsContent() {
               initialNewPerDay={settings.newReviewUnitsPerDay}
               initialReviewsPerDay={settings.reviewsPerDay}
               initialAutoplay={settings.autoplayAudio}
+              saved={schedulingSaved}
+              onSavedChange={setSchedulingSaved}
             />
           ) : (
             <p {...uiStyles.mutedText} style={{ marginTop: 10 }}>
@@ -318,7 +297,7 @@ function SettingsContent() {
 
         <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 40 }}>
           <Button variant="outline" large busy={signingOut} onClick={() => void handleSignOut()}>
-            <span style={{ color: tokens.danger }}>Sign out</span>
+            <span style={{ color: tokens.again }}>Sign out</span>
           </Button>
           {error ? (
             <p role="alert" {...uiStyles.errorText}>

@@ -44,7 +44,7 @@ export function AnkiFilePicker({ onOpened }: { onOpened: (file: OpenedAnkiFile) 
       />
       <section
         aria-labelledby="anki-assistant-route"
-        className="border border-accent/30 bg-accent-tint/55 p-4"
+        className="border border-border bg-surface p-4"
       >
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
@@ -56,7 +56,7 @@ export function AnkiFilePicker({ onOpened }: { onOpened: (file: OpenedAnkiFile) 
               waits for your approval before saving.
             </p>
           </div>
-          <Bot className="mt-0.5 h-5 w-5 shrink-0 text-accent-deep" strokeWidth={1.5} aria-hidden />
+          <Bot className="mt-0.5 h-5 w-5 shrink-0 text-muted" strokeWidth={1.5} aria-hidden />
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Link to="/ai-setup" className={buttonVariants({ variant: "outline", size: "sm" })}>
@@ -84,13 +84,13 @@ export function AnkiFilePicker({ onOpened }: { onOpened: (file: OpenedAnkiFile) 
           void openFile(event.dataTransfer.files[0]);
         }}
         className={`flex flex-col items-center gap-3 border border-dashed px-6 py-6 text-center transition-colors duration-150 ${
-          dragging ? "border-accent bg-accent-tint" : "border-border-strong bg-bg-2"
+          dragging ? "border-accent bg-surface" : "border-border-strong bg-bg-2"
         }`}
       >
         {opening ? (
-          <LoaderCircle className="h-6 w-6 animate-spin text-accent-deep" aria-hidden />
+          <LoaderCircle className="h-6 w-6 animate-spin text-ink" aria-hidden />
         ) : (
-          <FileUp className="h-6 w-6 text-accent-deep" strokeWidth={1.5} aria-hidden />
+          <FileUp className="h-6 w-6 text-ink" strokeWidth={1.5} aria-hidden />
         )}
         <div role="status" aria-live="polite" className="w-full min-w-0">
           <p className="truncate text-sm font-medium text-ink">

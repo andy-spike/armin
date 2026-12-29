@@ -455,7 +455,7 @@ export function ReviewSession({
           <div className="mt-2 flex h-8 shrink-0 items-center gap-3">
             {unlockedRound && (
               <Tooltip content="Cards you unlocked earlier in this session.">
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-sm bg-accent-tint px-1.5 py-0.5 text-xs font-medium text-accent-deep">
+                <span className="inline-flex shrink-0 items-center gap-1 bg-accent-tint px-1.5 py-0.5 text-xs font-medium text-accent-deep">
                   <LockOpen className="h-3 w-3" aria-hidden />
                   Unlocked
                 </span>
@@ -475,7 +475,7 @@ export function ReviewSession({
               <Tooltip
                 content={`${cardCount(joined)} joined after the session started: due now, or added elsewhere.`}
               >
-                <span className="shrink-0 rounded-sm bg-surface-sunken px-1.5 py-0.5 text-xs tabular-nums text-muted">
+                <span className="shrink-0 bg-surface-sunken px-1.5 py-0.5 text-xs tabular-nums text-muted">
                   +{joined}
                   <span className="sr-only"> joined this session</span>
                 </span>
@@ -498,7 +498,7 @@ export function ReviewSession({
               {staleCard && (
                 <div
                   role="alert"
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-rate-hard bg-rate-hard/25 px-4 py-3 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-3 border border-rate-hard bg-rate-hard/25 px-4 py-3 text-sm"
                 >
                   <span>{staleCard.message} Your answer wasn&apos;t saved.</span>
                   <Button size="sm" variant="outline" onClick={acceptStaleCard}>
@@ -509,7 +509,7 @@ export function ReviewSession({
               {notice && !staleCard && (
                 <div
                   role="status"
-                  className="rounded-md border border-border-strong bg-surface-sunken px-4 py-3 text-sm"
+                  className="border border-border-strong bg-surface-sunken px-4 py-3 text-sm"
                 >
                   {notice}
                 </div>
@@ -527,7 +527,7 @@ export function ReviewSession({
           <div className="flex min-h-0 flex-1 flex-col py-3 sm:py-4">
             <article
               aria-label="Flashcard"
-              className="flex min-h-0 flex-1 flex-col rounded-xl border border-border-strong bg-paper"
+              className="flex min-h-0 flex-1 flex-col border border-border-strong bg-paper"
             >
               <div className="flex shrink-0 items-center gap-3 py-2 pr-2 pl-4 text-sm font-medium text-muted sm:pl-5">
                 <div className="flex min-w-0 flex-1">
@@ -555,7 +555,7 @@ export function ReviewSession({
               <div
                 key={card.turnId}
                 ref={cardBodyRef}
-                className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-b-xl [mask-image:linear-gradient(to_bottom,transparent,black_1rem,black_calc(100%-2.5rem),transparent)]"
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_1rem,black_calc(100%-2.5rem),transparent)]"
               >
                 <div className="flex min-h-full flex-col items-center justify-center px-5 pt-4 pb-12 text-center sm:px-12">
                   <ReviewCardPrompt

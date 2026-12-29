@@ -49,7 +49,7 @@ export function OcclusionImage({
   return (
     <div
       className={cn(
-        "relative max-w-full overflow-hidden rounded-md bg-surface-sunken ring-1 ring-border-strong",
+        "relative max-w-full overflow-hidden bg-surface-sunken ring-1 ring-border-strong",
         !ratio && "w-full",
         className,
       )}
@@ -86,7 +86,7 @@ export function OcclusionImage({
               key={`${mask.id}-${index}`}
               aria-hidden
               className={cn(
-                "pointer-events-none absolute grid place-items-center rounded-[3px] font-semibold leading-none [container-type:size]",
+                "pointer-events-none absolute grid place-items-center font-semibold leading-none [container-type:size]",
                 MASK_CLASSES[look],
               )}
               style={{
@@ -102,13 +102,13 @@ export function OcclusionImage({
                   <span
                     className={cn(
                       "absolute left-0 bg-accent px-1 py-0.5 text-[0.75rem] text-on-accent tabular-nums",
-                      box.y > 0.05 ? "bottom-full rounded-t-[3px]" : "top-full rounded-b-[3px]",
+                      box.y > 0.05 ? "bottom-full" : "top-full",
                     )}
                   >
                     {label}
                   </span>
                 ) : (
-                  <span className="text-[clamp(0.5rem,min(60cqh,40cqw),1.5rem)]">{label}</span>
+                  <span className="text-[clamp(0.75rem,min(60cqh,40cqw),1.5rem)]">{label}</span>
                 ))}
             </div>
           ));
@@ -160,7 +160,11 @@ export function ImageOcclusionReview({
         <div className="mt-3 flex w-full max-w-[60ch] flex-col items-center gap-3">
           {hideAll && content.masks.length > 1 && (
             <Button variant="ghost" size="sm" onClick={() => setShowContext((show) => !show)}>
-              {showContext ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
+              {showContext ? (
+                <EyeOff className="size-4" aria-hidden />
+              ) : (
+                <Eye className="size-4" aria-hidden />
+              )}
               {showContext ? "Hide other masks" : "Show other masks"}
             </Button>
           )}

@@ -48,7 +48,7 @@ export function ClozeField({
             <button
               type="button"
               aria-label="How to make clozes"
-              className="flex size-5 items-center justify-center rounded-full text-muted outline-hidden transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex size-5 items-center justify-center text-muted outline-hidden transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-ring"
             >
               <CircleHelp className="size-4" strokeWidth={1.75} aria-hidden />
             </button>
@@ -117,18 +117,18 @@ export function TagsInput({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2 py-1.5 transition-[border-color,box-shadow] duration-150 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent-tint">
+    <div className="flex flex-wrap items-center gap-1.5 border border-border-strong bg-surface px-2 py-1.5 transition-[border-color,box-shadow] duration-150 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent-tint">
       {value.map((tag) => (
         <span
           key={tag}
-          className="inline-flex min-w-0 max-w-64 items-center gap-1 rounded-sm bg-surface-sunken px-1.5 py-0.5 text-xs font-medium text-ink"
+          className="inline-flex min-w-0 max-w-64 items-center gap-1 bg-surface-sunken px-1.5 py-0.5 text-xs font-medium text-ink"
         >
           <TruncatedLabel label={tag} className="max-w-56" />
           <button
             type="button"
             onClick={() => removeTag(tag)}
             aria-label={`Remove ${tag}`}
-            className="rounded-sm text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="-my-0.5 -mr-1.5 flex size-6 shrink-0 items-center justify-center text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <X className="h-3 w-3" aria-hidden />
           </button>
@@ -170,8 +170,8 @@ export function Field({
   return (
     <div className="block">
       {(label || hint) && (
-        <span className="mb-1.5 flex items-baseline gap-2">
-          {label && <span className="text-sm font-medium text-ink">{label}</span>}
+        <span className="mb-1.5 flex flex-wrap items-baseline gap-x-2">
+          {label && <span className="shrink-0 text-sm font-medium text-ink">{label}</span>}
           {hint && <span className="text-xs text-muted">{hint}</span>}
         </span>
       )}

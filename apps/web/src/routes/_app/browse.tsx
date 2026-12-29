@@ -89,14 +89,12 @@ function BrowsePage() {
     [browseQuery.flashcards],
   );
 
-  const { filteredTotal, filteredCapped, filteredArchived, libraryTotal, libraryArchived } =
-    browseQuery;
+  const { filteredTotal, filteredCapped, filteredArchived, libraryTotal } = browseQuery;
   const filteredActive = Math.max(0, filteredTotal - filteredArchived);
-  const libraryActive = Math.max(0, libraryTotal - libraryArchived);
   const countSummary =
     filteredTotal === libraryTotal
       ? formatCardCounts(filteredActive, filteredArchived)
-      : `${formatCardCounts(filteredActive, filteredArchived)} of ${formatCardCounts(libraryActive, libraryArchived)}`;
+      : `${formatCardCounts(filteredActive, filteredArchived)}, out of ${libraryTotal.toLocaleString()}`;
   const hasMore = browseQuery.hasNextPage;
 
   const openEdit = (card: UiBrowseFlashcard) => {
@@ -175,7 +173,7 @@ function BrowsePage() {
 
       {hasLibrary && (
         <>
-          <div className="mb-4 space-y-2">
+          <div className="@container mb-4 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative w-full sm:w-auto sm:min-w-56 sm:flex-1">
                 <Search
@@ -204,14 +202,14 @@ function BrowsePage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+            <div className="grid grid-cols-2 gap-2 @lg:grid-cols-4 @3xl:flex @3xl:flex-wrap @3xl:items-center">
               <Select
                 value={stateFilter}
                 items={stateItems}
                 onValueChange={(value) => setStateFilter(value ?? ALL_STATES)}
               >
                 <SelectTrigger
-                  className="w-full border-border-strong bg-surface sm:w-36"
+                  className="w-full border-border-strong bg-surface @3xl:w-36"
                   aria-label="Filter by state"
                 >
                   <CircleDot className="size-3.5 text-muted" aria-hidden />
@@ -235,7 +233,7 @@ function BrowsePage() {
                 onValueChange={(value) => setTypeFilter(value ?? ALL_TYPES)}
               >
                 <SelectTrigger
-                  className="w-full border-border-strong bg-surface sm:w-40"
+                  className="w-full border-border-strong bg-surface @3xl:w-40"
                   aria-label="Filter by card type"
                 >
                   <Shapes className="size-3.5 text-muted" aria-hidden />
@@ -261,7 +259,7 @@ function BrowsePage() {
                 emptyText="No decks found."
                 aria-label="Filter by deck"
                 icon={<Layers className="size-3.5 shrink-0 text-muted" aria-hidden />}
-                className="w-full sm:w-48"
+                className="w-full @3xl:w-48"
               />
 
               {allTags.length > 0 && (
@@ -274,7 +272,7 @@ function BrowsePage() {
                   emptyText="No tags found."
                   aria-label="Filter by tag"
                   icon={<Tag className="size-3.5 shrink-0 text-muted" aria-hidden />}
-                  className="w-full sm:w-40"
+                  className="w-full @3xl:w-40"
                 />
               )}
             </div>

@@ -114,7 +114,7 @@ function ConnectionRow({
   return (
     <li
       className={cn(
-        "grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-2 border-b border-border px-4 py-3.5 last:border-b-0 max-sm:grid-cols-1",
+        "grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-2 border-b border-border px-4 py-3.5 last:border-b-0 @max-md:grid-cols-1",
         ended && "bg-surface-sunken",
       )}
     >
@@ -122,12 +122,12 @@ function ConnectionRow({
         <p className="flex items-center gap-2 text-sm font-medium text-ink">
           <span className="truncate">{connection.name}</span>
           {ended && (
-            <span className="shrink-0 rounded-sm bg-bg-2 px-1.5 py-0.5 text-xs font-medium text-muted">
+            <span className="shrink-0 bg-bg-2 px-1.5 py-0.5 text-xs font-medium text-muted">
               Disconnected
             </span>
           )}
           {!ended && connection.needsReconnect && (
-            <span className="shrink-0 rounded-sm bg-again/10 px-1.5 py-0.5 text-xs font-medium text-again">
+            <span className="shrink-0 bg-again/10 px-1.5 py-0.5 text-xs font-medium text-again">
               Reconnect needed
             </span>
           )}
@@ -157,11 +157,11 @@ function ConnectionRow({
         </p>
       </div>
       {!ended && (
-        <div className="flex shrink-0 items-center gap-1.5 max-sm:justify-start">
+        <div className="flex shrink-0 items-center gap-1.5 @max-md:justify-start">
           <Button
             variant="ghost"
             size="sm"
-            className="text-again hover:text-again-deep"
+            className="text-again hover:text-again-deep @max-md:-ml-3"
             aria-label={`Disconnect ${connection.name}, connected ${formatTimestamp(connection.createdAt)}`}
             onClick={onDisconnect}
           >

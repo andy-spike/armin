@@ -187,10 +187,10 @@ function DeckPage() {
       {deck && deck.total + deck.archived > 0 && (
         <>
           <div className="mb-5 border border-border bg-bg-2 px-4 py-3">
-            <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="grid grid-cols-2 items-end gap-4 sm:flex sm:flex-wrap sm:justify-between">
               {deckTags.length > 0 ? (
                 <FilterField
-                  className="w-44"
+                  className="w-full min-w-0 sm:w-44"
                   label={
                     <>
                       <Tag className="h-3.5 w-3.5" aria-hidden /> Tag
@@ -209,7 +209,7 @@ function DeckPage() {
                 </FilterField>
               ) : (
                 <FilterField
-                  className="w-44"
+                  className="w-full min-w-0 sm:w-44"
                   label={
                     <>
                       <Tag className="h-3.5 w-3.5" aria-hidden /> Tag
@@ -224,7 +224,8 @@ function DeckPage() {
                 value={sort}
                 onChange={setSort}
                 options={FLASHCARD_SORT_OPTIONS}
-                triggerClassName="min-w-[11rem]"
+                className="min-w-0"
+                triggerClassName="min-w-0 sm:min-w-[11rem]"
               />
             </div>
           </div>
@@ -327,7 +328,10 @@ function DeckHeader({
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button variant={dueCount > 0 ? "outline" : "primary"} onClick={onAddCard}>
+        <Button
+          variant={dueCount > 0 || deck.total + deck.archived === 0 ? "outline" : "primary"}
+          onClick={onAddCard}
+        >
           <Plus className="h-4 w-4" /> Add card
         </Button>
         <Button variant="outline" onClick={onSettings}>

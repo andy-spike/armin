@@ -245,7 +245,9 @@ export function FlashcardFormDialog({
     type === "concept" && (conceptNeedsPro || (displayMode === "create" && !!conceptUnavailable));
   const canSubmit = content !== null && !submitting && uploads === 0 && online && !blockedConcept;
 
-  const dirty = initialSnapshot !== null && formSnapshot(type, fields, tags) !== initialSnapshot;
+  const comparedType = displayMode === "create" ? initialType : type;
+  const dirty =
+    initialSnapshot !== null && formSnapshot(comparedType, fields, tags) !== initialSnapshot;
 
   const requestClose = () => {
     if (submitting) return;
@@ -320,7 +322,7 @@ export function FlashcardFormDialog({
               onClick={() => setFullPage((current) => !current)}
               aria-label={fullPage ? "Exit full page" : "Full page"}
               aria-pressed={fullPage}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex h-8 w-8 shrink-0 items-center justify-center text-muted transition-colors hover:bg-surface-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               {fullPage ? (
                 <Minimize2 className="h-4 w-4" aria-hidden />
@@ -440,7 +442,7 @@ export function FlashcardFormDialog({
                       }
                       className={cn(
                         proOnly && "relative",
-                        "min-w-0 rounded-md border px-2.5 py-1.5 text-center text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+                        "min-w-0 border px-2.5 py-1.5 text-center text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
                         type === option.value
                           ? "border-accent bg-accent text-on-accent"
                           : "border-border-strong bg-surface text-muted hover:text-ink aria-disabled:hover:text-muted",
@@ -476,7 +478,7 @@ export function FlashcardFormDialog({
                     aria-label="Flashcard front"
                     value={fields.front}
                     onChange={(value) => setField("front", value)}
-                    placeholder="What does `typeof null` return?"
+                    placeholder="What does typeof null return?"
                   />
                 </Field>
                 <Field
@@ -494,7 +496,7 @@ export function FlashcardFormDialog({
                     aria-label="Flashcard back"
                     value={fields.back}
                     onChange={(value) => setField("back", value)}
-                    placeholder={'`"object"` — a historical bug kept for compatibility.'}
+                    placeholder={'"object", a historical bug kept for compatibility.'}
                   />
                 </Field>
               </>
@@ -542,7 +544,7 @@ export function FlashcardFormDialog({
                     value={fields.answer}
                     onChange={(e) => setField("answer", e.target.value)}
                     aria-label="Answer"
-                    placeholder="Paris"
+                    placeholder="e.g. Paris"
                   />
                 </Field>
                 <Field

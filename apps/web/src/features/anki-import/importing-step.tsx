@@ -35,7 +35,7 @@ export function ImportingStep({
     <section
       aria-labelledby="anki-importing"
       data-narrow
-      className="border border-border bg-surface shadow-overlay"
+      className="border border-border bg-surface"
     >
       <p role="status" aria-live="polite" className="sr-only">
         {progress.stage === "finishing" ? "Finishing up" : active?.label}
@@ -69,7 +69,7 @@ export function ImportingStep({
             <li
               key={phase.stage}
               className={`flex items-center gap-3 border-b border-border px-6 py-3.5 text-sm ${
-                state === "active" ? "bg-accent-tint/40" : ""
+                state === "active" ? "bg-surface-sunken" : ""
               }`}
             >
               <span aria-hidden className="flex h-4 w-4 shrink-0 items-center justify-center">

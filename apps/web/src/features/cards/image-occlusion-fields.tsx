@@ -19,7 +19,7 @@ export function ImageOcclusionFields({ content }: { content: ImageOcclusionConte
           content.revealMode === "hide_all" ? "Hide all, guess one" : "Hide one, guess one"
         }`}
       >
-        <div className="flex justify-center rounded-md border border-border bg-bg-2 p-3">
+        <div className="flex justify-center border border-border bg-bg-2 p-3">
           <ImageOcclusionPreview content={content} maxHeight="min(48vh, 28rem)" />
         </div>
       </Field>

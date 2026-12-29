@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, redirect, notFound } from "@tanstack/react-router";
-import { RouteNotFound } from "@/components/route-status";
+import { DeckRouteNotFound } from "@/features/decks/deck-not-found";
 import { resolveDeck } from "@/lib/data/queries";
 
 export const Route = createFileRoute("/_app/deck/$deckId")({
@@ -21,5 +21,5 @@ export const Route = createFileRoute("/_app/deck/$deckId")({
     return { resolvedDeckId: deck.id, deckSlug: deck.slug };
   },
   component: Outlet,
-  notFoundComponent: RouteNotFound,
+  notFoundComponent: DeckRouteNotFound,
 });

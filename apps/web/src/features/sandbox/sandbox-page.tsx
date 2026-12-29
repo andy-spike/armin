@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Layers, Sparkles } from "lucide-react";
 import { State } from "@armin/core/scheduler";
+import { DEFAULT_APPEARANCE, resolveSlot } from "@armin/core/themes";
 import { Badge, StateBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog, FormDialog } from "@/components/ui/confirm-dialog";
@@ -16,6 +17,8 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { FlashcardTypeBadge } from "@/features/cards/flashcard-type-badge";
 import { AnswerBar } from "@/features/review/answer-bar";
 import { factoryKeymap } from "@/lib/keybindings/registry";
+import { applyTheme } from "@/lib/theme";
+import { useTheme } from "@/theme/theme-provider";
 import type { Grade } from "@/types/view-models";
 
 const SAMPLE_INTERVALS = new Map<Grade, string>([
@@ -26,6 +29,13 @@ const SAMPLE_INTERVALS = new Map<Grade, string>([
 ]);
 
 const SAMPLE_KEYMAP = factoryKeymap();
+
+const PREVIEW_THEMES = [
+  { value: "armin-light", label: "Light" },
+  { value: "armin-dark", label: "Dark" },
+  { value: "flexoki-paper", label: "Flexoki" },
+  { value: "vscode-monokai", label: "Monokai" },
+];
 
 function SandboxSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -38,7 +48,8 @@ function SandboxSection({ title, children }: { title: string; children: React.Re
 
 export default function SandboxPage() {
   const toast = useToast();
-  const [scheme, setScheme] = useState<"light" | "dark">("light");
+  const { resolved } = useTheme();
+  const [themeId, setThemeId] = useState("armin-light");
   const [busy, setBusy] = useState(false);
   const [flipped, setFlipped] = useState(true);
   const [checked, setChecked] = useState(true);
@@ -47,15 +58,15 @@ export default function SandboxPage() {
   const [draftName, setDraftName] = useState("Thermodynamics");
   const [lastRated, setLastRated] = useState<string | null>(null);
 
+  useEffect(() => {
+    applyTheme(
+      resolveSlot({ ...DEFAULT_APPEARANCE, lightTheme: themeId, darkTheme: themeId }, "light"),
+    );
+    return () => applyTheme(resolved);
+  }, [themeId, resolved]);
+
   return (
-    <div
-      data-scheme={scheme}
-      className={
-        scheme === "dark"
-          ? "dark min-h-dvh overflow-y-auto bg-bg text-ink"
-          : "min-h-dvh overflow-y-auto bg-bg text-ink"
-      }
-    >
+    <div className="h-dvh overflow-y-auto bg-bg text-ink">
       <main className="mx-auto max-w-4xl space-y-6 px-6 py-8">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
           <div>
@@ -65,13 +76,10 @@ export default function SandboxPage() {
             </p>
           </div>
           <Segmented
-            aria-label="Preview color scheme"
-            options={[
-              { value: "light", label: "Light" },
-              { value: "dark", label: "Dark" },
-            ]}
-            value={scheme}
-            onChange={setScheme}
+            aria-label="Preview theme"
+            options={PREVIEW_THEMES}
+            value={themeId}
+            onChange={setThemeId}
           />
         </header>
 
@@ -100,6 +108,7 @@ export default function SandboxPage() {
             <StateBadge state={State.Learning} />
             <StateBadge state={State.Review} />
             <StateBadge state={State.Relearning} />
+            <StateBadge state={State.New} locked />
             <FlashcardTypeBadge type="basic" />
             <FlashcardTypeBadge type="basic_reversed" />
             <FlashcardTypeBadge type="cloze" />
@@ -110,12 +119,16 @@ export default function SandboxPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Input value={draftName} onChange={(e) => setDraftName(e.target.value)} />
+              <Input
+                aria-label="Deck name"
+                value={draftName}
+                onChange={(e) => setDraftName(e.target.value)}
+              />
               <Progress value={68} max={100} label="Deck mastery" />
             </div>
             <div className="flex items-center justify-between border border-border px-3 py-2">
               <span className="text-sm">Autoplay audio</span>
-              <Switch checked={checked} onCheckedChange={setChecked} />
+              <Switch aria-label="Autoplay audio" checked={checked} onCheckedChange={setChecked} />
             </div>
           </div>
         </SandboxSection>

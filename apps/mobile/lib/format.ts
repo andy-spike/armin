@@ -1,4 +1,5 @@
 import { ConvexError } from "convex/values";
+import { tokens } from "./theme";
 
 export function errorMessage(error: unknown) {
   if (error instanceof ConvexError) {
@@ -68,18 +69,20 @@ export function stateLabel(state: number) {
 }
 
 export function stateTone(state: number, locked?: boolean, archived?: boolean) {
-  if (archived) return { bg: "var(--bg-2)", fg: "var(--muted)", label: "Archived" };
-  if (locked) return { bg: "var(--bg-2)", fg: "var(--muted)", label: "Locked" };
+  const quiet = { bg: tokens.surfaceSunken, fg: tokens.muted };
+  if (archived) return { ...quiet, label: "Archived" };
+  if (locked) return { ...quiet, label: "Locked" };
+  const label = stateLabel(state);
   switch (state) {
     case 0:
-      return { bg: "var(--new-soft)", fg: "var(--new)", label: "New" };
+      return { bg: tokens.newBg, fg: tokens.new, label };
     case 1:
-      return { bg: "var(--learning-soft)", fg: "var(--learning)", label: "Learning" };
+      return { bg: tokens.learningBg, fg: tokens.learning, label };
     case 2:
-      return { bg: "var(--review-soft)", fg: "var(--review)", label: "Review" };
+      return { bg: tokens.reviewBg, fg: tokens.review, label };
     case 3:
-      return { bg: "var(--relearning-soft)", fg: "var(--relearning)", label: "Relearning" };
+      return { bg: tokens.relearningBg, fg: tokens.relearning, label };
     default:
-      return { bg: "var(--bg-2)", fg: "var(--muted)", label: stateLabel(state) };
+      return { ...quiet, label };
   }
 }

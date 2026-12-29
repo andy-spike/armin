@@ -88,7 +88,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Autoco
     <Autocomplete.Item
       data-slot="command-item"
       className={cn(
-        "relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-2 text-sm text-ink outline-none data-[highlighted]:bg-surface-sunken data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex cursor-pointer select-none items-center gap-2 px-2 py-2 text-sm text-ink outline-none data-[highlighted]:bg-surface-sunken data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
       {...props}

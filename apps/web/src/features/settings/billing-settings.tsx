@@ -139,7 +139,7 @@ export function BillingSettings() {
           }
           last
         >
-          <div className="flex flex-col items-end gap-2 max-sm:items-start">
+          <div className="flex flex-col items-end gap-2 @max-md:items-start">
             <p className="text-sm text-ink">{formatDate(subscription.currentPeriodEnd)}</p>
             <Button
               variant="outline"
@@ -180,7 +180,7 @@ export function BillingSettings() {
           hint={`Up to ${number.format(PLAN_LIMITS.pro.flashcards)} cards in ${number.format(PLAN_LIMITS.pro.decks)} decks, ${number.format(PLAN_LIMITS.pro.agentCardsPerMonth)} AI assistant cards a month, ${conceptsAvailable ? "concept cards with generated practice exercises, " : ""}and room for the largest Anki collections.`}
           last
         >
-          <div className="flex flex-col items-end gap-2 max-sm:items-start">
+          <div className="flex flex-col items-end gap-2 @max-md:items-start">
             <Segmented options={INTERVAL_OPTIONS} value={interval} onChange={setInterval} />
             <Button
               busy={checkout.isPending}

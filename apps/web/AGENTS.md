@@ -25,4 +25,4 @@ TanStack Start + React + Base UI web client and `/docs` site. Read `apps/web/REA
 ## Verification
 
 - Fast inner loop: `pnpm check:web` or `pnpm check:changed`. Full check: `pnpm check` and `pnpm --filter @armin/web build:cloudflare`.
-- Visual inspection: open `/dev/sandbox` in `pnpm dev` (dev-only fixture page with light/dark toggle, stripped from prod builds) or seed states with `pnpm worktree:seed -- --preset <name>`.
+- Visual inspection: open `/dev/sandbox` in `pnpm dev` (dev-only fixture page with Armin Light, Armin Dark, Flexoki, and Monokai, stripped from prod builds) or seed states with `pnpm worktree:seed -- --preset <name>`.

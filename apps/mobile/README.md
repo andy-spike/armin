@@ -5,6 +5,7 @@ Built with [One](https://onestack.dev/) (React, portable HTML/CSS, `one/ui`, and
 - `lib/env.ts`: reads `ONE_PUBLIC_CONVEX_URL` and `ONE_PUBLIC_CONVEX_SITE_URL`.
 - `lib/one-auth-plugin.ts`: native Better Auth client plugin backed by `One.SecureStore` (chunked for Keychain/Keystore), `One.Browser.openAuthSession`, and the `armin://` scheme.
 - `lib/auth-client.ts`: exports `authClient` and `convexToken()`.
+- `lib/appearance.ts`: the account's synced theme (`api.appearance`), cached on the device and applied as CSS variables by `components/ThemeRoot.tsx`.
 - `lib/convex.tsx`: exports `convex` (`ConvexReactClient`) and `AppProviders` (`ConvexBetterAuthProvider`), mounted in `routes/_layout.tsx` and `routes/_layout.web.tsx`.
 
 ## Prerequisites
@@ -34,6 +35,16 @@ one dev
 one dev --target ios-simulator
 one dev --target macos
 ```
+
+## Android notes
+
+Checked against One 3.26 on an emulator:
+
+- Open dialogs with `components/AppDialog.tsx` and overflow menus with `components/ActionMenu.tsx`. On Android they draw themselves instead of using Material's sheet and popup, which take their colors from the wallpaper. `components/DialogStage.android.tsx` renders open dialogs above the navigator, because One misplaces touches on a `Portal` declared inside a scrolled page.
+- `Image` from `one/ui` ignores `className`, so size it with `style`. Without a size it draws at full resolution and gets cropped.
+- Native text fields always use the system font.
+- Signed-out screens can't use `useQuery`: the Convex client waits for a session. Use `useAuthFeatures()` from `lib/auth-features.ts`.
+- Every signed-in route exports `ErrorBoundary` from `components/ScreenError.tsx`. Without it, one failed query freezes the whole app.
 
 ## Native builds
 

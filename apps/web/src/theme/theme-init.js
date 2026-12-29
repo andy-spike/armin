@@ -6,6 +6,10 @@
     root.style.colorScheme = theme.scheme;
     var tokens = theme.tokens || {};
     for (var name in tokens) root.style.setProperty("--armin-" + name, tokens[name]);
+    var meta = document.createElement("meta");
+    meta.name = "theme-color";
+    meta.content = tokens.bg || (theme.scheme === "dark" ? "#141414" : "#eceeed");
+    document.head.appendChild(meta);
   }
   var light = { id: "armin-light", scheme: "light" };
   var dark = { id: "armin-dark", scheme: "dark" };

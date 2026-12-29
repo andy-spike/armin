@@ -36,6 +36,8 @@ import type * as media from "../media.js";
 import type * as mediaVariants from "../mediaVariants.js";
 import type * as model_access from "../model/access.js";
 import type * as model_agentAuth from "../model/agentAuth.js";
+import type * as model_agentAuthoringWrites from "../model/agentAuthoringWrites.js";
+import type * as model_agentImportHelpers from "../model/agentImportHelpers.js";
 import type * as model_agentImportTools from "../model/agentImportTools.js";
 import type * as model_agentInput from "../model/agentInput.js";
 import type * as model_agentResults from "../model/agentResults.js";
@@ -111,6 +113,8 @@ declare const fullApi: ApiFromModules<{
   mediaVariants: typeof mediaVariants;
   "model/access": typeof model_access;
   "model/agentAuth": typeof model_agentAuth;
+  "model/agentAuthoringWrites": typeof model_agentAuthoringWrites;
+  "model/agentImportHelpers": typeof model_agentImportHelpers;
   "model/agentImportTools": typeof model_agentImportTools;
   "model/agentInput": typeof model_agentInput;
   "model/agentResults": typeof model_agentResults;

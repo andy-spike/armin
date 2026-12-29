@@ -14,7 +14,7 @@ export function Progress({
   const pct = max <= 0 ? 0 : Math.min(100, Math.max(0, (value / max) * 100));
   return (
     <div
-      className={cn("h-1.5 w-full overflow-hidden rounded-full bg-border", className)}
+      className={cn("h-1.5 w-full overflow-hidden bg-border", className)}
       role="progressbar"
       aria-label={label}
       aria-valuenow={Math.round(pct)}
@@ -22,7 +22,7 @@ export function Progress({
       aria-valuemax={100}
     >
       <div
-        className="h-full rounded-full bg-accent transition-[width] duration-500 ease-[var(--ease-out-quart)]"
+        className="h-full bg-accent transition-[width] duration-500 ease-[var(--ease-out-quart)]"
         style={{ width: `${pct}%` }}
       />
     </div>

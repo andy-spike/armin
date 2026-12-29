@@ -12,6 +12,8 @@ import { readCached, writeCached } from "../../lib/local-cache";
 import { tokens, uiStyles } from "../../lib/theme";
 import { useStudyClock } from "../../lib/use-study-clock";
 
+export { ScreenError as ErrorBoundary } from "../../components/ScreenError";
+
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const PLOT_HEIGHT = 112;
 const HEATMAP_WEEKS = 16;
@@ -22,46 +24,51 @@ const summary = style({
   marginTop: 12,
   marginInline: 0,
   marginBottom: 0,
-  borderBlockWidth: 1,
-  borderBlockStyle: "solid",
-  borderBlockColor: tokens.ui2,
+  borderWidth: 1,
+  borderStyle: "solid",
+  borderColor: tokens.border,
+  backgroundColor: tokens.surface,
 });
 
 const summaryItem = style({
-  paddingBlock: 16,
+  padding: 16,
 });
 
 const summaryDivider = style({
-  paddingInlineStart: 20,
   borderInlineStartWidth: 1,
   borderInlineStartStyle: "solid",
-  borderInlineStartColor: tokens.ui2,
+  borderInlineStartColor: tokens.border,
 });
 
 const summaryValue = style({
   margin: 0,
-  marginTop: 2,
-  fontFamily: tokens.fontSerif,
-  fontSize: 28,
-  fontWeight: 600,
-  lineHeight: "36px",
-  letterSpacing: "-0.015em",
+  marginTop: 6,
+  marginBottom: 6,
+  fontFamily: tokens.fontDisplay,
+  fontSize: 44,
+  fontWeight: 800,
+  lineHeight: "44px",
   color: tokens.ink,
 });
 
 const section = style({
   display: "flex",
   flexDirection: "column",
-  marginTop: 36,
+  marginTop: 16,
+  padding: 16,
+  borderWidth: 1,
+  borderStyle: "solid",
+  borderColor: tokens.border,
+  backgroundColor: tokens.surface,
 });
 
 const stackedBar = style({
   display: "flex",
-  gap: 2,
+  gap: 1,
   height: 10,
   marginTop: 14,
   marginBottom: 6,
-  borderRadius: 4,
+  backgroundColor: tokens.border,
   overflow: "hidden",
 });
 
@@ -69,13 +76,27 @@ const swatch = style({
   flexShrink: 0,
   width: 10,
   height: 10,
-  borderRadius: 3,
 });
 
+const stateRow = style({
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: 16,
+  minHeight: 44,
+  borderTopWidth: 1,
+  borderTopStyle: "solid",
+  borderTopColor: tokens.border,
+});
+
+const stateRowFirst = style({ borderTopWidth: 0 });
+
 const stateValue = style({
-  minWidth: 48,
-  fontSize: 15,
-  lineHeight: "22px",
+  minWidth: 56,
+  fontFamily: tokens.fontDisplay,
+  fontSize: 24,
+  fontWeight: 800,
+  lineHeight: "28px",
   textAlign: "right",
   fontVariantNumeric: "tabular-nums",
 });
@@ -87,7 +108,7 @@ const plot = style({
   marginTop: 20,
   borderBottomWidth: 1,
   borderBottomStyle: "solid",
-  borderBottomColor: tokens.field,
+  borderBottomColor: tokens.borderStrong,
 });
 
 const plotColumn = style({
@@ -101,8 +122,6 @@ const plotColumn = style({
 
 const bar = style({
   width: 24,
-  borderTopLeftRadius: 4,
-  borderTopRightRadius: 4,
 });
 
 const axis = style({
@@ -131,14 +150,19 @@ const heatmapColumn = style({
 const heatmapCell = style({
   width: "100%",
   aspectRatio: "1",
-  borderRadius: 3,
 });
 
-function heatColor(count: number) {
-  if (count <= 0) return tokens.ui;
-  if (count <= 5) return tokens.accentTint;
-  if (count <= 15) return tokens.markReview;
-  return tokens.accent;
+const HEAT_LEVELS = [
+  `color-mix(in srgb, ${tokens.border} 65%, ${tokens.surface})`,
+  `color-mix(in srgb, ${tokens.accent} 28%, ${tokens.surface})`,
+  `color-mix(in srgb, ${tokens.accent} 52%, ${tokens.surface})`,
+  `color-mix(in srgb, ${tokens.accent} 76%, ${tokens.surface})`,
+  tokens.accent,
+];
+
+function heatColor(count: number, peak: number) {
+  if (count <= 0) return HEAT_LEVELS[0];
+  return HEAT_LEVELS[Math.max(1, Math.min(4, Math.ceil((count / peak) * 4)))];
 }
 
 function ActivityHeatmap({
@@ -155,6 +179,7 @@ function ActivityHeatmap({
     }
     return out;
   }, [days]);
+  const peak = Math.max(1, ...days.map((day) => day.count));
 
   return (
     <section {...section}>
@@ -171,7 +196,7 @@ function ActivityHeatmap({
               <span
                 key={day.key}
                 {...heatmapCell}
-                style={{ backgroundColor: heatColor(day.count) }}
+                style={{ backgroundColor: heatColor(day.count, peak) }}
               />
             ))}
           </div>
@@ -183,14 +208,11 @@ function ActivityHeatmap({
 
 function CardStates({ states }: { states: StatsOverview["states"] }) {
   const rows = [
-    { label: "Review", count: states.reviewCount, color: tokens.markReview },
-    { label: "New", count: states.newCount, color: tokens.markNew },
-    {
-      label: "Learning",
-      count: states.learningCount + states.relearningCount,
-      color: tokens.markLearning,
-    },
-    { label: "Locked", count: states.lockedCount, color: tokens.markRest },
+    { label: "New", count: states.newCount, color: tokens.newMark },
+    { label: "Learning", count: states.learningCount, color: tokens.learningMark },
+    { label: "Review", count: states.reviewCount, color: tokens.reviewMark },
+    { label: "Relearning", count: states.relearningCount, color: tokens.relearningMark },
+    { label: "Locked", count: states.lockedCount, color: tokens.ui3 },
   ];
   const total = rows.reduce((sum, row) => sum + row.count, 0);
 
@@ -215,8 +237,8 @@ function CardStates({ states }: { states: StatsOverview["states"] }) {
         </div>
       ) : null}
       <div>
-        {rows.map((row) => (
-          <div key={row.label} {...uiStyles.ruledRow}>
+        {rows.map((row, index) => (
+          <div key={row.label} {...style(stateRow, index === 0 && stateRowFirst)}>
             <span style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 15 }}>
               <span aria-hidden="true" {...swatch} style={{ backgroundColor: row.color }} />
               {row.label}
@@ -262,7 +284,7 @@ function Forecast({ days }: { days: StatsOverview["forecast"]["days"] }) {
                     {...bar}
                     style={{
                       height: Math.max(4, Math.round((day.count / max) * PLOT_HEIGHT)),
-                      backgroundColor: index === 0 ? tokens.accent : tokens.markRest,
+                      backgroundColor: index === 0 ? tokens.accent : tokens.ui3,
                     }}
                   />
                 ) : null}
@@ -274,7 +296,7 @@ function Forecast({ days }: { days: StatsOverview["forecast"]["days"] }) {
               <span
                 key={day.key}
                 {...uiStyles.metaText}
-                style={index === 0 ? { color: tokens.ink, fontWeight: 500 } : undefined}
+                style={index === 0 ? { color: tokens.ink, fontWeight: 700 } : undefined}
               >
                 {index === 0 ? "Today" : WEEKDAYS[day.weekday]}
               </span>

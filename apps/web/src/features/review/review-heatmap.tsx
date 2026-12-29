@@ -28,8 +28,6 @@ const EDGE_ROOM = 4;
 
 const MONTH_ROW = 16;
 
-const CELL_RADIUS = 2;
-
 const ARROW_STEPS: Record<string, number> = {
   ArrowUp: -1,
   ArrowDown: 1,
@@ -39,7 +37,7 @@ const ARROW_STEPS: Record<string, number> = {
 
 const SIZES = {
   compact: { maxCell: 13, minCell: 10, gap: 2 },
-  full: { maxCell: 18, minCell: 11, gap: 3 },
+  full: { maxCell: 18, minCell: 9, gap: 3 },
 } as const;
 
 const DAY_FORMAT = new Intl.DateTimeFormat(undefined, {
@@ -74,9 +72,7 @@ function levelFor(count: number, peak: number) {
 }
 
 function cellPath(x: number, y: number, side: number) {
-  const edge = side - 2 * CELL_RADIUS;
-  const arc = (dx: number, dy: number) => `a${CELL_RADIUS} ${CELL_RADIUS} 0 0 1 ${dx} ${dy}`;
-  return `M${x + CELL_RADIUS} ${y}h${edge}${arc(CELL_RADIUS, CELL_RADIUS)}v${edge}${arc(-CELL_RADIUS, CELL_RADIUS)}h${-edge}${arc(-CELL_RADIUS, -CELL_RADIUS)}v${-edge}${arc(CELL_RADIUS, -CELL_RADIUS)}z`;
+  return `M${x} ${y}h${side}v${side}h${-side}z`;
 }
 
 function monthLabels(days: readonly HeatmapDay[], offset: number, weeks: number) {
@@ -126,6 +122,10 @@ export function ReviewHeatmap({
   }, [days, offset, step, maxCell]);
 
   const [active, setActive] = useState<number | null>(null);
+  const [firstWeek, setFirstWeek] = useState(0);
+
+  const trackScroll = (node: HTMLDivElement) =>
+    setFirstWeek(Math.ceil((node.scrollLeft / node.scrollWidth) * weeks));
 
   useLayoutEffect(() => {
     const node = scroller.current;
@@ -176,7 +176,11 @@ export function ReviewHeatmap({
             </span>
           ))}
         </div>
-        <div ref={scroller} className="min-w-0 flex-1 overflow-x-auto pb-1">
+        <div
+          ref={scroller}
+          className="min-w-0 flex-1 overflow-x-auto pb-1"
+          onScroll={(event) => trackScroll(event.currentTarget)}
+        >
           <div
             style={{
               minWidth: weeks * minCell + (weeks - 1) * gap + EDGE_ROOM,
@@ -191,7 +195,7 @@ export function ReviewHeatmap({
               {months.map((month) => (
                 <span
                   key={`${month.week}-${month.text}`}
-                  className="absolute top-0"
+                  className={cn("absolute top-0", month.week < firstWeek && "invisible")}
                   style={{ left: `${(month.week / weeks) * 100}%` }}
                 >
                   {month.text}
@@ -221,7 +225,7 @@ export function ReviewHeatmap({
               {shown && (
                 <div
                   role="status"
-                  className="pointer-events-none absolute z-10 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-ink shadow-overlay"
+                  className="pointer-events-none absolute z-10 border border-border bg-surface px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-ink shadow-overlay"
                   style={{
                     left: `${((shown.x + maxCell / 2) / chartWidth) * 100}%`,
                     translate: `${-((shown.x + maxCell / 2) / chartWidth) * 100}%`,
@@ -245,12 +249,7 @@ export function ReviewHeatmap({
       >
         <span className="mr-0.5">Less</span>
         {LEVEL_FILLS.map((fill) => (
-          <span
-            key={fill}
-            className="size-2.5 rounded-[2px]"
-            style={{ background: fill }}
-            aria-hidden
-          />
+          <span key={fill} className="size-2.5" style={{ background: fill }} aria-hidden />
         ))}
         <span className="ml-0.5">More</span>
       </div>
@@ -265,7 +264,6 @@ function CellOutline({ x, y, side }: { x: number; y: number; side: number }) {
       y={y + 0.75}
       width={side - 1.5}
       height={side - 1.5}
-      rx={CELL_RADIUS}
       fill="none"
       stroke="var(--color-ink)"
       strokeWidth={1.5}

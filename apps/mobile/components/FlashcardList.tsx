@@ -1,8 +1,10 @@
 import { startTransition, useEffect, useState } from "react";
 import { style } from "one";
-import { Dialog, Menu } from "one/ui";
+import { Dialog } from "one/ui";
 import { useMutation } from "convex/react";
 import type { ImageOcclusionContent } from "@armin/core/flashcard-types";
+import { ActionMenu } from "./ActionMenu";
+import { AppDialog } from "./AppDialog";
 import { api } from "@armin/backend/api";
 import type { BrowsePage } from "@armin/backend/types";
 import { cardTypeLabel, errorMessage, formatRelativeDue } from "../lib/format";
@@ -30,13 +32,13 @@ const rowButton = style({
   gap: 12,
   width: "100%",
   paddingBlock: 14,
-  paddingInline: 0,
+  paddingInline: 16,
   borderWidth: 0,
   borderBottomWidth: 1,
   borderBottomStyle: "solid",
-  borderBottomColor: tokens.ui,
+  borderBottomColor: tokens.border,
   borderRadius: 0,
-  backgroundColor: { default: "transparent", active: tokens.bg2 },
+  backgroundColor: { default: tokens.surface, active: tokens.surfaceSunken },
   color: tokens.ink,
   textAlign: "left",
 });
@@ -78,19 +80,6 @@ const headerRight = style({
   flexShrink: 0,
 });
 
-const iconTrigger = style({
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  width: 36,
-  height: 36,
-  marginInlineEnd: -6,
-  borderWidth: 0,
-  borderRadius: 999,
-  backgroundColor: { default: "transparent", active: tokens.bg2 },
-  color: tokens.muted,
-});
-
 const detailBody = style({
   display: "flex",
   flexDirection: "column",
@@ -104,15 +93,14 @@ const detailAnswer = style({
   paddingTop: 20,
   borderTopWidth: 1,
   borderTopStyle: "solid",
-  borderTopColor: tokens.ui2,
+  borderTopColor: tokens.border,
 });
 
 const detailTitle = style({
   margin: 0,
   minWidth: 0,
-  fontFamily: tokens.fontSerif,
   fontSize: 18,
-  fontWeight: 600,
+  fontWeight: 700,
   lineHeight: "24px",
   color: tokens.ink,
   overflowWrap: "break-word",
@@ -181,6 +169,11 @@ export function FlashcardDetailDialog({
   const [actionError, setActionError] = useState<string | null>(null);
   const archiveMutation = useMutation(api.flashcards.setArchived);
 
+  const openInstead = (setDialogOpen: (next: boolean) => void) => {
+    onOpenChange(false);
+    setDialogOpen(true);
+  };
+
   const handleToggleArchive = async () => {
     if (!card) return;
     setActionError(null);
@@ -194,109 +187,78 @@ export function FlashcardDetailDialog({
 
   return (
     <>
-      <Dialog.Root open={open} onOpenChange={onOpenChange} presentation="adaptive">
-        <Dialog.Viewport>
-          <Dialog.Backdrop {...uiStyles.dialogBackdrop} />
-          <Dialog.Popup {...uiStyles.dialogPopup}>
-            {card ? (
-              <>
-                <div {...detailHeader}>
-                  <div style={{ minWidth: 0 }}>
-                    <Dialog.Title {...detailTitle}>{card.deckName}</Dialog.Title>
-                    <Dialog.Description {...uiStyles.metaText} style={{ marginTop: 2 }}>
-                      {detailMeta(card, now)}
-                    </Dialog.Description>
-                  </div>
-                  <div {...headerRight}>
-                    <StateChip state={card.state} locked={card.locked} archived={card.archived} />
-                    <Menu.Root>
-                      <Menu.Trigger aria-label="Card actions" {...iconTrigger}>
-                        <MoreVerticalIcon size={18} />
-                      </Menu.Trigger>
-                      <Menu.Popup side="bottom" align="end">
-                        <Menu.Item
-                          onClick={() => {
-                            onOpenChange(false);
-                            setInfoOpen(true);
-                          }}
-                        >
-                          Card info
-                        </Menu.Item>
-                        {isMobileEditableType(card.type) ? (
-                          <Menu.Item
-                            onClick={() => {
-                              onOpenChange(false);
-                              setEditOpen(true);
-                            }}
-                          >
-                            Edit card
-                          </Menu.Item>
-                        ) : null}
-                        <Menu.Item
-                          onClick={() => {
-                            onOpenChange(false);
-                            setMoveOpen(true);
-                          }}
-                        >
-                          Move to deck
-                        </Menu.Item>
-                        <Menu.Separator />
-                        <Menu.Item onClick={() => void handleToggleArchive()}>
-                          {card.archived ? "Unarchive card" : "Archive card"}
-                        </Menu.Item>
-                        <Menu.Item
-                          onClick={() => {
-                            onOpenChange(false);
-                            setDeleteOpen(true);
-                          }}
-                        >
-                          Delete card
-                        </Menu.Item>
-                      </Menu.Popup>
-                    </Menu.Root>
-                  </div>
-                </div>
-                <div {...detailBody}>
-                  {card.type === "image_occlusion" ? (
-                    <ImageOcclusionPreview content={card.content as ImageOcclusionContent} />
-                  ) : (
-                    <>
-                      <CardContent source={card.front} size="prompt" />
-                      {card.back.trim() ? (
-                        <div {...detailAnswer}>
-                          <CardContent source={card.back} />
-                        </div>
-                      ) : null}
-                    </>
-                  )}
-                  {card.tags.length > 0 ? (
-                    <p {...uiStyles.metaText}>{card.tags.map((tag) => `#${tag}`).join("  ")}</p>
+      <AppDialog open={open} onOpenChange={onOpenChange}>
+        {card ? (
+          <>
+            <div {...detailHeader}>
+              <div style={{ minWidth: 0 }}>
+                <Dialog.Title {...detailTitle}>{card.deckName}</Dialog.Title>
+                <Dialog.Description {...uiStyles.metaText} style={{ marginTop: 2 }}>
+                  {detailMeta(card, now)}
+                </Dialog.Description>
+              </div>
+              <div {...headerRight}>
+                <StateChip state={card.state} locked={card.locked} archived={card.archived} />
+                <ActionMenu
+                  label="Card actions"
+                  groups={[
+                    [
+                      { label: "Card info", onSelect: () => openInstead(setInfoOpen) },
+                      ...(isMobileEditableType(card.type)
+                        ? [{ label: "Edit card", onSelect: () => openInstead(setEditOpen) }]
+                        : []),
+                      { label: "Move to deck", onSelect: () => openInstead(setMoveOpen) },
+                    ],
+                    [
+                      {
+                        label: card.archived ? "Unarchive card" : "Archive card",
+                        onSelect: () => void handleToggleArchive(),
+                      },
+                      {
+                        label: "Delete card",
+                        destructive: true,
+                        onSelect: () => openInstead(setDeleteOpen),
+                      },
+                    ],
+                  ]}
+                >
+                  <MoreVerticalIcon size={18} />
+                </ActionMenu>
+              </div>
+            </div>
+            <div {...detailBody}>
+              {card.type === "image_occlusion" ? (
+                <ImageOcclusionPreview content={card.content as ImageOcclusionContent} />
+              ) : (
+                <>
+                  <CardContent source={card.front} size="prompt" />
+                  {card.back.trim() ? (
+                    <div {...detailAnswer}>
+                      <CardContent source={card.back} />
+                    </div>
                   ) : null}
-                </div>
-                {actionError ? (
-                  <p role="alert" {...uiStyles.errorText}>
-                    {actionError}
-                  </p>
-                ) : null}
-                <div {...uiStyles.dialogActions}>
-                  {isMobileEditableType(card.type) ? (
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        onOpenChange(false);
-                        setEditOpen(true);
-                      }}
-                    >
-                      Edit
-                    </Button>
-                  ) : null}
-                  <Dialog.Close {...buttonStyle("outline")}>Close</Dialog.Close>
-                </div>
-              </>
+                </>
+              )}
+              {card.tags.length > 0 ? (
+                <p {...uiStyles.metaText}>{card.tags.map((tag) => `#${tag}`).join("  ")}</p>
+              ) : null}
+            </div>
+            {actionError ? (
+              <p role="alert" {...uiStyles.errorText}>
+                {actionError}
+              </p>
             ) : null}
-          </Dialog.Popup>
-        </Dialog.Viewport>
-      </Dialog.Root>
+            <div {...uiStyles.dialogActions}>
+              {isMobileEditableType(card.type) ? (
+                <Button variant="outline" onClick={() => openInstead(setEditOpen)}>
+                  Edit
+                </Button>
+              ) : null}
+              <Dialog.Close {...buttonStyle("outline")}>Close</Dialog.Close>
+            </div>
+          </>
+        ) : null}
+      </AppDialog>
 
       <CardFormDialog
         editCard={

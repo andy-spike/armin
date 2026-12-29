@@ -12,7 +12,7 @@ const INKS = {
     line: "#aeb3b0",
     ground: "#eceeed",
   },
-  dark: { text: "#ffffff", muted: "#a7aca9", line: "#5d6260", ground: "#141414" },
+  dark: { text: "#ffffff", muted: "#a7aca9", line: "#4a4e4c", ground: "#141414" },
 };
 
 export type Inks = (typeof INKS)["light"];

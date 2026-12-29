@@ -55,13 +55,13 @@ function CardNodeComponent({ data, selected }: NodeProps<CardFlowNode>) {
   return (
     <div
       className={cn(
-        "group relative w-[240px] overflow-hidden border border-border bg-surface px-3.5 py-3 transition-[opacity,border-color,box-shadow] duration-150",
+        "group relative w-[240px] overflow-hidden border border-border px-3.5 py-3 transition-[opacity,border-color,box-shadow] duration-150",
         isActive
           ? "border-accent ring-2 ring-accent/30"
           : isConnected
             ? "border-accent/50"
             : "hover:border-border-strong",
-        data.locked && "opacity-65",
+        data.locked ? "bg-bg" : "bg-surface",
         isDimmed && "opacity-35",
       )}
     >
@@ -85,7 +85,12 @@ function CardNodeComponent({ data, selected }: NodeProps<CardFlowNode>) {
         )}
       </div>
 
-      <p className="line-clamp-2 whitespace-pre-wrap break-words text-[0.875rem] font-semibold leading-snug text-ink">
+      <p
+        className={cn(
+          "line-clamp-2 whitespace-pre-wrap break-words text-[0.875rem] font-semibold leading-snug",
+          data.locked ? "text-muted" : "text-ink",
+        )}
+      >
         {data.front}
       </p>
       {data.back && (

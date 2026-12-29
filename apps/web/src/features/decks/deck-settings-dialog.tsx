@@ -120,7 +120,7 @@ export function DeckSettingsDialog({
           <button
             onClick={onClose}
             aria-label="Close dialog"
-            className="-mr-1.5 -mt-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="-mr-1.5 -mt-1.5 flex h-8 w-8 shrink-0 items-center justify-center text-muted transition-colors hover:bg-surface-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <X className="h-4 w-4" />
           </button>
@@ -329,7 +329,7 @@ function OverrideRowsSkeleton({ rows }: { rows: number }) {
           <Skeleton className="h-3 w-3/4" />
         </div>
       </div>
-      <Skeleton className="h-9 w-24 shrink-0 rounded-none" />
+      <Skeleton className="h-9 w-24 shrink-0" />
     </div>
   ));
 }
