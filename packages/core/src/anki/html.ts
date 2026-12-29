@@ -1,198 +1,33 @@
-import { ANKI_MEDIA_PREFIX, type ImportWarningCode } from "./types";
+import type { ImportWarningCode } from "./types";
 import { splitMath } from "../math";
 import { renderMath } from "../math-render";
+import {
+  BLOCK_TAGS,
+  SKIPPED_TAGS,
+  decodeEntities,
+  parseHtml,
+  textOf,
+  type HtmlElement,
+  type HtmlNode,
+} from "./html-parse";
+import {
+  AUDIO_TAG,
+  cleanTemplateNodes,
+  fieldContents,
+  inspectAudio,
+  inspectImage,
+  isTemplateAsset,
+} from "./html-template";
 
-const SUPPORTED_IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "gif", "webp", "bmp", "avif"]);
-const SUPPORTED_AUDIO_EXTENSIONS = new Set([
-  "mp3",
-  "ogg",
-  "oga",
-  "opus",
-  "m4a",
-  "wav",
-  "flac",
-  "aac",
-]);
-const VIDEO_EXTENSIONS = new Set([
-  "mp4",
-  "m4v",
-  "webm",
-  "mkv",
-  "mov",
-  "avi",
-  "ogv",
-  "flv",
-  "mpg",
-  "mpeg",
-  "wmv",
-  "3gp",
-]);
-const VOID_TAGS = new Set(["br", "img", "hr", "input", "meta", "link", "source", "wbr", "area"]);
-const SKIPPED_TAGS = new Set(["script", "style", "head", "title", "template", "noscript"]);
-const BLOCK_TAGS = new Set([
-  "div",
-  "p",
-  "ul",
-  "ol",
-  "li",
-  "table",
-  "tr",
-  "blockquote",
-  "pre",
-  "h1",
-  "h2",
-  "h3",
-  "h4",
-  "h5",
-  "h6",
-  "hr",
-  "section",
-  "article",
-  "header",
-  "footer",
-  "center",
-  "dl",
-  "dt",
-  "dd",
-  "figure",
-  "figcaption",
-]);
-
-const NAMED_ENTITIES: Record<string, string> = {
-  nbsp: " ",
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  copy: "©",
-  reg: "®",
-  trade: "™",
-  hellip: "…",
-  mdash: "—",
-  ndash: "–",
-  lsquo: "‘",
-  rsquo: "’",
-  ldquo: "“",
-  rdquo: "”",
-  laquo: "«",
-  raquo: "»",
-  bull: "•",
-  middot: "·",
-  deg: "°",
-  plusmn: "±",
-  times: "×",
-  divide: "÷",
-  larr: "←",
-  rarr: "→",
-  uarr: "↑",
-  darr: "↓",
-  euro: "€",
-  pound: "£",
-  yen: "¥",
-  cent: "¢",
-  sect: "§",
-  para: "¶",
-  iexcl: "¡",
-  iquest: "¿",
-};
-
-export function decodeEntities(text: string) {
-  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi, (match, body: string) => {
-    if (body[0] === "#") {
-      const code =
-        body[1].toLowerCase() === "x" ? parseInt(body.slice(2), 16) : Number(body.slice(1));
-      if (!Number.isFinite(code) || code <= 0 || code > 0x10ffff) return match;
-      return String.fromCodePoint(code);
-    }
-    return NAMED_ENTITIES[body.toLowerCase()] ?? match;
-  });
-}
-
-type HtmlNode = HtmlElement | { text: string };
-type HtmlElement = {
-  tag: string;
-  attrs: Record<string, string>;
-  children: HtmlNode[];
-};
-
-const TOKEN_RE =
-  /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<!(?:doctype)[^>]*>|<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>|[^<]+|</gi;
-const ATTR_RE = /([^\s=/"'<>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
-
-function parseAttrs(source: string) {
-  const attrs: Record<string, string> = {};
-  for (const match of source.matchAll(ATTR_RE)) {
-    attrs[match[1].toLowerCase()] = decodeEntities(match[2] ?? match[3] ?? match[4] ?? "");
-  }
-  return attrs;
-}
-
-const IMPLICIT_CLOSE: Record<string, string[]> = {
-  li: ["li"],
-  p: ["p"],
-  tr: ["tr", "td", "th"],
-  td: ["td", "th"],
-  th: ["td", "th"],
-  dt: ["dt", "dd"],
-  dd: ["dt", "dd"],
-};
-const IMPLICIT_CLOSE_BARRIERS = new Set(["ul", "ol", "table", "dl", "blockquote", "div"]);
-
-function parseHtml(html: string) {
-  const root: HtmlElement = { tag: "#root", attrs: {}, children: [] };
-  const stack: HtmlElement[] = [root];
-  const top = () => stack[stack.length - 1];
-
-  const closeImplicit = (tag: string) => {
-    const closes = IMPLICIT_CLOSE[tag];
-    if (!closes) return;
-    for (let i = stack.length - 1; i > 0; i--) {
-      if (IMPLICIT_CLOSE_BARRIERS.has(stack[i].tag)) return;
-      if (closes.includes(stack[i].tag)) {
-        stack.length = i;
-        return;
-      }
-    }
-  };
-
-  TOKEN_RE.lastIndex = 0;
-  let match: RegExpExecArray | null;
-  while ((match = TOKEN_RE.exec(html)) !== null) {
-    const [token, closing, rawTag, rawAttrs] = match;
-    if (rawTag === undefined) {
-      if (token.startsWith("<!")) continue;
-      top().children.push({ text: token });
-      continue;
-    }
-    const tag = rawTag.toLowerCase();
-    if (closing) {
-      for (let i = stack.length - 1; i > 0; i--) {
-        if (stack[i].tag === tag) {
-          stack.length = i;
-          break;
-        }
-      }
-      continue;
-    }
-    closeImplicit(tag);
-    const element: HtmlElement = { tag, attrs: parseAttrs(rawAttrs ?? ""), children: [] };
-    top().children.push(element);
-    if (VOID_TAGS.has(tag) || /\/\s*$/.test(rawAttrs ?? "")) continue;
-    if (tag === "script" || tag === "style") {
-      const end = html.slice(TOKEN_RE.lastIndex).search(new RegExp(`</${tag}\\s*>`, "i"));
-      if (end === -1) {
-        TOKEN_RE.lastIndex = html.length;
-      } else {
-        const closeLength = html.slice(TOKEN_RE.lastIndex + end).indexOf(">") + 1;
-        TOKEN_RE.lastIndex += end + closeLength;
-      }
-      continue;
-    }
-    stack.push(element);
-  }
-  return root;
-}
+export { decodeEntities } from "./html-parse";
+export {
+  decodeMediaName,
+  inspectAudio,
+  inspectImage,
+  isSupportedAudioName,
+  type AudioCheck,
+  type ImageCheck,
+} from "./html-template";
 
 export type HtmlConversion = {
   markdown: string;
@@ -211,7 +46,6 @@ export type HtmlOptions = {
 };
 
 const SOUND_RE = /\[sound:([^\]]*)\]/g;
-const AUDIO_TAG = "armin-audio";
 
 function escapeMarkdown(text: string) {
   return text
@@ -237,206 +71,6 @@ type RenderState = {
   media: Set<string>;
   open: { bold: number; italic: number; strike: number; sup: number; sub: number; mark: number };
 };
-
-function textOf(nodes: HtmlNode[]): string {
-  return nodes
-    .map((node) => ("text" in node ? decodeEntities(node.text) : textOf(node.children)))
-    .join("");
-}
-
-function isTemplateAsset(rawSrc: string) {
-  const name = packageFile(rawSrc)?.name.split(/[\\/]/).pop() ?? "";
-  return name.startsWith("_");
-}
-
-function inlineHidden(el: HtmlElement) {
-  return /(?:^|;)\s*display\s*:\s*none\b/i.test(el.attrs.style ?? "");
-}
-
-function unhide(el: HtmlElement) {
-  const attrs = { ...el.attrs };
-  const style = (attrs.style ?? "")
-    .replace(/(?:^|;)\s*display\s*:\s*none\b[^;]*/gi, "")
-    .replace(/^\s*;\s*/, "")
-    .trim();
-  if (style) attrs.style = style;
-  else delete attrs.style;
-  return { ...el, attrs };
-}
-
-function isChromeAnchor(el: HtmlElement) {
-  const href = (el.attrs.href ?? "").trim().toLowerCase();
-  return (
-    href === "" ||
-    href.startsWith("#") ||
-    href.startsWith("javascript:") ||
-    el.attrs.onclick !== undefined
-  );
-}
-
-function imageSources(nodes: HtmlNode[], out: string[] = []) {
-  for (const node of nodes) {
-    if (!("tag" in node)) continue;
-    if (node.tag === "img" && node.attrs.src) out.push(node.attrs.src.trim());
-    imageSources(node.children, out);
-  }
-  return out;
-}
-
-type FieldContent = { text: string; sources: string[] };
-
-function fieldContents(fields: readonly string[]): FieldContent[] {
-  return fields.filter(Boolean).map((field) => {
-    const children = parseHtml(field).children;
-    return { text: textOf(children).replace(/\s+/g, ""), sources: imageSources(children) };
-  });
-}
-
-function containsFieldContent(el: HtmlElement, fields: readonly FieldContent[]) {
-  const text = textOf(el.children).replace(/\s+/g, "");
-  const sources = imageSources(el.children);
-  return fields.some(
-    (field) =>
-      (text && field.text && text.includes(field.text)) ||
-      field.sources.some((src) => sources.includes(src)),
-  );
-}
-
-function hintBlock(el: HtmlElement) {
-  const button = el.children.find(
-    (child): child is HtmlElement => "tag" in child && child.tag === "button",
-  );
-  const hintAnchor = el.children.find(
-    (child): child is HtmlElement =>
-      "tag" in child && child.tag === "a" && /(?:^|\s)hint(?:\s|$)/.test(child.attrs.class ?? ""),
-  );
-  const hidden = el.children.filter(
-    (child): child is HtmlElement => "tag" in child && inlineHidden(child),
-  );
-  if (hidden.length === 0 || (!button && !hintAnchor)) return null;
-  const label = [
-    button ? textOf(button.children) : "",
-    el.attrs["data-name"],
-    button?.attrs["aria-label"],
-    button?.attrs.title,
-    hintAnchor?.attrs["aria-label"],
-  ]
-    .map((text) => text?.replace(/\s+/g, " ").trim())
-    .find(Boolean);
-  return { label: label ?? "", hidden };
-}
-
-function hasVisibleContent(nodes: HtmlNode[]) {
-  for (const node of nodes) {
-    if ("text" in node) {
-      if (decodeEntities(node.text).trim()) return true;
-      continue;
-    }
-    if (node.tag === "img") {
-      if (node.attrs.src && !isTemplateAsset(node.attrs.src)) return true;
-      continue;
-    }
-    if (node.tag === "audio" || node.tag === "video" || node.tag === AUDIO_TAG) return true;
-    if (hasVisibleContent(node.children)) return true;
-  }
-  return false;
-}
-
-function cleanTemplateNodes(nodes: HtmlNode[], fields: readonly FieldContent[]): HtmlNode[] {
-  const out: HtmlNode[] = [];
-  for (const node of nodes) {
-    if ("text" in node) {
-      out.push(node);
-      continue;
-    }
-    if (node.tag === "button") continue;
-    if (node.tag === "a" && isChromeAnchor(node)) {
-      if (containsFieldContent(node, fields))
-        out.push(...cleanTemplateNodes(node.children, fields));
-      continue;
-    }
-    const hint = hintBlock(node);
-    if (hint) {
-      const contents = hint.hidden
-        .map((hidden) =>
-          unhide({ ...hidden, children: cleanTemplateNodes(hidden.children, fields) }),
-        )
-        .filter((hidden) => hasVisibleContent(hidden.children));
-      if (contents.length === 0) continue;
-      if (hint.label) out.push({ tag: "h3", attrs: {}, children: [{ text: hint.label }] });
-      out.push(...contents);
-      continue;
-    }
-    const el = { ...node, children: cleanTemplateNodes(node.children, fields) };
-    if (inlineHidden(el)) {
-      if (!containsFieldContent(el, fields)) continue;
-      out.push(unhide(el));
-      continue;
-    }
-    out.push(el);
-  }
-  return out;
-}
-
-function fileExtension(name: string) {
-  const dot = name.lastIndexOf(".");
-  return dot === -1 ? "" : name.slice(dot + 1).toLowerCase();
-}
-
-function encodeMediaName(name: string) {
-  return encodeURIComponent(name).replace(/[()]/g, (ch) => (ch === "(" ? "%28" : "%29"));
-}
-
-export type ImageCheck =
-  | { ok: true; name: string; placeholder: string }
-  | { ok: false; reason: "missing_media" | "unsupported_image_removed" };
-
-export function decodeMediaName(encoded: string) {
-  try {
-    return decodeURIComponent(encoded);
-  } catch {
-    return encoded;
-  }
-}
-
-function packageFile(rawSrc: string) {
-  if (/^(?:https?:|data:|\/\/)/i.test(rawSrc.trim())) return null;
-  const name = decodeMediaName(rawSrc.trim());
-  return { name, ext: fileExtension(name) };
-}
-
-export function isSupportedAudioName(name: string) {
-  return SUPPORTED_AUDIO_EXTENSIONS.has(fileExtension(name));
-}
-
-export function inspectImage(
-  rawSrc: string,
-  mediaNames: ReadonlySet<string>,
-  svg = false,
-): ImageCheck {
-  const file = packageFile(rawSrc);
-  if (!file) return { ok: false, reason: "missing_media" };
-  const { name, ext } = file;
-  if (!SUPPORTED_IMAGE_EXTENSIONS.has(ext) && !(svg && ext === "svg")) {
-    return { ok: false, reason: "unsupported_image_removed" };
-  }
-  if (!mediaNames.has(name)) return { ok: false, reason: "missing_media" };
-  return { ok: true, name, placeholder: `${ANKI_MEDIA_PREFIX}${encodeMediaName(name)}` };
-}
-
-export type AudioCheck =
-  | { ok: true; name: string; placeholder: string }
-  | { ok: false; reason: "missing_media" | "audio_removed" | "video_removed" };
-
-export function inspectAudio(rawSrc: string, mediaNames: ReadonlySet<string>): AudioCheck {
-  const file = packageFile(rawSrc);
-  if (!file) return { ok: false, reason: "missing_media" };
-  const { name, ext } = file;
-  if (VIDEO_EXTENSIONS.has(ext)) return { ok: false, reason: "video_removed" };
-  if (!SUPPORTED_AUDIO_EXTENSIONS.has(ext)) return { ok: false, reason: "audio_removed" };
-  if (!mediaNames.has(name)) return { ok: false, reason: "missing_media" };
-  return { ok: true, name, placeholder: `${ANKI_MEDIA_PREFIX}${encodeMediaName(name)}` };
-}
 
 function audioMarkdown(rawSrc: string, state: RenderState) {
   if (state.options.plain) {

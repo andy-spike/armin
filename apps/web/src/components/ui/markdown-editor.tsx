@@ -21,7 +21,7 @@ import { paragraphSchema } from "@milkdown/kit/preset/commonmark";
 import { TextSelection } from "@milkdown/kit/prose/state";
 import type { EditorView } from "@milkdown/kit/prose/view";
 import { AUDIO_MIME_BY_EXT, IMAGE_MIME_BY_EXT } from "@armin/core/media";
-import { MAX_DEVICE_MEDIA_BYTES } from "@/lib/shrink-media";
+import { MAX_DEVICE_MEDIA_BYTES } from "@/lib/media/shrink-media";
 import { hasInlineMarks } from "@/lib/markdown-marks";
 import { hasMath, splitMath } from "@armin/core/math";
 import { AutoGrowTextarea } from "@/components/ui/auto-grow-textarea";
@@ -30,7 +30,7 @@ import {
   mediaDisplayUrl,
   persistMediaRefsInMarkdown,
   resolveMediaRefsInMarkdown,
-} from "@/lib/media";
+} from "@/lib/media/media";
 import { ImageZoomDialog } from "@/components/ui/image-zoom-dialog";
 import { MarkdownContent } from "@/components/ui/markdown-content";
 import {
@@ -52,7 +52,7 @@ import {
   typeIntoCloze,
   updateCloze,
 } from "@/components/ui/markdown-cloze";
-import { armin } from "@/lib/armin-client";
+import { armin } from "@/lib/data/client";
 import "@milkdown/crepe/theme/common/style.css";
 import "@milkdown/crepe/theme/frame.css";
 
@@ -379,7 +379,7 @@ export function MarkdownEditor({
   useEffect(() => {
     if (source || !ready || value === emitted.current || value === loaded.current) return;
     if (needsSource(value, cloze)) {
-      // oxlint-disable-next-line react/set-state-in-effect -- external content may require lossless source editing
+      // oxlint-disable-next-line react/set-state-in-effect
       setSource(true);
       return;
     }

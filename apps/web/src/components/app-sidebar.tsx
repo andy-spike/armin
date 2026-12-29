@@ -57,22 +57,22 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import { DeckActionItems, useDeckActions } from "@/components/deck-actions";
-import { isPendingDeck } from "@/lib/optimistic";
+import { DeckActionItems, useDeckActions } from "@/features/decks/deck-actions";
+import { isPendingDeck } from "@/lib/data/optimistic";
 import type { UiDeck } from "@/types/view-models";
 import { ArminMark, ArminWordmark } from "@/components/brand";
 import { SelfHostedBadge } from "@/components/self-hosted-badge";
 import { Kbd } from "@/components/ui/kbd";
 import { Tooltip } from "@/components/ui/tooltip";
 import { TruncatedLabel } from "@/components/ui/truncated-label";
-import { reviewStatusQuery } from "@/lib/queries";
-import { useStudyClock } from "@/lib/study-clock";
-import { useDecks } from "@/lib/use-decks";
-import { signOutToSignIn } from "@/lib/sign-out";
+import { reviewStatusQuery } from "@/lib/data/queries";
+import { useStudyClock } from "@/features/review/study-clock";
+import { useDecks } from "@/features/decks/use-decks";
+import { signOutToSignIn } from "@/lib/auth/sign-out";
 import { SOURCE_CODE_URL } from "@/lib/source-code";
-import { useViewer } from "@/lib/session";
+import { useViewer } from "@/lib/auth/session";
 import { MODE_OPTIONS } from "@/lib/theme";
-import { DECK_SORT_OPTIONS, sortDecks, type DeckSortKey } from "@/lib/sort-decks";
+import { DECK_SORT_OPTIONS, sortDecks, type DeckSortKey } from "@/features/decks/sort-decks";
 import { cn, plural } from "@/lib/utils";
 import { useTheme } from "@/theme/theme-provider";
 import type { ThemeMode } from "@armin/core/themes";

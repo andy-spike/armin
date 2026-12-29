@@ -1,14 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { cn, plural } from "@/lib/utils";
-import { armin, errorMessage, newRequestId } from "@/lib/armin-client";
+import { armin, newRequestId } from "@/lib/data/client";
+import { useArminMutation } from "@/lib/data/use-armin-mutation";
 import { useMemo, useRef, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Layers, Plus, Ellipsis, Upload, ArrowRight } from "lucide-react";
 import { QueryError } from "@/components/route-status";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AutoGrowTextarea } from "@/components/ui/auto-grow-textarea";
-import { Dialog } from "@/components/ui/dialog";
+import { FormDialog } from "@/components/ui/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,24 +28,22 @@ import { Progress } from "@/components/ui/progress";
 import { DeckGridSkeleton } from "@/components/page-skeletons";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ReviewHeatmap } from "@/components/review-heatmap";
-import { SortControl } from "@/components/sort-control";
-import { DeckActionItems, useDeckActions } from "@/components/deck-actions";
+import { ReviewHeatmap } from "@/features/review/review-heatmap";
+import { SortControl } from "@/features/decks/sort-control";
+import { DeckActionItems, useDeckActions } from "@/features/decks/deck-actions";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ClampedLabel } from "@/components/ui/truncated-label";
-import { useToast } from "@/components/ui/toast";
-import { DECK_SORT_OPTIONS, sortDecks, type DeckSortKey } from "@/lib/sort-decks";
+import { DECK_SORT_OPTIONS, sortDecks, type DeckSortKey } from "@/features/decks/sort-decks";
 import type { UiDeck } from "@/types/view-models";
-import { useStudyClock } from "@/lib/study-clock";
-import { useDecks } from "@/lib/use-decks";
-import { prefetchDeckPage, prefetchDecksPage, statsHeatmapQuery } from "@/lib/queries";
-import { isPendingDeck } from "@/lib/optimistic";
+import { useStudyClock } from "@/features/review/study-clock";
+import { useDecks } from "@/features/decks/use-decks";
+import { prefetchDeckPage, prefetchDecksPage, statsHeatmapQuery } from "@/lib/data/queries";
+import { isPendingDeck } from "@/lib/data/optimistic";
 import { STATS_COMPACT_HEATMAP_WEEKS } from "@armin/core/stats";
 import type { StatsHeatmap } from "@armin/backend/types";
 
 function DecksPage() {
   const queryClient = useQueryClient();
-  const toast = useToast();
 
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -63,19 +62,16 @@ function DecksPage() {
   });
   const sortedDecks = useMemo(() => sortDecks(decks, sort), [decks, sort]);
 
-  const createDeck = useMutation({
+  const createDeck = useArminMutation({
     mutationFn: (input: { name: string; description: string | null }) =>
       armin.decks.create({ ...input, requestId: createRequestId.current }),
     onMutate: () => {
       setClosingAfterCreate(true);
       setOpen(false);
     },
-    onSuccess: (_deck, input) => {
-      toast({ tone: "success", title: "Deck created", description: input.name });
-    },
-    onError: (error) => {
-      toast({ tone: "error", title: "Couldn’t create deck", description: errorMessage(error) });
-    },
+    successToast: (_deck, input) => ({ title: "Deck created", description: input.name }),
+    errorTitle: "Couldn’t create deck",
+    staleAware: false,
   });
 
   const create = () => {
@@ -106,7 +102,7 @@ function DecksPage() {
               : "Your study decks live here."}
           </p>
         </div>
-        <Button onClick={() => setOpen(true)}>
+        <Button data-testid="new-deck-button" onClick={() => setOpen(true)}>
           <Plus className="h-4 w-4" /> New deck
         </Button>
       </header>
@@ -166,12 +162,16 @@ function DecksPage() {
         </ul>
       )}
 
-      <Dialog
+      <FormDialog
         open={open}
         onClose={() => setOpen(false)}
         onExitComplete={handleCreateDialogExit}
         title="New deck"
         description="Name it for the subject you're learning."
+        submitLabel="Create deck"
+        submitDisabled={!name.trim()}
+        busy={createDeck.isPending || closingAfterCreate}
+        onSubmit={create}
       >
         <div className="space-y-3">
           <Input
@@ -180,9 +180,6 @@ function DecksPage() {
             value={name}
             autoFocus
             onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") create();
-            }}
           />
           <AutoGrowTextarea
             aria-label="Deck description"
@@ -192,20 +189,8 @@ function DecksPage() {
             minHeight={100}
             maxHeight={240}
           />
-          <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-            <Button
-              disabled={!name.trim()}
-              busy={createDeck.isPending || closingAfterCreate}
-              onClick={create}
-            >
-              Create deck
-            </Button>
-          </div>
         </div>
-      </Dialog>
+      </FormDialog>
 
       {deckActions.dialogs}
     </div>
@@ -313,6 +298,7 @@ function DeckTile({
         <Link
           to="/deck/$deckId"
           params={{ deckId: deck.slug }}
+          data-testid="deck-card"
           aria-label={`Open deck: ${deck.name}`}
           className="absolute inset-0 z-10 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         />

@@ -1,4 +1,4 @@
-import { CARD_NODE_HEIGHT } from "@/lib/graph-dimensions";
+import { CARD_NODE_HEIGHT } from "@/features/graph/graph-dimensions";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";

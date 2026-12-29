@@ -25,6 +25,7 @@ import { Route as AppImportRouteImport } from './routes/_app/import'
 import { Route as AppReviewRouteImport } from './routes/_app/review'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppStatsRouteImport } from './routes/_app/stats'
+import { Route as DevSandboxRouteImport } from './routes/dev.sandbox'
 import { Route as DocsIndexRouteImport } from './routes/docs.index'
 import { Route as DocsSplatRouteImport } from './routes/docs.$'
 import { Route as DocsLlmsFullDottxtRouteImport } from './routes/docs.llms-full[.]txt'
@@ -118,6 +119,11 @@ const AppStatsRoute = AppStatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => AppRoute,
 } as any)
+const DevSandboxRoute = DevSandboxRouteImport.update({
+  id: '/dev/sandbox',
+  path: '/dev/sandbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocsIndexRoute = DocsIndexRouteImport.update({
   id: '/docs/',
   path: '/docs/',
@@ -200,6 +206,7 @@ export interface FileRoutesByFullPath {
   '/review': typeof AppReviewRoute
   '/settings': typeof AppSettingsRoute
   '/stats': typeof AppStatsRoute
+  '/dev/sandbox': typeof DevSandboxRoute
   '/docs/$': typeof DocsSplatRoute
   '/docs/llms-full.txt': typeof DocsLlmsFullDottxtRoute
   '/docs/llms.txt': typeof DocsLlmsDottxtRoute
@@ -229,6 +236,7 @@ export interface FileRoutesByTo {
   '/review': typeof AppReviewRoute
   '/settings': typeof AppSettingsRoute
   '/stats': typeof AppStatsRoute
+  '/dev/sandbox': typeof DevSandboxRoute
   '/docs/$': typeof DocsSplatRoute
   '/docs/llms-full.txt': typeof DocsLlmsFullDottxtRoute
   '/docs/llms.txt': typeof DocsLlmsDottxtRoute
@@ -260,6 +268,7 @@ export interface FileRoutesById {
   '/_app/review': typeof AppReviewRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/stats': typeof AppStatsRoute
+  '/dev/sandbox': typeof DevSandboxRoute
   '/docs/$': typeof DocsSplatRoute
   '/docs/llms-full.txt': typeof DocsLlmsFullDottxtRoute
   '/docs/llms.txt': typeof DocsLlmsDottxtRoute
@@ -293,6 +302,7 @@ export interface FileRouteTypes {
     | '/review'
     | '/settings'
     | '/stats'
+    | '/dev/sandbox'
     | '/docs/$'
     | '/docs/llms-full.txt'
     | '/docs/llms.txt'
@@ -322,6 +332,7 @@ export interface FileRouteTypes {
     | '/review'
     | '/settings'
     | '/stats'
+    | '/dev/sandbox'
     | '/docs/$'
     | '/docs/llms-full.txt'
     | '/docs/llms.txt'
@@ -352,6 +363,7 @@ export interface FileRouteTypes {
     | '/_app/review'
     | '/_app/settings'
     | '/_app/stats'
+    | '/dev/sandbox'
     | '/docs/$'
     | '/docs/llms-full.txt'
     | '/docs/llms.txt'
@@ -377,6 +389,7 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   TermsRoute: typeof TermsRoute
+  DevSandboxRoute: typeof DevSandboxRoute
   DocsSplatRoute: typeof DocsSplatRoute
   DocsLlmsFullDottxtRoute: typeof DocsLlmsFullDottxtRoute
   DocsLlmsDottxtRoute: typeof DocsLlmsDottxtRoute
@@ -500,6 +513,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/stats'
       preLoaderRoute: typeof AppStatsRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/dev/sandbox': {
+      id: '/dev/sandbox'
+      path: '/dev/sandbox'
+      fullPath: '/dev/sandbox'
+      preLoaderRoute: typeof DevSandboxRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/docs/': {
       id: '/docs/'
@@ -648,6 +668,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   TermsRoute: TermsRoute,
+  DevSandboxRoute: DevSandboxRoute,
   DocsSplatRoute: DocsSplatRoute,
   DocsLlmsFullDottxtRoute: DocsLlmsFullDottxtRoute,
   DocsLlmsDottxtRoute: DocsLlmsDottxtRoute,

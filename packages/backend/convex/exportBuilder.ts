@@ -220,15 +220,24 @@ function dataFiles(snapshot: Snapshot, logs: Doc<"reviewLogs">[], timeZone: stri
       dependentId: edge.dependentId,
     })),
   );
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { libraryId, updatedAt, _id, _creationTime, ...settings } =
-    snapshot.settings as Snapshot["settings"] & { _id?: string; _creationTime?: number };
+  const {
+    libraryId: _libraryId,
+    updatedAt,
+    _id: _settingsId,
+    _creationTime: _settingsCreated,
+    ...settings
+  } = snapshot.settings as Snapshot["settings"] & { _id?: string; _creationTime?: number };
   files["data/settings.json"] = json({
     timeZone,
     study: { ...settings, updatedAt: iso(updatedAt) },
     deckOverrides: snapshot.deckSettings.map(
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      ({ _id, _creationTime, libraryId, updatedAt: deckUpdated, ...rest }) => ({
+      ({
+        _id: _deckId,
+        _creationTime: _deckCreated,
+        libraryId: _deckLib,
+        updatedAt: deckUpdated,
+        ...rest
+      }) => ({
         ...rest,
         updatedAt: iso(deckUpdated),
       }),

@@ -1,0 +1,63 @@
+.react-flow__node.selectable:focus-visible > div {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.react-flow__minimap {
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+}
+
+.react-flow__minimap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.react-flow__controls {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: none;
+}
+
+.react-flow__controls-button {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  fill: var(--color-muted);
+}
+
+.react-flow__controls-button:hover {
+  background: var(--color-surface-sunken);
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+.react-flow__node .card-graph-handle {
+  width: 11px;
+  height: 11px;
+  min-width: 0;
+  min-height: 0;
+  background: var(--color-accent);
+  border: 2px solid var(--color-surface);
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+
+.react-flow__node:hover .card-graph-handle,
+.react-flow__node.selected .card-graph-handle,
+.graph-connecting .react-flow__node .card-graph-handle {
+  opacity: 1;
+}
+
+.react-flow__node .card-graph-handle:hover {
+  background: var(--color-accent-deep);
+}

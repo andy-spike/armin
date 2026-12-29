@@ -11,8 +11,8 @@ import {
 import { Markdown, type MarkdownReactOptions } from "@tanstack/markdown/react";
 import type { MarkdownExtension, UrlTransform } from "@tanstack/markdown";
 import { cn } from "@/lib/utils";
-import { mediaDisplayUrl } from "@/lib/media";
-import { parseImageWidth, stripImageWidth } from "@/lib/image-size";
+import { mediaDisplayUrl } from "@/lib/media/media";
+import { parseImageWidth, stripImageWidth } from "@/lib/media/image-size";
 import { ImageZoomDialog } from "@/components/ui/image-zoom-dialog";
 import { Tooltip } from "@/components/ui/tooltip";
 import { parseMediaRef } from "@armin/core/media-ref";
@@ -24,7 +24,7 @@ import {
   autoplayGroup,
   stopAudioOf,
   trackGroup,
-} from "@/lib/card-audio";
+} from "@/lib/media/card-audio";
 import { inlineMarks } from "@/lib/markdown-marks";
 import { splitMath } from "@armin/core/math";
 

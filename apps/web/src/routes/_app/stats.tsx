@@ -12,10 +12,10 @@ import { QueryError } from "@/components/route-status";
 import { Button } from "@/components/ui/button";
 import { SearchableSelect } from "@/components/ui/combobox";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatStudyDay, ReviewHeatmap } from "@/components/review-heatmap";
-import { buildDeckFilterOptions } from "@/lib/browse";
-import { deckNamesQuery, prefetchStatsPage, statsOverviewQuery } from "@/lib/queries";
-import { useStudyClock } from "@/lib/study-clock";
+import { formatStudyDay, ReviewHeatmap } from "@/features/review/review-heatmap";
+import { buildDeckFilterOptions } from "@/features/cards/browse";
+import { deckNamesQuery, prefetchStatsPage, statsOverviewQuery } from "@/lib/data/queries";
+import { useStudyClock } from "@/features/review/study-clock";
 import { cn, plural } from "@/lib/utils";
 
 const ALL_DECKS = "";

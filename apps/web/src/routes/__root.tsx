@@ -14,11 +14,11 @@ import themeInit from "@/theme/theme-init.js?raw";
 import appCss from "@/styles/app.css?url";
 import sofiaLatin from "@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2?url";
 import condensedLatin from "@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2?url";
-import type { AuthSession } from "@/lib/auth-session";
+import type { AuthSession } from "@/lib/auth/auth-session";
 import { ThemeProvider } from "@/theme/theme-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { KeybindingsProvider } from "@/keybindings/keybindings-provider";
-import { SiteNotFound } from "@/components/site/not-found";
+import { SiteNotFound } from "@/features/site/not-found";
 import { ConsentBanner } from "@/components/consent-banner";
 
 const STATIC_ROUTES = ["/privacy", "/terms", "/docs/", "/docs/$", "/docs/mcp", "/pricing"];

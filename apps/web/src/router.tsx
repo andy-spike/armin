@@ -4,11 +4,11 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 import { ConvexQueryClient } from "@convex-dev/react-query";
 import { ConvexProvider } from "convex/react";
 import { routeTree } from "./routeTree.gen";
-import { setConvexClient } from "@/lib/armin-client";
-import { createAuthSession } from "@/lib/auth-session";
-import { syncLiveResults } from "@/lib/live-queries";
-import { startStudyClock, studyClockNow } from "@/lib/study-clock";
-import { preloadRenderedLanding } from "@/components/landing/lazy-landing";
+import { setConvexClient } from "@/lib/data/client";
+import { createAuthSession } from "@/lib/auth/auth-session";
+import { syncLiveResults } from "@/lib/data/query-client";
+import { startStudyClock, studyClockNow } from "@/features/review/study-clock";
+import { preloadRenderedLanding } from "@/features/landing/lazy-landing";
 import { RouteError, RouteNotFound } from "@/components/route-status";
 
 export function getRouter() {

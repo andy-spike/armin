@@ -3,23 +3,23 @@ import {
   deckQuery as deckQueryOptions,
   graphQuery as graphQueryOptions,
   prefetchGraphPage,
-} from "@/lib/queries";
-import { useStudyClock } from "@/lib/study-clock";
-import { armin } from "@/lib/armin-client";
+} from "@/lib/data/queries";
+import { useStudyClock } from "@/features/review/study-clock";
+import { armin } from "@/lib/data/client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { GitBranch } from "lucide-react";
 import type { Viewport, XYPosition } from "@xyflow/react";
-import { FlashcardFormDialog } from "@/components/flashcard-form-dialog-lazy";
-import { PrerequisiteGraph } from "@/components/prerequisite-graph/prerequisite-graph";
+import { FlashcardFormDialog } from "@/features/cards/flashcard-form-dialog-lazy";
+import { PrerequisiteGraph } from "@/features/graph/prerequisite-graph";
 import { Button } from "@/components/ui/button";
 import { GraphSkeleton } from "@/components/page-skeletons";
-import { DeleteFlashcardDialog } from "@/components/delete-consequences-list";
-import { AllDecksLink, DeckNotFound } from "@/components/deck-not-found";
+import { DeleteFlashcardDialog } from "@/features/cards/delete-consequences-list";
+import { AllDecksLink, DeckNotFound } from "@/features/decks/deck-not-found";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
-import { useGraphCanvasEdits } from "@/lib/use-graph-canvas-edits";
-import { useDeleteConsequences } from "@/lib/use-delete-consequences";
+import { useGraphCanvasEdits } from "@/features/graph/use-graph-canvas-edits";
+import { useDeleteConsequences } from "@/features/cards/use-delete-consequences";
 import {
   type FlashcardContent,
   type FlashcardType,
@@ -27,7 +27,7 @@ import {
   type UiDeckGraph,
 } from "@/types/view-models";
 import { cn } from "@/lib/utils";
-import { afterCanvasPaint, markGraphPerf, measureGraphPerf } from "@/lib/graph-perf";
+import { afterCanvasPaint, markGraphPerf, measureGraphPerf } from "@/features/graph/graph-perf";
 
 function readSavedViewport(storageKey: string): Viewport | undefined {
   try {

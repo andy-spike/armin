@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Contact sheet of the icon family at real sizes (16/32 also enlarged 4x) and the lockups.
-# Usage: design/logo/scripts/preview.sh [out.png]   (default: /tmp/armin-logo-preview.png)
 set -e
 out="$(realpath -m "${1:-/tmp/armin-logo-preview.png}")"
 cd "$(dirname "$0")/../svg"; B='#c9ccca'; t=$(mktemp -d)

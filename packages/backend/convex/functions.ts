@@ -1,10 +1,8 @@
 import { customMutation } from "convex-helpers/server/customFunctions";
-/* eslint-disable no-restricted-imports */
 import {
   internalMutation as rawInternalMutation,
   mutation as rawMutation,
 } from "./_generated/server";
-/* eslint-enable no-restricted-imports */
 import { withSummaries } from "./model/summaries";
 
 const summaries = {

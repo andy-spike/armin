@@ -1,0 +1,87 @@
+@theme inline {
+  --color-paper: var(--armin-surface);
+  --color-bg-2: var(--armin-bg-2);
+  --color-ui: var(--armin-border);
+  --color-ui-2: var(--armin-border-strong);
+  --color-ui-3: var(--armin-ui-3);
+
+  --color-bg: var(--armin-bg);
+  --color-surface: var(--armin-surface);
+  --color-surface-sunken: var(--armin-surface-sunken);
+  --color-border: var(--armin-border);
+  --color-border-strong: var(--armin-border-strong);
+
+  --color-ink: var(--armin-ink);
+  --color-muted: var(--armin-muted);
+  --color-faint: var(--armin-faint);
+
+  --color-accent: var(--armin-accent);
+  --color-accent-deep: var(--armin-accent-deep);
+  --color-accent-tint: var(--armin-accent-tint);
+  --color-on-accent: var(--armin-on-accent);
+  --color-due: var(--armin-due);
+  --color-due-hover: var(--armin-due-hover);
+  --color-on-due: var(--armin-on-due);
+
+  --color-again: var(--armin-again);
+  --color-again-deep: var(--armin-again-deep);
+  --color-hard: var(--armin-hard);
+  --color-hard-deep: var(--armin-hard-deep);
+  --color-good: var(--armin-good);
+  --color-good-deep: var(--armin-good-deep);
+  --color-easy: var(--armin-easy);
+  --color-easy-deep: var(--armin-easy-deep);
+  --color-rate-again: var(--armin-rate-again);
+  --color-rate-again-hover: var(--armin-rate-again-hover);
+  --color-on-rate-again: var(--armin-on-rate-again);
+  --color-rate-hard: var(--armin-rate-hard);
+  --color-rate-hard-hover: var(--armin-rate-hard-hover);
+  --color-on-rate-hard: var(--armin-on-rate-hard);
+  --color-rate-good: var(--armin-rate-good);
+  --color-rate-good-hover: var(--armin-rate-good-hover);
+  --color-on-rate-good: var(--armin-on-rate-good);
+  --color-rate-easy: var(--armin-rate-easy);
+  --color-rate-easy-hover: var(--armin-rate-easy-hover);
+  --color-on-rate-easy: var(--armin-on-rate-easy);
+
+  --color-new: var(--armin-new);
+  --color-new-mark: var(--armin-new-mark);
+  --color-new-bg: var(--armin-new-bg);
+  --color-learning: var(--armin-learning);
+  --color-learning-mark: var(--armin-learning-mark);
+  --color-learning-bg: var(--armin-learning-bg);
+  --color-review: var(--armin-review);
+  --color-review-mark: var(--armin-review-mark);
+  --color-review-bg: var(--armin-review-bg);
+  --color-relearning: var(--armin-relearning);
+  --color-relearning-mark: var(--armin-relearning-mark);
+  --color-relearning-bg: var(--armin-relearning-bg);
+
+  --color-sidebar: var(--armin-bg-2);
+  --color-sidebar-foreground: var(--armin-ink);
+  --color-sidebar-accent: var(--armin-border);
+  --color-sidebar-accent-foreground: var(--armin-ink);
+  --color-sidebar-border: var(--armin-border);
+  --color-sidebar-ring: var(--armin-accent);
+
+  --shadow-overlay: var(--armin-shadow-overlay);
+
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+
+  --font-sans: "Sofia Sans Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Sofia Sans Extra Condensed Variable", "Arial Narrow", sans-serif;
+  --font-mono:
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}

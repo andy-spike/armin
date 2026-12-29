@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { proxyAuthenticated } from "@/lib/auth-server";
+import { proxyAuthenticated } from "@/lib/auth/auth-server";
 
 export const Route = createFileRoute("/api/export/$")({
   server: {

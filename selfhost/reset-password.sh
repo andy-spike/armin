@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Sets a new password for an account on this instance, which doesn't send
-# email. Signs that account out everywhere.
-#
-#   ./selfhost/reset-password.sh
 source "$(dirname "$0")/lib.sh"
 
 require_docker

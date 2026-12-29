@@ -1,12 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { deckQuery as deckQueryOptions, prefetchReviewPage, reviewQueueQuery } from "@/lib/queries";
+import {
+  deckQuery as deckQueryOptions,
+  prefetchReviewPage,
+  reviewQueueQuery,
+} from "@/lib/data/queries";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BackToDeckLink, SessionDeckNotFound } from "@/components/deck-not-found";
+import { BackToDeckLink, SessionDeckNotFound } from "@/features/decks/deck-not-found";
 import { Button } from "@/components/ui/button";
-import { ReviewSession } from "@/components/review-session/review-session";
-import { useReviewActions } from "@/lib/use-review-actions";
-import { useStudyClock } from "@/lib/study-clock";
+import { ReviewSession } from "@/features/review/review-session";
+import { useReviewActions } from "@/features/review/use-review-actions";
+import { useStudyClock } from "@/features/review/study-clock";
 import { toUiReviewUnit } from "@/types/view-models";
 
 function ReviewPage() {

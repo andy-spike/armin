@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { deckNamesQuery, prefetchReviewPage, reviewQueueQuery } from "@/lib/queries";
+import { deckNamesQuery, prefetchReviewPage, reviewQueueQuery } from "@/lib/data/queries";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Layers } from "lucide-react";
@@ -12,10 +12,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ReviewSession } from "@/components/review-session/review-session";
+import { ReviewSession } from "@/features/review/review-session";
 import { toUiReviewUnit } from "@/types/view-models";
-import { useReviewActions } from "@/lib/use-review-actions";
-import { useStudyClock } from "@/lib/study-clock";
+import { useReviewActions } from "@/features/review/use-review-actions";
+import { useStudyClock } from "@/features/review/study-clock";
 
 const ALL_DECKS = "all";
 

@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect, notFound } from "@tanstack/react-router";
 import { RouteNotFound } from "@/components/route-status";
-import { resolveDeck } from "@/lib/queries";
+import { resolveDeck } from "@/lib/data/queries";
 
 export const Route = createFileRoute("/_app/deck/$deckId")({
   beforeLoad: async ({ context, params, location }) => {

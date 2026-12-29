@@ -4,40 +4,43 @@ import {
   deckQuery as deckQueryOptions,
   deckTagsQuery,
   prefetchDeckPage,
-} from "@/lib/queries";
-import { armin } from "@/lib/armin-client";
-import { notifySaveError } from "@/lib/notify";
-import { useUpdateFlashcard } from "@/lib/use-update-flashcard";
+} from "@/lib/data/queries";
+import { armin } from "@/lib/data/client";
+import { notifySaveError } from "@/lib/data/notify";
+import { useUpdateFlashcard } from "@/features/cards/use-update-flashcard";
 import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Play, Layers, Share2, Tag, Settings, Brain } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { CramDialog } from "@/components/cram-dialog";
-import { FlashcardFormDialog } from "@/components/flashcard-form-dialog-lazy";
-import { DeckSettingsDialog } from "@/components/deck-settings-dialog";
-import { FlashcardTile } from "@/components/flashcard-tile";
-import { VirtualFlashcardGrid } from "@/components/virtual-flashcard-grid";
-import { SortControl } from "@/components/sort-control";
+import { CramDialog } from "@/features/review/cram-dialog";
+import { FlashcardFormDialog } from "@/features/cards/flashcard-form-dialog-lazy";
+import { DeckSettingsDialog } from "@/features/decks/deck-settings-dialog";
+import { FlashcardTile } from "@/features/cards/flashcard-tile";
+import { VirtualFlashcardGrid } from "@/features/cards/virtual-flashcard-grid";
+import { SortControl } from "@/features/decks/sort-control";
 import { SearchableMultiSelect } from "@/components/ui/combobox";
-import { FLASHCARD_SORT_OPTIONS, type FlashcardSortKey } from "@/lib/sort-flashcards";
-import { formatCardCounts } from "@/lib/browse";
+import { FLASHCARD_SORT_OPTIONS, type FlashcardSortKey } from "@/features/cards/sort-flashcards";
+import { formatCardCounts } from "@/features/cards/browse";
 import { cn } from "@/lib/utils";
 import {
   DeckCardsSkeleton,
   DeckHeaderSkeleton,
   FlashcardGridSkeleton,
 } from "@/components/page-skeletons";
-import { AllDecksLink, DeckNotFound } from "@/components/deck-not-found";
+import { AllDecksLink, DeckNotFound } from "@/features/decks/deck-not-found";
 import { QueryError } from "@/components/route-status";
 import { EmptyState } from "@/components/ui/empty-state";
-import { useFlashcardTileActions } from "@/components/use-flashcard-tile-actions";
+import { useFlashcardTileActions } from "@/features/cards/use-flashcard-tile-actions";
 import { useToast } from "@/components/ui/toast";
-import type { BrowseQueryFilters } from "@/lib/armin-query";
-import { useStudyClock } from "@/lib/study-clock";
-import { useBrowse } from "@/lib/use-browse";
-import { getCachedDeckDetail, getCachedDeckDetailUpdatedAt } from "@/lib/deck-detail-cache";
+import type { BrowseQueryFilters } from "@/lib/data/queries";
+import { useStudyClock } from "@/features/review/study-clock";
+import { useBrowse } from "@/features/cards/use-browse";
+import {
+  getCachedDeckDetail,
+  getCachedDeckDetailUpdatedAt,
+} from "@/features/decks/deck-detail-cache";
 import { toUiFlashcard, type UiDeck, type UiFlashcard } from "@/types/view-models";
-import type { CardFormValues } from "@/components/flashcard-form-dialog";
+import type { CardFormValues } from "@/features/cards/flashcard-form-dialog";
 
 function DeckPage() {
   const { resolvedDeckId: deckId } = Route.useRouteContext();

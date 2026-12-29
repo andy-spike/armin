@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Creates this instance's one account (the owner). setup.sh runs it; run it
-# yourself if you skipped that step and didn't restore a backup. Website
-# sign-up stays closed, so nobody else can claim the instance.
-#
-#   ./selfhost/create-owner.sh
-#
-# Non-interactive: ARMIN_OWNER_EMAIL=you@example.com ARMIN_OWNER_PASSWORD=... ./selfhost/create-owner.sh
 source "$(dirname "$0")/lib.sh"
 
 require_docker

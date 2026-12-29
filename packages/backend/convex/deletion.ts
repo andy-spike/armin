@@ -270,8 +270,7 @@ export async function cleanupLibraryData(
         : budget;
     const rows = await ctx.db
       .query(table)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .withIndex(index as never, (q: any) => q.eq("libraryId", libraryId))
+      .withIndex(index as never, (q) => q.eq("libraryId" as never, libraryId as never))
       .take(limit);
     for (const row of rows) await ctx.db.delete(row._id);
     budget -= rows.length;

@@ -1,7 +1,6 @@
-import { startTransition, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { style } from "one";
 import { Menu } from "one/ui";
-import { Values, useValue } from "one/values";
 import { useMutation, useQuery } from "convex/react";
 import { matchesTypeAnswer, renderClozeText } from "@armin/core/flashcard-rules";
 import type {
@@ -10,7 +9,7 @@ import type {
   TypeAnswerContent,
 } from "@armin/core/flashcard-types";
 import { api } from "@armin/backend/api";
-import type { BuryUnit, Id, ReviewQueueItem } from "@armin/backend/types";
+import type { Id, ReviewQueueItem } from "@armin/backend/types";
 import { useSessionUserId } from "../lib/auth-client";
 import {
   cardTypeLabel,
@@ -21,11 +20,8 @@ import {
 } from "../lib/format";
 import { hapticRate, hapticReveal, hapticSelect } from "../lib/haptics";
 import { readCached, writeCached } from "../lib/local-cache";
-import { parseCard } from "../lib/markdown";
-import { ensureMathReady, mathTree } from "../lib/mathml";
-import { fetchPrivateMediaDataUrl, prefetchCardMedia } from "../lib/media";
 import { prewarmReviewPreview, REVIEW_WINDOW_SIZE } from "../lib/prewarm";
-import { bottomInset, tokens, uiStyles } from "../lib/theme";
+import { tokens, uiStyles } from "../lib/theme";
 import { useLatest } from "../lib/use-latest";
 import { useStudyClock } from "../lib/use-study-clock";
 import { AnswerCheck } from "./AnswerCheck";
@@ -38,185 +34,30 @@ import { DeleteCardDialog } from "./DeleteCardDialog";
 import { MoreVerticalIcon, UndoIcon } from "./Icons";
 import { ImageOcclusionReview } from "./ImageOcclusionReview";
 import { ProgressBar } from "./ProgressBar";
+import {
+  card,
+  cardMeta,
+  dock,
+  iconTrigger,
+  metaRight,
+  prefetchItemAssets,
+  prewarmCardAst,
+  ratingButton,
+  ratingGrid,
+  RATINGS,
+  RevealedAnswer,
+  reviewScreen,
+  session,
+  SESSION_CLOCK_REFRESH_MS,
+  suggested,
+  tabDock,
+  truncated,
+  utilityBar,
+  type CachedReviewSnapshot,
+  type UndoAction,
+} from "./review-session-styles";
 import { StateChip } from "./StateChip";
 import { EmptyState, LoadingState } from "./States";
-
-type UndoAction =
-  | {
-      kind: "rate";
-      reviewUnitId: Id<"reviewUnits">;
-      reviewLogId: Id<"reviewLogs">;
-      expectedVersion: number;
-    }
-  | {
-      kind: "bury";
-      flashcardId: Id<"flashcards">;
-      units: BuryUnit[];
-    };
-
-type CachedReviewSnapshot = {
-  remaining: number;
-  item: ReviewQueueItem | null;
-  intervals: [number, string][];
-};
-
-const SESSION_CLOCK_REFRESH_MS = 30_000;
-
-const RATINGS = [
-  { rating: 1 as const, label: "Again", color: tokens.again },
-  { rating: 2 as const, label: "Hard", color: tokens.hard },
-  { rating: 3 as const, label: "Good", color: tokens.good },
-  { rating: 4 as const, label: "Easy", color: tokens.easy },
-];
-
-const session = style({
-  display: "flex",
-  flexDirection: "column",
-  flex: "1 0 auto",
-  width: "100%",
-  maxWidth: 600,
-  marginInline: "auto",
-  paddingInline: 20,
-  paddingTop: 20,
-});
-
-const card = style({
-  display: "flex",
-  flexDirection: "column",
-  flex: "1 0 auto",
-  gap: 20,
-  minHeight: 240,
-  marginTop: 20,
-  padding: 24,
-  borderRadius: 16,
-  borderWidth: 1,
-  borderStyle: "solid",
-  borderColor: tokens.ui2,
-  backgroundColor: tokens.paper,
-});
-
-const cardMeta = style({
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: 8,
-  minHeight: 28,
-});
-
-const metaRight = style({
-  display: "flex",
-  alignItems: "center",
-  gap: 4,
-  flexShrink: 0,
-});
-
-const iconTrigger = style({
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  width: 36,
-  height: 36,
-  marginInlineEnd: -8,
-  borderWidth: 0,
-  borderRadius: 999,
-  backgroundColor: { default: "transparent", active: tokens.bg2 },
-  color: tokens.muted,
-});
-
-const truncated = style({
-  minWidth: 0,
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
-});
-
-const answer = style({
-  display: "flex",
-  flexDirection: "column",
-  gap: 20,
-  paddingTop: 20,
-  borderTopWidth: 1,
-  borderTopStyle: "solid",
-  borderTopColor: tokens.ui2,
-});
-
-const dock = style({
-  position: "sticky",
-  bottom: 0,
-  backgroundColor: tokens.paper,
-  paddingTop: 4,
-  paddingBottom: `calc(16px + ${bottomInset})`,
-});
-
-const tabDock = style({
-  paddingBottom: { default: `calc(16px + ${bottomInset})`, android: 16 },
-});
-
-const reviewScreen = style({ paddingBottom: 0 });
-
-const utilityBar = style({
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: 8,
-  minHeight: 44,
-  marginBottom: 4,
-});
-
-const ratingGrid = style({
-  display: "grid",
-  gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-  gap: 8,
-});
-
-const ratingButton = style({
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: 1,
-  minHeight: 60,
-  paddingBlock: 8,
-  paddingInline: 4,
-  borderRadius: 8,
-  borderWidth: 0,
-  color: tokens.onAccent,
-  opacity: { default: 1, active: 0.85, disabled: 0.6 },
-  transitionProperty: "opacity",
-  transitionDuration: "80ms",
-});
-
-const suggested = style({
-  outlineWidth: 2,
-  outlineStyle: "solid",
-  outlineColor: tokens.ink,
-  outlineOffset: 2,
-});
-
-function prewarmCardAst(source: string) {
-  const parsed = parseCard(source);
-  if (parsed.math.length > 0) {
-    void ensureMathReady().then(() => {
-      for (const token of parsed.math) {
-        mathTree(token.tex, token.display);
-      }
-    });
-  }
-}
-
-function prefetchItemAssets(item: ReviewQueueItem) {
-  if (item.type === "image_occlusion") {
-    const content = item.content as ImageOcclusionContent;
-    if (content.baseImage) void fetchPrivateMediaDataUrl(content.baseImage).catch(() => {});
-    if (content.header) prefetchCardMedia(content.header);
-    if (content.extra) prefetchCardMedia(content.extra);
-    return;
-  }
-  prefetchCardMedia(item.front);
-  prefetchCardMedia(item.back);
-  prewarmCardAst(item.front);
-  prewarmCardAst(item.back);
-}
 
 export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?: string }) {
   const userId = useSessionUserId() ?? "";
@@ -365,7 +206,9 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
   const currentUnitId = currentItem?.reviewUnitId ?? null;
   const revealed = currentUnitId !== null && revealedUnitId === currentUnitId;
   const typedAnswer =
-    currentUnitId !== null && typedEntry?.unitId === currentUnitId ? typedEntry.text : "";
+    currentUnitId !== null && typedEntry && typedEntry.unitId === currentUnitId
+      ? typedEntry.text
+      : "";
 
   const totalInSession = completedCount + remaining;
   const progressRatio = totalInSession > 0 ? Math.min(1, completedCount / totalInSession) : 0;
@@ -867,21 +710,5 @@ export function ReviewSession({ deckId, deckName }: { deckId?: string; deckName?
         }}
       />
     </main>
-  );
-}
-
-function RevealedAnswer({ children }: { children: ReactNode }) {
-  const opacity = useValue(0);
-  const translateY = useValue(5);
-
-  useEffect(() => {
-    void opacity.setSource(Values.timing(1, { duration: 110 }));
-    void translateY.setSource(Values.timing(0, { duration: 110 }));
-  }, [opacity, translateY]);
-
-  return (
-    <div {...answer} motion={{ opacity, translateY }}>
-      {children}
-    </div>
   );
 }

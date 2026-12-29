@@ -16,9 +16,9 @@ import {
   type Appearance,
   type ResolvedTheme,
 } from "@armin/core/themes";
-import { armin } from "@/lib/armin-client";
-import { appearanceQuery } from "@/lib/queries";
-import { useLibraryReady } from "@/lib/session";
+import { armin } from "@/lib/data/client";
+import { appearanceQuery } from "@/lib/data/queries";
+import { useLibraryReady } from "@/lib/auth/session";
 import {
   applyTheme,
   cacheAppearance,

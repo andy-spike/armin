@@ -1,12 +1,31 @@
 import { v } from "convex/values";
 import { generateReviewUnits } from "@armin/core/flashcard-types";
 import { MAX_MEDIA_FILE_BYTES } from "@armin/core/media";
+import { isSafeMediaFileName } from "@armin/core/media-ref";
 import { ANKI_KIT } from "@armin/core/anki-kit";
-import { internalQuery, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { internalQuery, type MutationCtx } from "./_generated/server";
 import { internalMutation } from "./functions";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { agentAccess, agentUser, hashSecret } from "./model/agentAuth";
+import {
+  assertStillAuthorized,
+  CLEANUP_BATCH,
+  expired,
+  importStillAuthorized,
+  isActive,
+  MATERIALIZE_CARDS,
+  MAX_BATCH_CARDS,
+  MAX_BATCH_UNITS,
+  ownedImport,
+  previewChecksum,
+  publishStagingDecks,
+  RETENTION_MS,
+  STAGING_TTL_MS,
+  summary,
+  uploadTokenValid,
+  writeCardBatch,
+} from "./model/agentImportHelpers";
 import {
   agentImportToolSchemas,
   agentImportToolScopes,
@@ -16,138 +35,13 @@ import { agentAuthoringGuide } from "./model/agentTools";
 import { parseAgentInput } from "./model/agentInput";
 import { deleteDeckCascade } from "./model/deletion";
 import { fail } from "./model/errors";
-import { insertFlashcard, validateFlashcardInput } from "./model/flashcards";
+import { validateFlashcardInput } from "./model/flashcards";
 import { runAgentWrite } from "./model/agentWrites";
 import { insertDeck } from "./model/decks";
 import { bumpRevision } from "./model/study";
 import { reserveMediaBytes } from "./model/mediaQuota";
-import { isSafeMediaFileName } from "@armin/core/media-ref";
-import { checkCapacity, libraryLimits, libraryUsage } from "./model/usage";
+import { checkCapacity, libraryLimits } from "./model/usage";
 import { MAX_TAG_CHARS, MAX_TAGS_PER_FLASHCARD } from "./model/limits";
-
-const STAGING_TTL_MS = 24 * 3_600_000;
-const RETENTION_MS = 30 * 24 * 3_600_000;
-const MAX_BATCH_CARDS = 100;
-const MAX_BATCH_UNITS = 1_500;
-const MATERIALIZE_CARDS = 20;
-const CLEANUP_BATCH = 200;
-
-type ActiveStatus = "staging" | "materializing";
-
-function isActive(status: Doc<"agentImports">["status"]): status is ActiveStatus {
-  return status === "staging" || status === "materializing";
-}
-
-function expired(row: Doc<"agentImports">) {
-  return row.expiresAt <= Date.now() || !isActive(row.status);
-}
-
-async function activeImportConnection(
-  ctx: QueryCtx,
-  connection: Doc<"agentConnections">,
-  library: Doc<"libraries">,
-) {
-  if (!connection.componentConnectionId) return false;
-  try {
-    const access = await agentAccess(
-      ctx,
-      {
-        userId: library.ownerId,
-        connectionId: connection.componentConnectionId,
-        scopes: ["armin:import"],
-      },
-      "armin:import",
-    );
-    return access.connection._id === connection._id;
-  } catch {
-    return false;
-  }
-}
-
-async function ownedImport(
-  ctx: Pick<QueryCtx, "db">,
-  connection: Doc<"agentConnections">,
-  importId: string,
-) {
-  const id = ctx.db.normalizeId("agentImports", importId);
-  const row = id ? await ctx.db.get(id) : null;
-  if (!row || row.connectionId !== connection._id || row.libraryId !== connection.libraryId)
-    fail("NOT_FOUND", "Anki import not found for this connection.");
-  return row;
-}
-
-async function mediaCount(ctx: Pick<QueryCtx, "db">, importId: Id<"agentImports">) {
-  return (
-    await ctx.db
-      .query("agentImportMedia")
-      .withIndex("by_import", (q) => q.eq("importId", importId))
-      .take(5_001)
-  ).length;
-}
-
-async function summary(ctx: Pick<QueryCtx, "db">, row: Doc<"agentImports">, includeResult = false) {
-  const staged = new Set(row.stagedKeys);
-  const skipped = new Set(row.skipped.map((item) => item.key));
-  const unresolved = row.unresolved.map((item) => ({
-    ...item,
-    disposition: staged.has(item.key)
-      ? ("staged" as const)
-      : skipped.has(item.key)
-        ? ("skipped" as const)
-        : ("missing" as const),
-  }));
-  const missing = [
-    ...row.planKeys.filter((key) => !staged.has(key) && !skipped.has(key)),
-    ...unresolved.filter((item) => item.disposition === "missing").map((item) => item.key),
-  ];
-  const declared = new Map(row.decks.map((deck) => [deck.key, deck]));
-  const decks = row.usedDeckKeys
-    .map((key) => declared.get(key))
-    .filter((deck): deck is NonNullable<typeof deck> => Boolean(deck))
-    .map(({ key, name, ankiName, cardCount }) => ({ key, name, ankiName, cardCount }));
-  return {
-    importId: row._id,
-    status: row.status,
-    fileName: row.fileName,
-    sourceSha256: row.sourceSha256,
-    kitVersion: row.kitVersion,
-    contentDigest: row.contentDigest ?? null,
-    decks,
-    totals: row.totals,
-    counts: {
-      flashcards: row.counts.flashcards,
-      reviewUnits: row.counts.reviewUnits,
-      skipped: row.counts.skipped,
-      mediaFiles: await mediaCount(ctx, row._id),
-    },
-    polished: row.polished,
-    repaired: row.repaired,
-    changes: row.changes ?? [],
-    warnings: row.warnings,
-    skipped: row.skipped,
-    unresolved,
-    missing,
-    ready: missing.length === 0 && row.counts.flashcards > 0,
-    expiresAt: row.expiresAt,
-    error: row.error ?? null,
-    ...(includeResult && row.result
-      ? {
-          result: {
-            ...row.result,
-            decks: row.result.decks.map((deck) => ({
-              ...deck,
-              url: `${(process.env.SITE_URL ?? "").replace(/\/$/, "")}/deck/${encodeURIComponent(deck.deckId)}`,
-            })),
-          },
-        }
-      : {}),
-  };
-}
-
-async function previewChecksum(ctx: Pick<QueryCtx, "db">, row: Doc<"agentImports">) {
-  const value = await summary(ctx, row);
-  return { summary: value, checksum: await hashSecret(JSON.stringify(value)) };
-}
 
 export const read = internalQuery({
   args: { user: agentUser, scope: v.string(), tool: v.string(), input: v.any() },
@@ -379,17 +273,18 @@ async function addBatch(
     keys.add(skip.key);
   }
   const parsedCards = parsed.cards.map((card) => {
-    const input = validateFlashcardInput(card.type, card.content);
+    const validated = validateFlashcardInput(card.type, card.content);
     const tags = card.tags ?? [];
     if (tags.length > MAX_TAGS_PER_FLASHCARD || tags.some((tag) => tag.length > MAX_TAG_CHARS))
       fail(
         "INVALID",
         `A card can have at most ${MAX_TAGS_PER_FLASHCARD} tags, each at most ${MAX_TAG_CHARS} characters.`,
       );
-    return { card, input };
+    return { card, input: validated };
   });
   const units = parsedCards.reduce(
-    (sum, { input }) => sum + generateReviewUnits(input.type, input.content).length,
+    (sum, { input: validated }) =>
+      sum + generateReviewUnits(validated.type, validated.content).length,
     0,
   );
   if (units > MAX_BATCH_UNITS)
@@ -398,8 +293,8 @@ async function addBatch(
     flashcards: row.counts.flashcards + parsedCards.length,
     reviewUnits: row.counts.reviewUnits + units,
   });
-  for (const { input } of parsedCards) {
-    for (const fileName of input.mediaFiles) {
+  for (const { input: validated } of parsedCards) {
+    for (const fileName of validated.mediaFiles) {
       const tracked = await ctx.db
         .query("agentImportMedia")
         .withIndex("by_import_file", (q) => q.eq("importId", row._id).eq("fileName", fileName))
@@ -415,7 +310,7 @@ async function addBatch(
   let repaired = row.repaired;
   let polished = row.polished;
   const unresolvedKeys = new Set(row.unresolved.map((item) => item.key));
-  for (const [index, { card, input }] of parsedCards.entries()) {
+  for (const [index, { card, input: validated }] of parsedCards.entries()) {
     const origin = card.origin ?? (unresolvedKeys.has(card.key) ? "repaired" : "converter");
     if (unresolvedKeys.has(card.key) && origin !== "repaired")
       fail("INVALID", "An unresolved card must be explicitly marked as repaired.");
@@ -428,8 +323,8 @@ async function addBatch(
       seq: row.counts.flashcards + index,
       key: card.key,
       deckKey: card.deckKey,
-      type: input.type,
-      content: input.serialized,
+      type: validated.type,
+      content: validated.serialized,
       tags: card.tags ?? [],
       origin,
       createdAt: now,
@@ -455,7 +350,10 @@ async function addBatch(
     contentDigest: await hashSecret(
       JSON.stringify({
         previous: row.contentDigest ?? null,
-        cards: parsedCards.map(({ card, input }) => ({ ...card, content: input.serialized })),
+        cards: parsedCards.map(({ card, input: validated }) => ({
+          ...card,
+          content: validated.serialized,
+        })),
         skipped: parsed.skipped ?? [],
       }),
     ),
@@ -619,29 +517,6 @@ export const write = internalMutation({
   },
 });
 
-function uploadTokenValid(row: Doc<"agentImports">, tokenHash: string) {
-  const now = Date.now();
-  return (
-    row.uploadTokenHash === tokenHash &&
-    (row.uploadTokenExpiresAt ?? 0) > now &&
-    row.status === "staging" &&
-    row.expiresAt > now
-  );
-}
-
-async function importStillAuthorized(ctx: QueryCtx, row: Doc<"agentImports">) {
-  const library = await ctx.db.get(row.libraryId);
-  const connection = await ctx.db.get(row.connectionId);
-  return Boolean(
-    library &&
-    library.status === "active" &&
-    connection &&
-    !connection.revokedAt &&
-    connection.libraryId === row.libraryId &&
-    (await activeImportConnection(ctx, connection, library)),
-  );
-}
-
 export const mediaTarget = internalQuery({
   args: { importId: v.string(), tokenHash: v.string() },
   handler: async (ctx, args) => {
@@ -742,124 +617,6 @@ export const materializeNext = internalMutation({
     }
   },
 });
-
-async function assertStillAuthorized(ctx: MutationCtx, row: Doc<"agentImports">) {
-  if (!(await importStillAuthorized(ctx, row)))
-    throw new Error("The import authorization is no longer active.");
-}
-
-async function publishStagingDecks(ctx: MutationCtx, row: Doc<"agentImports">) {
-  const importId = row._id;
-  if (row.materialized !== row.counts.flashcards)
-    throw new Error(
-      `Only ${row.materialized} of ${row.counts.flashcards} staged cards were materialized.`,
-    );
-  const now = Date.now();
-  const decks = [];
-  for (const { key, deckId } of row.materializedDecks) {
-    const deck = await ctx.db.get(deckId);
-    if (!deck || deck.libraryId !== row.libraryId) continue;
-    await ctx.db.patch(deckId, { staging: false, updatedAt: now });
-    const owned = await ctx.db
-      .query("agentCreatedDecks")
-      .withIndex("by_connection_deck", (q) =>
-        q.eq("connectionId", row.connectionId).eq("deckId", deckId),
-      )
-      .unique();
-    if (!owned)
-      await ctx.db.insert("agentCreatedDecks", {
-        libraryId: row.libraryId,
-        connectionId: row.connectionId,
-        deckId,
-      });
-    decks.push({ key, name: deck.name, deckId });
-  }
-  if (decks.length === 0) throw new Error("No staging decks survived materialization.");
-  await ctx.db.patch(row._id, {
-    status: "finalized",
-    result: {
-      decks,
-      flashcards: row.counts.flashcards,
-      reviewUnits: row.counts.reviewUnits,
-      skipped: row.counts.skipped,
-      polished: row.polished,
-      repaired: row.repaired,
-    },
-    updatedAt: now,
-    expiresAt: now + RETENTION_MS,
-  });
-  await ctx.db.insert("agentActivity", {
-    libraryId: row.libraryId,
-    connectionId: row.connectionId,
-    clientName: (await ctx.db.get(row.connectionId))?.name ?? "AI assistant",
-    summary: `Imported ${row.counts.flashcards} cards from Anki into ${decks.length} ${decks.length === 1 ? "deck" : "decks"}`,
-    deckId: decks[0]!.deckId,
-    createdAt: now,
-  });
-  await ctx.scheduler.runAfter(0, internal.agentImports.cleanupImport, { importId });
-  await bumpRevision(ctx, row.libraryId);
-}
-
-async function writeCardBatch(
-  ctx: MutationCtx,
-  row: Doc<"agentImports">,
-  cards: Doc<"agentImportCards">[],
-) {
-  const importId = row._id;
-  const deckMap = new Map(row.materializedDecks.map((deck) => [deck.key, deck.deckId]));
-  let batchUnits = 0;
-  let estimatedBytes = 0;
-  const prepared = [];
-  for (const card of cards) {
-    const deckId = deckMap.get(card.deckKey);
-    if (!deckId) throw new Error("A staged card names a deck that is not materializing.");
-    const input = validateFlashcardInput(card.type, JSON.parse(card.content) as unknown);
-    const units = generateReviewUnits(input.type, input.content).length;
-    const bytes = new TextEncoder().encode(input.serialized).byteLength * (units + 3);
-    if (
-      prepared.length > 0 &&
-      (estimatedBytes + bytes > 4 * 1024 * 1024 || batchUnits + units > MAX_BATCH_UNITS)
-    )
-      break;
-    estimatedBytes += bytes;
-    batchUnits += units;
-    prepared.push({ card, deckId, input });
-  }
-  const usage = await libraryUsage(ctx, row.libraryId);
-  const limits = await libraryLimits(ctx, row.libraryId);
-  if (usage.flashcards + prepared.length > limits.flashcards)
-    throw new Error("The library reached its flashcard limit while this import materialized.");
-  if (usage.reviewUnits + batchUnits > limits.reviewUnits)
-    throw new Error("The library reached its review-item limit while this import materialized.");
-  for (const { input } of prepared) {
-    for (const fileName of input.mediaFiles) {
-      const tracked = await ctx.db
-        .query("agentImportMedia")
-        .withIndex("by_import_file", (q) => q.eq("importId", importId).eq("fileName", fileName))
-        .unique();
-      if (!tracked) throw new Error(`Image ${fileName} is no longer available.`);
-    }
-  }
-  const now = Date.now();
-  for (const { card, deckId, input } of prepared) {
-    await insertFlashcard(ctx, {
-      libraryId: row.libraryId,
-      deckId,
-      input,
-      tags: card.tags,
-      now,
-      agentConnectionId: row.connectionId,
-    });
-    await ctx.db.delete(card._id);
-  }
-  await ctx.db.patch(row._id, {
-    materialized: row.materialized + prepared.length,
-    updatedAt: now,
-    expiresAt: now + STAGING_TTL_MS,
-  });
-  await bumpRevision(ctx, row.libraryId);
-  await ctx.scheduler.runAfter(0, internal.agentImports.materializeNext, { importId });
-}
 
 export const removeDecks = internalMutation({
   args: { importId: v.id("agentImports") },

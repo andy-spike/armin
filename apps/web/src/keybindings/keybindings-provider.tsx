@@ -1,5 +1,5 @@
-import { armin } from "@/lib/armin-client";
-import { useLibraryReady } from "@/lib/session";
+import { armin } from "@/lib/data/client";
+import { useLibraryReady } from "@/lib/auth/session";
 import {
   createContext,
   useCallback,
@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { settingsQuery as settingsQueryOptions } from "@/lib/queries";
+import { settingsQuery as settingsQueryOptions } from "@/lib/data/queries";
 import { isEditableTarget } from "@/lib/keybindings/editable";
 import {
   serializeSteps,

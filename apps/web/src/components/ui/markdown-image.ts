@@ -1,7 +1,7 @@
 import { imageBlockSchema } from "@milkdown/kit/component/image-block";
 import { editorViewOptionsCtx } from "@milkdown/kit/core";
 import type { Ctx } from "@milkdown/kit/ctx";
-import { formatImageTitle, parseImageWidth, stripImageWidth } from "@/lib/image-size";
+import { formatImageTitle, parseImageWidth, stripImageWidth } from "@/lib/media/image-size";
 
 export function configureCardImages(ctx: Ctx, onPreview: (src: string) => void) {
   ctx.update(imageBlockSchema.key, (previous) => (context) => ({

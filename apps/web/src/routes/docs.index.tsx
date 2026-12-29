@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { DocsPage } from "@/components/docs/docs-page";
-import { getDocBySlug } from "@/lib/docs";
+import { DocsPage } from "@/features/docs/docs-page";
+import { getDocBySlug } from "@/features/docs/docs";
 
 export const Route = createFileRoute("/docs/")({
   staticData: { site: true },

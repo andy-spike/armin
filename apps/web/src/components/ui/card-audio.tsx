@@ -8,7 +8,7 @@ import {
   stopAudioOf,
   subscribePlayback,
   useAudioGroup,
-} from "@/lib/card-audio";
+} from "@/lib/media/card-audio";
 
 export function CardAudio({ src }: { src: string }) {
   const group = useAudioGroup();

@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Sets up (or repairs) a self-hosted personal Armin instance on this server.
-# Safe to run again: it keeps existing secrets, data, and accounts.
-#
-#   ./selfhost/setup.sh
-#
-# Non-interactive: ARMIN_DOMAIN=cards.example.com ACME_EMAIL=you@example.com \
-#   ARMIN_OWNER_EMAIL=you@example.com ARMIN_OWNER_PASSWORD=... ./selfhost/setup.sh
 source "$(dirname "$0")/lib.sh"
 
 require_docker
@@ -77,8 +70,6 @@ fi
 
 deploy_backend
 
-# The owner account is created here, never through the website, so nobody
-# who reaches the address can claim the instance first.
 if ! owner_exists; then
   retry="The owner account wasn't created. Run ./selfhost/create-owner.sh to try again."
   if [ -n "${ARMIN_OWNER_EMAIL:-}" ]; then

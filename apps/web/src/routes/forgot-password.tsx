@@ -8,9 +8,9 @@ import {
   Field,
   FormError,
   FormNotice,
-} from "@/components/auth/auth-layout";
-import { authClient } from "@/lib/auth-client";
-import { useAuthFeatures } from "@/lib/session";
+} from "@/features/site/auth-layout";
+import { authClient } from "@/lib/auth/auth-client";
+import { useAuthFeatures } from "@/lib/auth/session";
 
 export const Route = createFileRoute("/forgot-password")({
   staticData: { site: true },

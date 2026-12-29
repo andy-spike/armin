@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { prefetchSettingsPage, settingsQuery as settingsQueryOptions } from "@/lib/queries";
-import { armin } from "@/lib/armin-client";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { prefetchSettingsPage, settingsQuery as settingsQueryOptions } from "@/lib/data/queries";
+import { armin } from "@/lib/data/client";
+import { useArminMutation } from "@/lib/data/use-armin-mutation";
+import { useQuery } from "@tanstack/react-query";
 import { RotateCcw } from "lucide-react";
 import {
   MaximumIntervalInput,
@@ -10,7 +11,7 @@ import {
   ReviewsPerDayInput,
   StabilityFloorInput,
   StepsInput,
-} from "@/components/scheduling-inputs";
+} from "@/features/settings/scheduling-inputs";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -23,14 +24,13 @@ import {
 import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
-import { Row, Section } from "@/components/settings-layout";
-import { AccountSettings } from "@/components/account-settings";
-import { AgentSettings } from "@/components/agent-settings";
-import { BillingSettings, useBillingStatus } from "@/components/billing-settings";
-import { ExportSettings } from "@/components/export-settings";
-import { ImportSettings } from "@/components/import-settings";
-import { KeybindingSettings } from "@/components/keybinding-settings";
-import { useToast } from "@/components/ui/toast";
+import { Row, Section } from "@/features/settings/settings-layout";
+import { AccountSettings } from "@/features/settings/account-settings";
+import { AgentSettings } from "@/features/settings/agent-settings";
+import { BillingSettings, useBillingStatus } from "@/features/settings/billing-settings";
+import { ExportSettings } from "@/features/settings/export-settings";
+import { ImportSettings } from "@/features/settings/import-settings";
+import { KeybindingSettings } from "@/features/settings/keybinding-settings";
 import {
   fieldDiffersFromPreset,
   PRESET_OPTIONS,
@@ -40,7 +40,7 @@ import {
   type PresetValues,
   type SchedulingPreset,
 } from "@armin/core/scheduling-presets";
-import { ThemeSection } from "@/components/theme-settings";
+import { ThemeSection } from "@/features/settings/theme-settings";
 import { useEffect, useRef, useState } from "react";
 import type { Settings } from "@/types/view-models";
 
@@ -197,7 +197,6 @@ function SettingsPage() {
 }
 
 function useSchedulingSettings() {
-  const toast = useToast();
   const query = useQuery(settingsQueryOptions());
   const [settings, setSettings] = useState(initial);
   const settingsRef = useRef(initial);
@@ -205,9 +204,10 @@ function useSchedulingSettings() {
   const savingRef = useRef(false);
   const pendingSaveRef = useRef<SettingsState | null>(null);
 
-  const save = useMutation({
+  const save = useArminMutation({
     mutationFn: (patch: SettingsState) => armin.settings.update(patch),
-    onError: () => toast({ tone: "error", title: "Couldn’t save settings" }),
+    errorTitle: "Couldn’t save settings",
+    staleAware: false,
   });
 
   const replace = (next: SettingsState) => {
@@ -489,11 +489,11 @@ function SchedulingTab() {
 }
 
 function AudioSection() {
-  const toast = useToast();
   const query = useQuery(settingsQueryOptions());
-  const save = useMutation({
+  const save = useArminMutation({
     mutationFn: (autoplayAudio: boolean) => armin.settings.update({ autoplayAudio }),
-    onError: () => toast({ tone: "error", title: "Couldn’t save settings" }),
+    errorTitle: "Couldn’t save settings",
+    staleAware: false,
   });
   const autoplay = save.isPending ? save.variables : (query.data?.autoplayAudio ?? true);
   return (
@@ -524,11 +524,11 @@ const CARD_EDITOR_LAYOUT_OPTIONS: { value: CardEditorLayout; label: string }[] =
 ];
 
 function CardEditorSection() {
-  const toast = useToast();
   const query = useQuery(settingsQueryOptions());
-  const save = useMutation({
+  const save = useArminMutation({
     mutationFn: (cardEditorLayout: CardEditorLayout) => armin.settings.update({ cardEditorLayout }),
-    onError: () => toast({ tone: "error", title: "Couldn’t save settings" }),
+    errorTitle: "Couldn’t save settings",
+    staleAware: false,
   });
   const layout = save.isPending ? save.variables : (query.data?.cardEditorLayout ?? "dialog");
   return (

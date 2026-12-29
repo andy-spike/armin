@@ -129,8 +129,7 @@ export const snapshotCore = internalQuery({
     const byLibrary = <T extends "decks" | "media" | "deckSettings">(table: T) =>
       ctx.db
         .query(table)
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .withIndex("by_library" as never, (q: any) => q.eq("libraryId", libraryId))
+        .withIndex("by_library" as never, (q) => q.eq("libraryId" as never, libraryId as never))
         .collect();
     const revision = await libraryRevision(ctx, libraryId);
     const decks = (await byLibrary("decks")).filter((deck) => !deck.staging);
@@ -152,13 +151,10 @@ export const deckPage = internalQuery({
     cursor: v.union(v.string(), v.null()),
   },
   handler: async (ctx, { deckId, table, cursor }) => {
-    return (
-      ctx.db
-        .query(table)
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .withIndex("by_deck" as never, (q: any) => q.eq("deckId", deckId))
-        .paginate({ cursor, numItems: 1000 })
-    );
+    return ctx.db
+      .query(table)
+      .withIndex("by_deck" as never, (q) => q.eq("deckId" as never, deckId as never))
+      .paginate({ cursor, numItems: 1000 });
   },
 });
 

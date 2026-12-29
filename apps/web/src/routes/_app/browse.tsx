@@ -4,18 +4,18 @@ import {
   deckNamesQuery,
   prefetchBrowsePage,
   tagsQuery as tagsQueryOptions,
-} from "@/lib/queries";
-import { useUpdateFlashcard } from "@/lib/use-update-flashcard";
+} from "@/lib/data/queries";
+import { useUpdateFlashcard } from "@/features/cards/use-update-flashcard";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CircleDot, Layers, Library, Search, Shapes, Tag } from "lucide-react";
-import { FlashcardFormDialog } from "@/components/flashcard-form-dialog-lazy";
-import { FlashcardTile } from "@/components/flashcard-tile";
-import { SortControl } from "@/components/sort-control";
+import { FlashcardFormDialog } from "@/features/cards/flashcard-form-dialog-lazy";
+import { FlashcardTile } from "@/features/cards/flashcard-tile";
+import { SortControl } from "@/features/decks/sort-control";
 import { Input } from "@/components/ui/input";
 import { SearchableMultiSelect, SearchableSelect } from "@/components/ui/combobox";
 import { EmptyState } from "@/components/ui/empty-state";
-import { VirtualFlashcardGrid } from "@/components/virtual-flashcard-grid";
+import { VirtualFlashcardGrid } from "@/features/cards/virtual-flashcard-grid";
 import { BrowseContentSkeleton } from "@/components/page-skeletons";
 import { QueryError } from "@/components/route-status";
 import { Button } from "@/components/ui/button";
@@ -27,18 +27,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useFlashcardTileActions } from "@/components/use-flashcard-tile-actions";
-import type { CardFormValues } from "@/components/flashcard-form-dialog";
-import type { BrowseQueryFilters } from "@/lib/armin-query";
-import { useBrowse } from "@/lib/use-browse";
+import { useFlashcardTileActions } from "@/features/cards/use-flashcard-tile-actions";
+import type { CardFormValues } from "@/features/cards/flashcard-form-dialog";
+import type { BrowseQueryFilters } from "@/lib/data/queries";
+import { useBrowse } from "@/features/cards/use-browse";
 import { toUiBrowseFlashcard, type UiBrowseFlashcard } from "@/types/view-models";
 import {
   BROWSE_SORT_OPTIONS,
   buildDeckFilterOptions,
   formatCardCounts,
   type BrowseSortKey,
-} from "@/lib/browse";
-import { STATE_OPTIONS } from "@/lib/flashcard-filters";
+} from "@/features/cards/browse";
+import { STATE_OPTIONS } from "@/features/cards/flashcard-filters";
 
 const ALL_STATES = "all";
 const ALL_TYPES = "all";

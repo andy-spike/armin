@@ -2,9 +2,9 @@ import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
-import { AuthLayout, authErrorMessage, Field, FormError } from "@/components/auth/auth-layout";
-import { SiteMessage } from "@/components/site/site-page";
-import { authClient } from "@/lib/auth-client";
+import { AuthLayout, authErrorMessage, Field, FormError } from "@/features/site/auth-layout";
+import { SiteMessage } from "@/features/site/site-page";
+import { authClient } from "@/lib/auth/auth-client";
 
 export const Route = createFileRoute("/reset-password")({
   staticData: { site: true },

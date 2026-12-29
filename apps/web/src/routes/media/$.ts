@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { isSafeMediaFileName } from "@armin/core/media-ref";
-import { convexSiteUrl, getToken, proxyAuthenticated } from "@/lib/auth-server";
+import { convexSiteUrl, getToken, proxyAuthenticated } from "@/lib/auth/auth-server";
 
 export const Route = createFileRoute("/media/$")({
   server: {

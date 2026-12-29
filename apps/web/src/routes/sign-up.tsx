@@ -10,11 +10,11 @@ import {
   FormError,
   FormNotice,
   GoogleSignIn,
-} from "@/components/auth/auth-layout";
-import { SiteMessage } from "@/components/site/site-page";
-import { authClient } from "@/lib/auth-client";
-import { safeRedirectPath } from "@/lib/safe-redirect";
-import { useAuthFeatures } from "@/lib/session";
+} from "@/features/site/auth-layout";
+import { SiteMessage } from "@/features/site/site-page";
+import { authClient } from "@/lib/auth/auth-client";
+import { safeRedirectPath } from "@/lib/auth/safe-redirect";
+import { useAuthFeatures } from "@/lib/auth/session";
 
 type SignUpSearch = { redirect?: string };
 

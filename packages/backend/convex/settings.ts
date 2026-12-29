@@ -77,8 +77,7 @@ export const update = mutation({
     if (row._id) {
       await ctx.db.patch(row._id, { ...patch, updatedAt: now });
     } else {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { _id, ...rest } = row;
+      const { _id: _settingsId, ...rest } = row;
       await ctx.db.insert("settings", { ...rest, ...patch, updatedAt: now });
     }
     if (patch.prereqStabilityFloor !== undefined) {

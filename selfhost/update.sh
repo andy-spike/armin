@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Updates a self-hosted instance to the code in this checkout. Run after
-# `git pull`. Takes a backup first, then rebuilds and redeploys.
-#
-#   git pull && ./selfhost/update.sh
 source "$(dirname "$0")/lib.sh"
 
 require_docker

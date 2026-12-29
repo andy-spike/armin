@@ -4,11 +4,11 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { convexQuery } from "@convex-dev/react-query";
 import { ShieldQuestion } from "lucide-react";
 import { api } from "@armin/backend/api";
-import { AgentAccess } from "@/components/agent-access";
+import { AgentAccess } from "@/features/settings/agent-access";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { convexClient, errorMessage } from "@/lib/armin-client";
-import { useConnection } from "@/lib/session";
+import { convexClient, errorMessage } from "@/lib/data/client";
+import { useConnection } from "@/lib/auth/session";
 
 type ConnectAgentSearch = { request?: string };
 

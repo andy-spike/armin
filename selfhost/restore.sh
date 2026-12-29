@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Replaces ALL data in this instance with a backup made by backup.sh.
-#
-#   ./selfhost/restore.sh selfhost/backups/armin-20261029-030000.zip
-#
-# Restoring onto a new server: copy the old selfhost/.env there first, then run
-# setup.sh, then this script.
-# Resolve the backup path before lib.sh changes into selfhost/.
 file=""
 if [ $# -eq 1 ] && [ -f "$1" ]; then file="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; fi
 source "$(dirname "$0")/lib.sh"

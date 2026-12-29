@@ -58,11 +58,11 @@ Run these from the root, each in its own terminal:
 
 Mobile needs `pnpm dev` running. See [mobile setup](apps/mobile/README.md).
 
-Run `pnpm check` before finishing (format, lint, and type checks for every
-workspace; `pnpm format` fixes formatting). CI also runs `pnpm anki:kit:verify`,
-`pnpm plugin:package`, `pnpm --filter @armin/web build:cloudflare`,
-`pnpm --filter @armin/web build:node`, `pnpm --filter @armin/mobile check`, and
-`pnpm --filter @armin/mobile build`. There are no automated test suites.
+Run `pnpm check` before finishing (format, lint, type checks, and architectural
+guardrails; `pnpm format` fixes formatting). Run `pnpm premerge` to match CI
+locally (`pnpm check`, `pnpm anki:kit:verify`, `pnpm plugin:package`, web
+Cloudflare/Node builds, and mobile `one check`). There are no automated test
+suites.
 
 Develop on a local branch, rebase onto `master`, merge locally into `master`,
 and push to `master` (or open a PR when collaborating); the `Verify` CI check

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { buildLlmsTxt } from "@/lib/docs";
+import { buildLlmsTxt } from "@/features/docs/docs";
 
 export const Route = createFileRoute("/docs/llms.txt")({
   server: {

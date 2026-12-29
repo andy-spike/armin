@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { PricingPage } from "@/components/pricing/pricing-page";
+import { PricingPage } from "@/features/site/pricing-page";
 import { selfHosted } from "@/lib/self-host";
 
 export const Route = createFileRoute("/pricing")({

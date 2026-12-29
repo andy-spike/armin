@@ -97,8 +97,7 @@ export async function rowsInDecks<
     rows.push(
       ...(await ctx.db
         .query(table)
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .withIndex("by_deck" as never, (q: any) => q.eq("deckId", deckId))
+        .withIndex("by_deck" as never, (q) => q.eq("deckId" as never, deckId as never))
         .collect()),
     );
   }

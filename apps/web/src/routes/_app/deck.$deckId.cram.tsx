@@ -1,13 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BackToDeckLink, SessionDeckNotFound } from "@/components/deck-not-found";
+import { BackToDeckLink, SessionDeckNotFound } from "@/features/decks/deck-not-found";
 import { Button } from "@/components/ui/button";
-import { ReviewSession } from "@/components/review-session/review-session";
-import { armin } from "@/lib/armin-client";
-import { cramFiltersFromSearch, cramSessionKey, validateCramSearch } from "@/lib/cram";
-import { cramQueueQuery, deckQuery as deckQueryOptions, prefetchCramPage } from "@/lib/queries";
-import { useConnection } from "@/lib/session";
+import { ReviewSession } from "@/features/review/review-session";
+import { armin } from "@/lib/data/client";
+import { cramFiltersFromSearch, cramSessionKey, validateCramSearch } from "@/features/review/cram";
+import {
+  cramQueueQuery,
+  deckQuery as deckQueryOptions,
+  prefetchCramPage,
+} from "@/lib/data/queries";
+import { useConnection } from "@/lib/auth/session";
 import { plural } from "@/lib/utils";
 import { toUiReviewUnit } from "@/types/view-models";
 
